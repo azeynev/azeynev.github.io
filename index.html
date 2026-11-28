@@ -589,18 +589,26 @@
                 <h2 class="text-lg sm:text-xl font-bold mb-5 flex items-center gap-3 text-purple-600 dark:text-purple-400">
                     <span class="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center"><i class="fa-solid fa-user-graduate"></i></span>
                     <span class="lang-inline-bg">2. Академична подготовка и степени</span>
-                    <span class="lang-inline-en">2. Academic Degrees & Qualifications</span>
+                    <span class="lang-inline-en">2. Academic Degrees &amp; Qualifications</span>
                 </h2>
                 <div class="space-y-4 text-sm text-slate-600 dark:text-slate-300">
+                    <!-- 1. ОНС Доктор -->
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70">
-                        <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                             <div class="font-bold text-slate-800 dark:text-slate-100">
                                 🎓 <span class="lang-inline-bg">Образователно-научна степен „Доктор“ (PhD in Mathematics)</span>
                                 <span class="lang-inline-en">Doctor of Philosophy (PhD in Mathematics)</span>
                             </div>
-                            <button onclick="openCertLightbox('certs/phd1.jpg', 'Диплома за ОНС „Доктор“ (PhD) – ХТМУ София')" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-bold hover:bg-purple-700 transition shrink-0 no-print">
-                                <i class="fa-solid fa-eye mr-1"></i> <span class="lang-inline-bg">Диплома</span><span class="lang-inline-en">View</span>
-                            </button>
+                            <div class="flex items-center gap-1.5 shrink-0 no-print">
+                                <button onclick="openCertLightbox('certs/phd1.jpg', 'Диплома за ОНС „Доктор“ (PhD) – ХТМУ София')" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-bold hover:bg-purple-700 transition">
+                                    <i class="fa-solid fa-eye mr-1"></i> <span class="lang-inline-bg">Диплома</span><span class="lang-inline-en">View</span>
+                                </button>
+                                <a href="https://ras.nacid.bg/" target="_blank" rel="noopener noreferrer" title="Проверка в Регистъра на академичния състав и защитените дисертационни трудове (НАЦИД)" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/60 dark:hover:bg-purple-900/70 dark:text-purple-300 dark:border-purple-800/70 text-[11px] font-bold transition inline-flex items-center gap-1">
+                                    <i class="fa-solid fa-building-columns"></i>
+                                    <span class="lang-inline-bg">НАЦИД</span><span class="lang-inline-en">NACID</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-75"></i>
+                                </a>
+                            </div>
                         </div>
                         <p class="text-xs leading-relaxed">
                             <span class="lang-inline-bg">Химикотехнологичен и металургичен университет (ХТМУ) – София, Катедра „Математика“. Специалност: <em>„Математическо моделиране и приложение на математиката“</em> (числено моделиране, еволюционни уравнения и хидродинамика).</span>
@@ -608,10 +616,18 @@
                         </p>
                     </div>
 
+                    <!-- 2. Висше образование - Магистър -->
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70">
-                        <div class="font-bold text-slate-800 dark:text-slate-100 mb-1">
-                            🎓 <span class="lang-inline-bg">Висше образование — Магистър (M.Sc.)</span>
-                            <span class="lang-inline-en">Master of Science (M.Sc.)</span>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <div class="font-bold text-slate-800 dark:text-slate-100">
+                                🎓 <span class="lang-inline-bg">Висше образование — Магистър (M.Sc.)</span>
+                                <span class="lang-inline-en">Master of Science (M.Sc.)</span>
+                            </div>
+                            <a href="https://rvu.nacid.bg/" target="_blank" rel="noopener noreferrer" title="Регистър на висшите училища и завършилите студенти (НАЦИД)" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/60 dark:hover:bg-purple-900/70 dark:text-purple-300 dark:border-purple-800/70 text-[11px] font-bold transition inline-flex items-center gap-1 shrink-0 no-print">
+                                <i class="fa-solid fa-building-columns"></i>
+                                <span class="lang-inline-bg">НАЦИД</span><span class="lang-inline-en">NACID</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-75"></i>
+                            </a>
                         </div>
                         <p class="text-xs leading-relaxed">
                             <span class="lang-inline-bg">Югозападен университет „Неофит Рилски“ – гр. Благоевград, специалност <em>„Математика и Информатика“</em>.</span>
@@ -619,6 +635,7 @@
                         </p>
                     </div>
 
+                    <!-- 3. ПКС -->
                     <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70">
                         <div class="font-bold text-slate-800 dark:text-slate-100 mb-1">
                             📜 <span class="lang-inline-bg">Професионално-квалификационна степен (ПКС)</span>
