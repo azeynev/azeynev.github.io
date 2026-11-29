@@ -989,22 +989,31 @@
         ];
         
 
-        
-       // =========================================================================
+        // =========================================================================
         // DYNAMIC CATEGORY COUNTERS UPDATE
         // =========================================================================
         function updateCategoryCounts() {
-            const totalEl = document.getElementById('stat-total-count');
-            if (totalEl) totalEl.textContent = MATERIALS_DATA.length;
+            const total = MATERIALS_DATA.length;
 
+            // 1. Обновява голямата цифра горе в лилавия банер
+            const totalEl = document.getElementById('stat-total-count');
+            if (totalEl) totalEl.textContent = total;
+
+            // 2. Обновява броячите за всички категории
             document.querySelectorAll('.cat-count').forEach(span => {
                 const cat = span.getAttribute('data-cat');
                 span.textContent = (cat === 'all')
-                    ? MATERIALS_DATA.length
+                    ? total
                     : MATERIALS_DATA.filter(item => item.cat === cat).length;
             });
+
+            // 3. Подсигурява, че в бутона "Всички" никога не остава "50+"
+            const allBtn = document.querySelector('.mat-cat-btn[data-cat="all"]');
+            if (allBtn) {
+                allBtn.innerHTML = allBtn.innerHTML.replace(/50\+/g, total);
+            }
         }
-           
+                 
         // =========================================================================
         // THEME & LANGUAGE TOGGLES (SYNCED WITH MAIN PORTFOLIO)
         // =========================================================================
