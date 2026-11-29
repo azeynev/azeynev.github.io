@@ -310,3 +310,35 @@
 | Променен текст се вижда само на единия език. | Редактиран е само `.lang-inline-bg` или само `.lang-inline-en`. | Обновете и двата съседни `<span>` елемента в HTML файла. | 
 | Промените в GitHub не се виждат веднага на живо. | GitHub Pages изгражда статичния сайт за 30–90 секунди. | Изчакайте 1 минута и презаредете с `Ctrl + F5`. | 
 | Нова снимка `preview.jpg` не се обновява при споделяне. | Сървърите на Meta/Viber пазят стария кеш. | Използвайте Facebook Sharing Debugger (`Scrape Again`) или добавете `?v=2` при тест. | 
+## 12. Скрипт за архивиране директно от GitHub
+# 1. Създава папка с днешна дата (напр. C:\GitHub_Backup_2026-11-29)
+$date = Get-Date -Format "yyyy-MM-dd"
+$backupDir = "C:\GitHub_Backup_$date"
+New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+
+# 2. Задава сигурен протокол за връзка с GitHub (TLS 1.2)
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$headers = @{ "User-Agent" = "PowerShell-Backup-Script" }
+
+# 3. Извлича списъка с всички публични хранилища на azeynev
+$repos = Invoke-RestMethod -Uri "https://api.github.com/users/azeynev/repos?per_page=100" -Headers $headers
+
+Write-Host "Намерени хранилища: $($repos.Count)" -ForegroundColor Yellow
+
+# 4. Сваля всяко хранилище като ZIP архив
+foreach ($repo in $repos) {
+    $name = $repo.name
+    $branch = $repo.default_branch
+    $zipUrl = "https://github.com/azeynev/$name/archive/refs/heads/$branch.zip"
+    $outFile = Join-Path $backupDir "$name.zip"
+
+    Write-Host "Сваляне на $name ($branch)..." -ForegroundColor Cyan
+    try {
+        Invoke-WebRequest -Uri $zipUrl -OutFile $outFile -Headers $headers
+    } catch {
+        Write-Host "Грешка при $name : $_" -ForegroundColor Red
+    }
+}
+
+Write-Host "`nГотово! Всички ZIP архиви са запазени в: $backupDir" -ForegroundColor Green
+Invoke-Item $backupDir
