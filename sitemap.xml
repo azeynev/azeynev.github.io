@@ -180,13 +180,7 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-  <url>
-    <loc>https://azeynev.github.io/materials/IT_Izpit_8_клас.html</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
+    <url>
     <loc>https://azeynev.github.io/materials/IT_Izpit_9_klas.html</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
