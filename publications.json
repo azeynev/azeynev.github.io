@@ -140,14 +140,13 @@
       "badge": "7th International Academic Macro Thematic Conference (Dubrovnik 2018)",
       "text": "\"Some Scheme for Averaging of Impulsive Optimal Control Problems\"."
     },
-    {
+   {
       "badge": "Научна конференция „Културно-образователни траектории на изкуствения интелект“, ЮЗУ „Неофит Рилски“ (24–25 април 2026 г.)",
       "text": "\"ХИБРИДЕН МОДЕЛ ЗА КИБЕРСИГУРНОСТ В АКАДЕМИЧНИ МРЕЖИ, БАЗИРАН НА ИЗКУСТВЕН ИНТЕЛЕКТ\"."
     },
-     {
-      "title": "Numerical methods for delayed differential equations with discontinuities",
-      "details": "International conference on The New Trends of the Applications of Differential Equations in Sciences (NTADES, 2024 г.)",
-      
+    {
+      "badge": "International conference on The New Trends of the Applications of Differential Equations in Sciences (NTADES, 2024 г.)",
+      "text": "\"Numerical methods for delayed differential equations with discontinuities\"."
     }
   ]
 }
