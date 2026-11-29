@@ -190,9 +190,40 @@
             }
         }
     </script>
-    <style>
+        <style>
+        <style>
         /* Bilingual visibility logic */
         .lang-en { display: none; }
+
+        /* Автоматично оформяне на секциите (1 до 11) като елегантни кремави карета */
+        .section-card, 
+        main section {
+          background-color: #fbf9f5;
+          border: 1px solid #e6dfd3;
+          border-left: 5px solid #2c5282;
+          border-radius: 10px;
+          padding: 20px 24px;
+          margin-bottom: 18px;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .section-card:hover, 
+        main section:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 5px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-card h2, 
+        main section h2 {
+          margin-top: 0;
+          color: #1a365d;
+          border-bottom: 1px solid #eae3d5;
+          padding-bottom: 8px;
+          margin-bottom: 12px;
+        }
+            /* Bilingual visibility logic */
+                    .lang-en { display: none; }
         .lang-bg { display: block; }
         body.en-mode .lang-en { display: block !important; }
         body.en-mode .lang-bg { display: none !important; }
