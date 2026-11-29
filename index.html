@@ -2198,44 +2198,5 @@
         }
       })();
     </script>
-          // Включваме ВСИЧКИ репозиторита с GitHub Pages (включително azeynev.github.io)
-          const activeRepos = repos.filter(r => r.has_pages);
-
-          let totalHtml = 0;
-          const trees = await Promise.all(
-            activeRepos.map(repo =>
-              fetch(`https://api.github.com/repos/azeynev/${repo.name}/git/trees/${repo.default_branch}?recursive=1`)
-                .then(r => r.ok ? r.json() : null)
-                .catch(() => null)
-            )
-          );
-
-          trees.forEach((treeData, idx) => {
-            if (!treeData || !Array.isArray(treeData.tree)) return;
-            const isMainSite = activeRepos[idx].name.toLowerCase() === 'azeynev.github.io';
-
-            totalHtml += treeData.tree.filter(f => {
-              if (f.type !== 'blob' || !f.path.endsWith('.html')) return false;
-              const lowerPath = f.path.toLowerCase();
-
-              // Изключваме служебни файлове и началната страница на портфолиото
-              if (lowerPath.endsWith('404.html')) return false;
-              if (isMainSite && (lowerPath === 'index.html' || lowerPath === 'materials/index.html')) return false;
-
-              return true;
-            }).length;
-          });
-
-          if (simEl && totalHtml > 0) {
-            simEl.textContent = totalHtml;
-            sessionStorage.setItem(CACHE_KEY, String(totalHtml));
-          }
-        } catch (e) {
-          // При офлайн режим остава '50+' от HTML-а
-        }
-      })();
-    </script>
-</body>
-</html>
-   </body>
+    </body>
 </html>
