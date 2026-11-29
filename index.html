@@ -438,8 +438,7 @@
                 </div>
             </div>
 
-            <!-- 5. Сертификати и дипломи (Кехлибарено) -->
-           <!-- 5. Сертификати, дипломи и кредити (Кехлибарено) -->
+             <!-- 5. Сертификати, дипломи и кредити (Кехлибарено) -->
 <div class="bg-gradient-to-b from-amber-50/70 via-white to-white dark:from-amber-950/35 dark:via-slate-800 dark:to-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 border-t-2 border-t-amber-500 dark:border-t-amber-400 shadow-sm text-center glow-hover flex flex-col justify-center print:bg-none print:bg-white">
     <div id="stat-certs" class="text-3xl font-extrabold text-amber-700 dark:text-amber-300 mb-1">55+</div>
     <div class="text-xs text-slate-600 dark:text-slate-400 font-medium">
@@ -2052,8 +2051,7 @@
         }
 
        renderCertificates();
-
-        // ==========================================
+    // ==========================================
         // ДИНАМИЧНО ЗАРЕЖДАНЕ НА ПУБЛИКАЦИИ И ДОКЛАДИ
         // ==========================================
         async function loadResearchData() {
@@ -2064,6 +2062,20 @@
 
                 const pubs = data.publications || [];
                 const confs = data.conferences || [];
+
+                // Помощна функция за извличане на година (от поле year, текст или URL)
+                const extractYear = (item) => {
+                    if (item.year) return parseInt(item.year, 10);
+                    const combinedText = `${item.details || ''} ${item.badge || ''} ${item.text || ''} ${item.url || ''}`;
+                    const match = combinedText.match(/\b(199\d|20[0-3]\d)\b/);
+                    if (match) return parseInt(match[1], 10);
+                    const urlYearMatch = (item.url || '').match(/(199\d|20[0-3]\d)(?=\.[a-z]+$)/i);
+                    return urlYearMatch ? parseInt(urlYearMatch[1], 10) : 0;
+                };
+
+                // Автоматично сортиране от най-новата към най-старата година
+                pubs.sort((a, b) => extractYear(b) - extractYear(a));
+                confs.sort((a, b) => extractYear(b) - extractYear(a));
 
                 const pubListEl = document.getElementById('pub-list');
                 if (pubListEl) {
@@ -2076,7 +2088,7 @@
                     }).join('');
                 }
 
-              const confListEl = document.getElementById('conf-list');
+                const confListEl = document.getElementById('conf-list');
                 if (confListEl) {
                     confListEl.innerHTML = confs.map(c =>
                         `<li class="p-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-900/40">
@@ -2090,13 +2102,12 @@
 
                 const statPubsCard = document.getElementById('stat-pubs');
                 if (statPubsCard) statPubsCard.textContent = totalPubs;
-                
+
+                const statConfsCard = document.getElementById('stat-confs');
+                if (statConfsCard) statConfsCard.textContent = totalConfs;
 
                 document.querySelectorAll('a[href="#sec-research"] span:last-child').forEach(el => {
                     if (/^\d+$/.test(el.textContent.trim())) el.textContent = totalPubs;
-
-                    const statConfsCard = document.getElementById('stat-confs');
-                        if (statConfsCard) statConfsCard.textContent = totalConfs;
                 });
 
                 const pubHeadingBg = document.querySelector('#sec-research h3 .lang-inline-bg');
@@ -2120,10 +2131,11 @@
         }
 
         loadResearchData();
-    </script>    <script>
+    </script>
+    <script>
 (async function syncPortfolioStats() {
   // 1. Сертификати (променяте само това число при нов сертификат)
-  const CERTIFICATES_COUNT = 55+;
+  const CERTIFICATES_COUNT = '55+';
   const certEl = document.getElementById('stat-certs');
   if (certEl) certEl.textContent = CERTIFICATES_COUNT;
 
@@ -2176,5 +2188,4 @@
 })();
 </script>
 </body>
-
-    </html>
+</html>
