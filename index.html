@@ -194,24 +194,26 @@
         <style>
         /* Bilingual visibility logic */
         .lang-en { display: none; }
-
-       /* Акцентно кремаво-пясъчно каре само за заглавията на картите (от 1 до 11) */
-        .glow-hover  h2 {
-          background: linear-gradient(135deg, #fbf8f1 0%, #f3ece0 100%);
-          border: 1px solid #e6dec8;
-          border-left: 5px solid #2563eb;
-          padding: 10px 16px;
-          border-radius: 14px;
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        /* Акцентно кремаво-пясъчно каре за ВСИЧКИ заглавия на карти (от 1 до 11) */
+        main .rounded-3xl h2,
+        main .rounded-3xl h3 {
+          background: linear-gradient(135deg, #fbf8f1 0%, #f3ece0 100%) !important;
+          border: 1px solid #e6dec8 !important;
+          border-left: 5px solid #2563eb !important;
+          padding: 10px 16px !important;
+          border-radius: 14px !important;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
         }
 
-        /* Тъмен режим (Dark Mode) за заглавното каре */
-        html.dark .glow-hover  h2 {
-          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-          border: 1px solid #334155;
-          border-left: 5px solid #38bdf8;
+        /* Тъмен режим (Dark Mode) за заглавните карета */
+        html.dark main .rounded-3xl h2,
+        html.dark main .rounded-3xl h3 {
+          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+          border: 1px solid #334155 !important;
+          border-left: 5px solid #38bdf8 !important;
         }
-            /* Bilingual visibility logic */
+       
+        /* Bilingual visibility logic */
                     .lang-en { display: none; }
         .lang-bg { display: block; }
         body.en-mode .lang-en { display: block !important; }
