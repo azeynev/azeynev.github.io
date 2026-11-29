@@ -38,7 +38,7 @@
     {
       "authors": "T. Donchev, D. Kolev, A. Lazi, A. Nosheen, M. Rafaqat, A. Zeinev",
       "title": "Numerical methods for delayed differential equations with discontinuities",
-      "details": "",
+      "details": "International conference on The New Trends of the Applications of Differential Equations in Sciences (NTADES-2024)",
       "category": "de",
       "url": "https://www.math.uaic.ro/~ocarja/idei/PN_II_ID_PCE_2011_3_0154/index.php?id=realizari_en"
     },
@@ -105,6 +105,7 @@
       "category": "edu",
       "url": "http://www.usb-blagoevgrad.swu.bg/media/4053/04112026.pdf"
     }
+   
   ],
   "conferences": [
     {
@@ -142,6 +143,11 @@
     {
       "badge": "Научна конференция „Културно-образователни траектории на изкуствения интелект“, ЮЗУ „Неофит Рилски“ (24–25 април 2026 г.)",
       "text": "\"ХИБРИДЕН МОДЕЛ ЗА КИБЕРСИГУРНОСТ В АКАДЕМИЧНИ МРЕЖИ, БАЗИРАН НА ИЗКУСТВЕН ИНТЕЛЕКТ\"."
+    },
+     {
+      "title": "Numerical methods for delayed differential equations with discontinuities",
+      "details": "International conference on The New Trends of the Applications of Differential Equations in Sciences (NTADES, 2024 г.)",
+      
     }
   ]
 }
