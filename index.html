@@ -259,8 +259,7 @@
     <!-- READING PROGRESS BAR -->
     <div id="progress-bar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-brand-500 via-purple-500 to-pink-500 z-50 transition-all duration-150 w-0"></div>
 
-    <!-- TOP STICKY NAVIGATION -->
-    <!-- TOP STICKY NAVIGATION (CLEAN & STRUCTURED) -->
+      <!-- TOP STICKY NAVIGATION (CLEAN & STRUCTURED) -->
     <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <!-- Left: Brand & Subtitle -->
@@ -540,6 +539,7 @@
 </section>
     <section id="sec-profile" class="py-4 reveal-on-scroll scroll-mt-20">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
             <!-- General Information -->
             <div class="bg-white dark:bg-slate-800 rounded-3xl p-7 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm glow-hover">
                 <h2 class="text-lg sm:text-xl font-bold mb-5 flex items-center gap-3 text-brand-600 dark:text-brand-400">
@@ -699,7 +699,7 @@
                     </div>
 
                     <!-- 3. ПКС -->
-                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                             <div class="font-bold text-slate-800 dark:text-slate-100">
                                 📜 <span class="lang-inline-bg">Професионално-квалификационна степен (ПКС)</span>
@@ -714,8 +714,42 @@
                             <span class="lang-inline-en">Awarded Senior Teacher status and Professional Qualification Degree (V, IV, III, II &amp; I PQD) under Ministry of Education standards.</span>
                         </p>
                     </div>
-        </div>
-        </div>
+
+                    <!-- 4. Професионално-педагогическа специализация (2014) -->
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <div class="font-bold text-slate-800 dark:text-slate-100">
+                                📜 <span class="lang-inline-bg">Професионално-педагогическа специализация (2012 – 2014)</span>
+                                <span class="lang-inline-en">Professional &amp; Pedagogical Specialization (2012 – 2014)</span>
+                            </div>
+                            <button onclick="openCertLightbox('certs/specializacia-it-2014.jpg', 'Свидетелство за професионално-педагогическа специализация (2014) – ЮЗУ „Неофит Рилски“')" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-bold hover:bg-purple-700 transition shrink-0 no-print">
+                                <i class="fa-solid fa-eye mr-1"></i> <span class="lang-inline-bg">Свидетелство</span><span class="lang-inline-en">Certificate</span>
+                            </button>
+                        </div>
+                        <p class="text-xs leading-relaxed">
+                            <span class="lang-inline-bg">Югозападен университет „Неофит Рилски“ – Благоевград, Природо-математически факултет. Едногодишна специализация (30.11.2012 – 16.05.2014) по <em>„Актуални проблеми в обучението по информатика и информационни технологии“</em> — среден успех от курса: <strong>Отличен 5.75</strong>; защита на дипломна работа: <strong>Отличен 6.00</strong> (Серия ЮЗУ – 2014, рег. № 108455 / 17.05.2014 г.).</span>
+                            <span class="lang-inline-en">South-West University "Neofit Rilski", Blagoevgrad — Faculty of Mathematics and Natural Sciences. Specialization (30.11.2012 – 16.05.2014) on <em>"Contemporary Issues in Teaching Informatics and Information Technology"</em> — course average: <strong>5.75</strong>; thesis defense: <strong>6.00</strong> (Series SWU – 2014, reg. no. 108455 / 17.05.2014).</span>
+                        </p>
+                    </div>
+
+                    <!-- 5. Професионална квалификация Учител по информатика (2001) -->
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <div class="font-bold text-slate-800 dark:text-slate-100">
+                                📜 <span class="lang-inline-bg">Професионална квалификация „Учител по информатика“ (май 2001)</span>
+                                <span class="lang-inline-en">Professional Qualification "Teacher of Informatics" (May 2001)</span>
+                            </div>
+                            <button onclick="openCertLightbox('certs/kvalifikacia-informatika-2001.jpg', 'Свидетелство за професионална квалификация „Учител по информатика“ (2001) – ЮЗУ „Неофит Рилски“')" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-bold hover:bg-purple-700 transition shrink-0 no-print">
+                                <i class="fa-solid fa-eye mr-1"></i> <span class="lang-inline-bg">Свидетелство</span><span class="lang-inline-en">Certificate</span>
+                            </button>
+                        </div>
+                        <p class="text-xs leading-relaxed">
+                            <span class="lang-inline-bg">Югозападен университет „Неофит Рилски“ – Благоевград, Природо-математически факултет. Задочен курс за придобиване на нова професионална подготовка по специалност <em>„Информатика“</em> (ноември 2000 – май 2001) — среден успех от изпитите: <strong>Отличен 5.50</strong>; държавни изпити: <strong>Отличен 6.00</strong> (Протокол № 3386/28.08.2001 г., Серия ЮЗУ – 2001, рег. № 102669/2001 г.).</span>
+                            <span class="lang-inline-en">South-West University "Neofit Rilski", Blagoevgrad — Faculty of Mathematics and Natural Sciences. Qualification program in <em>"Informatics"</em> (Nov 2000 – May 2001) — exam average: <strong>5.50</strong>; state exams: <strong>6.00</strong> (Protocol no. 3386/28.08.2001, Series SWU – 2001, reg. no. 102669/2001).</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
     </section>
 
    <!-- 3. MON COMPETENCY MATRIX -->
