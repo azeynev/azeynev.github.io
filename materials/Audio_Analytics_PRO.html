@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUDIO ANALYTICS PRO — Oscilloscope, Spectrum & Feedback Lab</title>
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --neon-2: #38bdf8;
+            --warn: #fbbf24;
+            --danger: #ff0055;
+            --ok: #22c55e;
+            --bg: #020617;
+            --rack-bg: #0b1222;
+            --panel: #0f172a;
+            --panel-2: #131f38;
+            --border: #1e293b;
+            --border-light: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 15% 10%, rgba(0, 242, 255, 0.08), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(255, 0, 85, 0.06), transparent 42%),
+                var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 16px 36px;
+            margin: 0;
+        }
+
+        .top-header {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-weight: 300;
+            letter-spacing: 5px;
+            font-size: clamp(1.4rem, 3vw, 2.15rem);
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        h1 span {
+            color: var(--neon);
+            font-weight: 700;
+            text-shadow: 0 0 18px rgba(0, 242, 255, 0.45);
+        }
+
+        .badge-strip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-light);
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--muted);
+        }
+
+        .pill strong {
+            color: var(--neon);
+        }
+
+        .rack {
+            background: linear-gradient(180deg, #101a30 0%, var(--rack-bg) 100%);
+            padding: 22px;
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            width: 100%;
+            max-width: 1120px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 20px;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .rack.howling {
+            border-color: rgba(255, 0, 85, 0.75);
+            box-shadow: 0 0 35px rgba(255, 0, 85, 0.22), 0 25px 60px rgba(0, 0, 0, 0.85);
+        }
+
+        .scope-column {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(2, 6, 23, 0.75);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+        }
+
+        .alert {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+            color: var(--ok);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--ok);
+            box-shadow: 0 0 10px var(--ok);
+            flex-shrink: 0;
+        }
+
+        .alert.howling {
+            color: var(--danger);
+        }
+
+        .alert.howling .alert-dot {
+            background: var(--danger);
+            box-shadow: 0 0 12px var(--danger);
+            animation: pulseDot 0.45s infinite alternate;
+        }
+
+        @keyframes pulseDot {
+            from { transform: scale(0.9); opacity: 0.7; }
+            to { transform: scale(1.25); opacity: 1; }
+        }
+
+        .telemetry {
+            display: flex;
+            gap: 12px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: var(--muted);
+            flex-wrap: wrap;
+        }
+
+        .telemetry span b {
+            color: var(--neon);
+        }
+
+        .canvas-frame {
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+
+        canvas.scope {
+            display: block;
+            width: 100%;
+            height: 290px;
+        }
+
+        canvas.fft {
+            display: block;
+            width: 100%;
+            height: 115px;
+        }
+
+        .sub-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.7rem;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .vu-container {
+            display: flex;
+            gap: 4px;
+            background: #000;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            justify-content: center;
+            height: 44px;
+            align-items: stretch;
+        }
+
+        .led {
+            flex: 1;
+            border-radius: 2px;
+            background: #1e293b;
+            transition: background 0.08s, box-shadow 0.08s;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: rgba(2, 6, 23, 0.55);
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 14px;
+        }
+
+        .audio-box {
+            background: rgba(0, 242, 255, 0.05);
+            border: 1px solid rgba(0, 242, 255, 0.25);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        button.btn {
+            border: 1px solid var(--border-light);
+            background: var(--panel-2);
+            color: var(--text);
+            padding: 9px 11px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.18s;
+        }
+
+        button.btn:hover {
+            border-color: var(--neon);
+            color: var(--neon);
+        }
+
+        button.btn.primary {
+            background: linear-gradient(135deg, #0284c7, #00f2ff);
+            color: #020617;
+            border: none;
+            font-weight: 700;
+        }
+
+        button.btn.primary.active {
+            background: linear-gradient(135deg, #e11d48, #ff0055);
+            color: #ffffff;
+        }
+
+        button.btn.preset-btn.active-preset {
+            border-color: var(--warn);
+            color: var(--warn);
+            background: rgba(251, 191, 36, 0.1);
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .slider-group label {
+            font-size: 0.82rem;
+            color: #e2e8f0;
+        }
+
+        input[type=range], select {
+            accent-color: var(--neon);
+            cursor: pointer;
+            width: 100%;
+        }
+
+        select {
+            background: #020617;
+            color: var(--text);
+            border: 1px solid var(--border-light);
+            border-radius: 7px;
+            padding: 7px 10px;
+            font-size: 0.82rem;
+        }
+
+        .val {
+            color: var(--neon);
+            font-family: monospace;
+            font-weight: bold;
+            float: right;
+        }
+
+        .meter-bar {
+            width: 100%;
+            height: 7px;
+            background: #1e293b;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--ok), var(--warn), var(--danger));
+            transition: width 0.12s;
+        }
+
+        .edu-box {
+            font-size: 0.76rem;
+            line-height: 1.5;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+        }
+
+        .edu-box b {
+            color: #e2e8f0;
+        }
+
+        .small-hint {
+            font-size: 0.7rem;
+            color: var(--muted);
+            line-height: 1.35;
+        }
+
+        @media (max-width: 960px) {
+            .rack {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-header">
+        <h1>AUDIO ANALYTICS <span>PRO</span></h1>
+        <div class="badge-strip">
+            <div class="pill">Mode: <strong id="modeBadge">SYNTH + MATH</strong></div>
+            <div class="pill">Loop Gain: <strong id="loopGainBadge">0.00</strong></div>
+        </div>
+    </div>
+
+    <div class="rack" id="rackBox">
+        <div class="scope-column">
+            <div class="status-bar">
+                <div id="status" class="alert">
+                    <span class="alert-dot"></span>
+                    <span id="statusLabel">System Ready</span>
+                </div>
+                <div class="telemetry">
+                    <span>Peak: <b id="peakDb">-∞ dB</b></span>
+                    <span>Freq: <b id="freqReadout">220 Hz</b></span>
+                    <span>Clip: <b id="clipReadout">0%</b></span>
+                </div>
+            </div>
+
+            <div>
+                <div class="sub-label">
+                    <span>Dual-Trace Oscilloscope (Input vs. Processed / Feedback)</span>
+                    <span id="timebaseLabel">Timebase: 5 ms/div</span>
+                </div>
+                <div class="canvas-frame">
+                    <canvas id="scopeCanvas" class="scope" width="700" height="290"></canvas>
+                </div>
+            </div>
+
+            <div>
+                <div class="sub-label">
+                    <span>Real-Time Harmonic Spectrum (FFT / Spectral Envelope)</span>
+                    <span>20 Hz — 4 kHz</span>
+                </div>
+                <div class="canvas-frame">
+                    <canvas id="fftCanvas" class="fft" width="700" height="115"></canvas>
+                </div>
+            </div>
+
+            <div>
+                <div class="sub-label">
+                    <span>VU Meter (Output Level &amp; Overload Zone)</span>
+                    <span id="vuDbLabel">0.0 dBFS</span>
+                </div>
+                <div class="vu-container" id="ledBar"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="audio-box">
+                <div class="btn-row">
+                    <button id="audioToggleBtn" class="btn primary" onclick="toggleAudioEngine()">▶ Включи звук</button>
+                    <button id="micBtn" class="btn" onclick="toggleMicInput()">🎙 Микрофон</button>
+                </div>
+                <div class="small-hint" id="audioHint">
+                    Звуковият двигател е изключен. Натиснете „Включи звук“ за синтез в реално време (с безопасен лимитер срещу претоварване).
+                </div>
+            </div>
+
+            <div class="slider-group">
+                <label for="waveType">Форма на входния сигнал</label>
+                <select id="waveType">
+                    <option value="sine">Синусоида (Sine)</option>
+                    <option value="triangle">Триъгълна (Triangle)</option>
+                    <option value="sawtooth">Трион (Sawtooth)</option>
+                    <option value="square">Правоъгълна (Square)</option>
+                </select>
+            </div>
+
+            <div class="slider-group">
+                <label for="baseFreq">Честота на сигнала <span class="val" id="freqVal">220 Hz</span></label>
+                <input type="range" id="baseFreq" min="60" max="880" value="220">
+            </div>
+
+            <div class="slider-group">
+                <label for="gain">Input Gain <span class="val" id="gainVal">30%</span></label>
+                <input type="range" id="gain" min="0" max="100" value="30">
+            </div>
+
+            <div class="slider-group">
+                <label for="feedback">Feedback (Обратна връзка) <span class="val" id="feedVal">0%</span></label>
+                <input type="range" id="feedback" min="0" max="100" value="0">
+            </div>
+
+            <div>
+                <div class="sub-label" style="margin-bottom: 6px;">
+                    <span>Учебни сценарии (Presets)</span>
+                </div>
+                <div class="btn-row">
+                    <button class="btn preset-btn" id="presetStable" onclick="applyPreset('stable')">Стабилен сигнал</button>
+                    <button class="btn preset-btn" id="presetEdge" onclick="applyPreset('edge')">Край на прага</button>
+                    <button class="btn preset-btn" id="presetHowling" onclick="applyPreset('howling')">Самовъзбуждане</button>
+                    <button class="btn preset-btn" id="presetReset" onclick="applyPreset('reset')">Нулирай</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="sub-label" style="margin-bottom: 2px;">
+                    <span>Индекс на нестабилност (Loop Energy)</span>
+                    <span id="instabilityPct" style="color: var(--neon); font-family: monospace;">0%</span>
+                </div>
+                <div class="meter-bar">
+                    <div class="meter-fill" id="instabilityBar"></div>
+                </div>
+            </div>
+
+            <div class="edu-box">
+                📊 <b>Учебна цел:</b><br>
+                Наблюдавайте как при висока <b>Обратна връзка</b> и <b>Gain</b> вълната на осцилоскопа се деформира и преминава в <b>самовъзбуждане</b> (позитивна обратна връзка). Включете звука, за да чуете разликата между чист сигнал, хармонично изкривяване и акустичен/електронен „писк“ (howling), защитен с динамичен лимитер.
+            </div>
+        </div>
+    </div>
+
+<script>
+    const scopeCanvas = document.getElementById('scopeCanvas');
+    const scopeCtx = scopeCanvas.getContext('2d');
+    const fftCanvas = document.getElementById('fftCanvas');
+    const fftCtx = fftCanvas.getContext('2d');
+    const ledContainer = document.getElementById('ledBar');
+
+    const gainInput = document.getElementById('gain');
+    const feedInput = document.getElementById('feedback');
+    const freqInput = document.getElementById('baseFreq');
+    const waveSelect = document.getElementById('waveType');
+
+    const numLeds = 24;
+    const leds = [];
+    let time = 0;
+
+    // Web Audio state
+    let audioCtx = null;
+    let oscNode = null;
+    let oscGainNode = null;
+    let delayNode = null;
+    let feedbackGainNode = null;
+    let masterGainNode = null;
+    let compressorNode = null;
+    let analyserNode = null;
+    let fftData = null;
+    let micStream = null;
+    let micSource = null;
+    let audioEnabled = false;
+    let micEnabled = false;
+
+    for (let i = 0; i < numLeds; i++) {
+        const led = document.createElement('div');
+        led.className = 'led';
+        ledContainer.appendChild(led);
+        leds.push(led);
+    }
+
+    function applyPreset(name) {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active-preset'));
+        if (name === 'stable') {
+            gainInput.value = 35;
+            feedInput.value = 15;
+            freqInput.value = 220;
+            waveSelect.value = 'sine';
+            document.getElementById('presetStable').classList.add('active-preset');
+        } else if (name === 'edge') {
+            gainInput.value = 60;
+            feedInput.value = 58;
+            freqInput.value = 330;
+            waveSelect.value = 'triangle';
+            document.getElementById('presetEdge').classList.add('active-preset');
+        } else if (name === 'howling') {
+            gainInput.value = 88;
+            feedInput.value = 85;
+            freqInput.value = 440;
+            waveSelect.value = 'sawtooth';
+            document.getElementById('presetHowling').classList.add('active-preset');
+        } else {
+            gainInput.value = 30;
+            feedInput.value = 0;
+            freqInput.value = 220;
+            waveSelect.value = 'sine';
+            document.getElementById('presetReset').classList.add('active-preset');
+        }
+        syncAudioParams();
+    }
+
+    async function toggleAudioEngine() {
+        const btn = document.getElementById('audioToggleBtn');
+        const hint = document.getElementById('audioHint');
+        const badge = document.getElementById('modeBadge');
+
+        if (!audioEnabled) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+
+                oscNode = audioCtx.createOscillator();
+                oscNode.type = waveSelect.value;
+                oscNode.frequency.value = Number(freqInput.value);
+
+                oscGainNode = audioCtx.createGain();
+                delayNode = audioCtx.createDelay(0.5);
+                delayNode.delayTime.value = 0.045;
+
+                feedbackGainNode = audioCtx.createGain();
+                masterGainNode = audioCtx.createGain();
+
+                // Безопасен лимитер срещу претоварване на колони/слушалки
+                compressorNode = audioCtx.createDynamicsCompressor();
+                compressorNode.threshold.value = -12;
+                compressorNode.knee.value = 18;
+                compressorNode.ratio.value = 12;
+                compressorNode.attack.value = 0.003;
+                compressorNode.release.value = 0.15;
+
+                analyserNode = audioCtx.createAnalyser();
+                analyserNode.fftSize = 256;
+                fftData = new Uint8Array(analyserNode.frequencyBinCount);
+
+                // Маршрутизиране: Oscillator -> oscGain -> delay -> feedbackGain -> delay (обратна връзка)
+                oscNode.connect(oscGainNode);
+                oscGainNode.connect(delayNode);
+                delayNode.connect(feedbackGainNode);
+                feedbackGainNode.connect(delayNode);
+
+                // Изход към компресор/лимитер и анализатор
+                oscGainNode.connect(masterGainNode);
+                delayNode.connect(masterGainNode);
+                masterGainNode.connect(compressorNode);
+                compressorNode.connect(analyserNode);
+                analyserNode.connect(audioCtx.destination);
+
+                oscNode.start();
+            }
+
+            if (audioCtx.state === 'suspended') {
+                await audioCtx.resume();
+            }
+
+            audioEnabled = true;
+            syncAudioParams();
+            btn.textContent = '⏹ Спри звука';
+            btn.classList.add('active');
+            badge.textContent = micEnabled ? 'MIC + SYNTH' : 'LIVE AUDIO';
+            hint.textContent = 'Активен Web Audio синтез с динамичен лимитер. Внимавайте с високите нива на Feedback при слушалки.';
+        } else {
+            audioEnabled = false;
+            if (audioCtx && audioCtx.state === 'running') {
+                await audioCtx.suspend();
+            }
+            btn.textContent = '▶ Включи звук';
+            btn.classList.remove('active');
+            badge.textContent = 'SYNTH + MATH';
+            hint.textContent = 'Звуковият двигател е изключен. Визуалният анализ продължава в реално време.';
+        }
+    }
+
+    async function toggleMicInput() {
+        const micBtn = document.getElementById('micBtn');
+        const hint = document.getElementById('audioHint');
+        const badge = document.getElementById('modeBadge');
+
+        if (!micEnabled) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                hint.textContent = 'Браузърът не поддържа достъп до микрофон.';
+                return;
+            }
+            try {
+                if (!audioEnabled) {
+                    await toggleAudioEngine();
+                }
+                micStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        autoGainControl: false
+                    }
+                });
+                micSource = audioCtx.createMediaStreamSource(micStream);
+                micSource.connect(oscGainNode);
+                micEnabled = true;
+                micBtn.textContent = '🎙 Микрофон: ВКЛ';
+                badge.textContent = 'MIC + SYNTH';
+                hint.textContent = 'Микрофонът е включен без шумоподтискане — реалният звук от стаята участва в обратната връзка.';
+            } catch (err) {
+                hint.textContent = 'Достъпът до микрофона беше отказан или недостъпен.';
+            }
+        } else {
+            if (micSource) {
+                micSource.disconnect();
+                micSource = null;
+            }
+            if (micStream) {
+                micStream.getTracks().forEach(t => t.stop());
+                micStream = null;
+            }
+            micEnabled = false;
+            micBtn.textContent = '🎙 Микрофон';
+            badge.textContent = audioEnabled ? 'LIVE AUDIO' : 'SYNTH + MATH';
+            hint.textContent = 'Микрофонът е изключен.';
+        }
+    }
+
+    function syncAudioParams() {
+        if (!audioCtx || !audioEnabled) return;
+        const gainNorm = Number(gainInput.value) / 100;
+        const feedNorm = (Number(feedInput.value) / 100) * 0.82; // безопасен таван под 1.0 за защита на ухото
+        const freq = Number(freqInput.value);
+
+        const now = audioCtx.currentTime;
+        oscNode.type = waveSelect.value;
+        oscNode.frequency.setTargetAtTime(freq, now, 0.03);
+        oscGainNode.gain.setTargetAtTime(gainNorm * 0.35, now, 0.03);
+        feedbackGainNode.gain.setTargetAtTime(feedNorm, now, 0.03);
+        masterGainNode.gain.setTargetAtTime(0.45, now, 0.03);
+    }
+
+    [gainInput, feedInput, freqInput, waveSelect].forEach(el => {
+        el.addEventListener('input', syncAudioParams);
+        el.addEventListener('change', syncAudioParams);
+    });
+
+    function sampleWaveform(type, phase) {
+        const p = ((phase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const norm = p / (Math.PI * 2); // 0..1
+        if (type === 'sine') return Math.sin(p);
+        if (type === 'triangle') return 1 - 4 * Math.abs(Math.round(norm - 0.25) - (norm - 0.25));
+        if (type === 'sawtooth') return 2 * norm - 1;
+        if (type === 'square') return norm < 0.5 ? 1 : -1;
+        return Math.sin(p);
+    }
+
+    function drawGrid(ctx, w, h, cols, rows) {
+        ctx.strokeStyle = '#162033';
+        ctx.lineWidth = 1;
+        for (let c = 1; c < cols; c++) {
+            const x = (w / cols) * c;
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+        }
+        for (let r = 1; r < rows; r++) {
+            const y = (h / rows) * r;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+        }
+    }
+
+    function drawSpectrum(gain, feedback, isHowling, freq) {
+        const w = fftCanvas.width;
+        const h = fftCanvas.height;
+        fftCtx.clearRect(0, 0, w, h);
+        drawGrid(fftCtx, w, h, 8, 4);
+
+        const bars = 48;
+        const barWidth = (w - (bars + 1) * 4) / bars;
+
+        if (audioEnabled && analyserNode && fftData) {
+            analyserNode.getByteFrequencyData(fftData);
+            for (let i = 0; i < bars; i++) {
+                const binIndex = Math.min(fftData.length - 1, Math.floor((i / bars) * fftData.length * 0.85));
+                const mag = fftData[binIndex] / 255;
+                const bh = Math.max(3, mag * (h - 14));
+                const x = 4 + i * (barWidth + 4);
+                const y = h - bh;
+
+                const grad = fftCtx.createLinearGradient(0, y, 0, h);
+                grad.addColorStop(0, isHowling ? '#ff0055' : '#00f2ff');
+                grad.addColorStop(1, 'rgba(0, 242, 255, 0.15)');
+                fftCtx.fillStyle = grad;
+                fftCtx.fillRect(x, y, barWidth, bh);
+            }
+            return;
+        }
+
+        // Аналитичен спектър на основната честота + хармоници при обратна връзка
+        const fundamentalBin = Math.max(2, Math.min(bars - 6, Math.round((freq / 880) * 20)));
+        const gNorm = gain / 100;
+        const fNorm = feedback / 100;
+
+        for (let i = 0; i < bars; i++) {
+            const distFromFund = Math.abs(i - fundamentalBin);
+            const harmonicPeak = (i > fundamentalBin && i % Math.max(2, Math.round(fundamentalBin / 2)) === 0) ? 0.38 * fNorm : 0;
+            const howlPeak = isHowling ? Math.exp(-Math.pow((i - 34) / 3.5, 2)) * (0.55 + 0.35 * Math.sin(time * 0.7)) : 0;
+            const baseShape = Math.exp(-Math.pow(distFromFund / 2.2, 2)) * gNorm * 0.85;
+            const ripple = Math.abs(Math.sin(time * 0.15 + i * 0.45)) * fNorm * 0.14;
+
+            const amp = Math.min(1, baseShape + harmonicPeak + howlPeak + ripple);
+            const bh = Math.max(3, amp * (h - 14));
+            const x = 4 + i * (barWidth + 4);
+            const y = h - bh;
+
+            const grad = fftCtx.createLinearGradient(0, y, 0, h);
+            grad.addColorStop(0, isHowling ? '#ff0055' : (i > 30 ? '#fbbf24' : '#00f2ff'));
+            grad.addColorStop(1, 'rgba(15, 23, 42, 0.25)');
+            fftCtx.fillStyle = grad;
+            fftCtx.fillRect(x, y, barWidth, bh);
+        }
+    }
+
+    function draw() {
+        const gain = parseInt(gainInput.value, 10);
+        const feedback = parseInt(feedInput.value, 10);
+        const freq = parseInt(freqInput.value, 10);
+        const waveType = waveSelect.value;
+
+        document.getElementById('gainVal').innerText = gain + '%';
+        document.getElementById('feedVal').innerText = feedback + '%';
+        document.getElementById('freqVal').innerText = freq + ' Hz';
+        document.getElementById('freqReadout').innerText = freq + ' Hz';
+
+        const loopIndex = (gain * feedback) / 10000; // 0.00 .. 1.00
+        const loopGainBadge = document.getElementById('loopGainBadge');
+        loopGainBadge.innerText = ((gain / 100) * (feedback / 100) * 1.4).toFixed(2);
+
+        const instabilityPct = Math.min(100, Math.round((gain * feedback) / 35));
+        document.getElementById('instabilityPct').innerText = instabilityPct + '%';
+        document.getElementById('instabilityBar').style.width = instabilityPct + '%';
+
+        const isHowling = (gain * feedback) > 3500;
+        const rackBox = document.getElementById('rackBox');
+        const statusEl = document.getElementById('status');
+        const statusLabel = document.getElementById('statusLabel');
+
+        const w = scopeCanvas.width;
+        const h = scopeCanvas.height;
+        const midY = h / 2;
+
+        scopeCtx.clearRect(0, 0, w, h);
+        drawGrid(scopeCtx, w, h, 10, 6);
+
+        // Централна нулева линия
+        scopeCtx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        scopeCtx.setLineDash([4, 4]);
+        scopeCtx.beginPath();
+        scopeCtx.moveTo(0, midY);
+        scopeCtx.lineTo(w, midY);
+        scopeCtx.stroke();
+        scopeCtx.setLineDash([]);
+
+        if (isHowling) {
+            rackBox.classList.add('howling');
+            statusEl.classList.add('howling');
+            statusLabel.innerText = 'CRITICAL: FEEDBACK LOOP / HOWLING';
+        } else {
+            rackBox.classList.remove('howling');
+            statusEl.classList.remove('howling');
+            statusLabel.innerText = feedback > 45 ? 'Warning: High Feedback' : 'System Stable';
+        }
+
+        // Референтен входен сигнал (пунктир)
+        const refAmp = (gain / 100) * 95;
+        const freqScale = 0.015 + (freq / 880) * 0.065;
+
+        scopeCtx.save();
+        scopeCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        scopeCtx.lineWidth = 1.5;
+        scopeCtx.setLineDash([5, 5]);
+        scopeCtx.beginPath();
+        for (let x = 0; x < w; x++) {
+            const refY = midY - sampleWaveform(waveType, x * freqScale + time) * refAmp;
+            if (x === 0) scopeCtx.moveTo(x, refY);
+            else scopeCtx.lineTo(x, refY);
+        }
+        scopeCtx.stroke();
+        scopeCtx.restore();
+
+        // Обработен сигнал с обратна връзка и клипиране
+        scopeCtx.save();
+        scopeCtx.beginPath();
+        scopeCtx.lineWidth = 2.4;
+        scopeCtx.strokeStyle = isHowling ? '#ff0055' : '#00f2ff';
+        if (isHowling) {
+            scopeCtx.shadowBlur = 16;
+            scopeCtx.shadowColor = '#ff0055';
+        } else {
+            scopeCtx.shadowBlur = 6;
+            scopeCtx.shadowColor = 'rgba(0, 242, 255, 0.35)';
+        }
+
+        let maxAbs = 0;
+        let clippedSamples = 0;
+        const clipLimit = 122; // граница на клипиране на екрана
+
+        for (let x = 0; x < w; x++) {
+            let amp = (gain / 100) * 115;
+            let localFreq = freqScale;
+
+            if (isHowling) {
+                amp += Math.sin(time * 0.5 + x * 0.02) * feedback * 0.65;
+                localFreq = freqScale * 2.4 + (feedback / 100) * 0.14;
+            } else if (feedback > 0) {
+                amp += Math.sin(x * freqScale * 2 + time * 1.4) * (feedback / 100) * 28;
+            }
+
+            const rawSample = sampleWaveform(waveType, x * localFreq + time) * amp;
+            const noise = (Math.random() - 0.5) * (feedback / 100) * 24;
+            let displaced = rawSample + noise;
+
+            if (Math.abs(displaced) > clipLimit) {
+                clippedSamples++;
+                displaced = Math.sign(displaced) * clipLimit;
+            }
+
+            const absVal = Math.abs(displaced);
+            if (absVal > maxAbs) maxAbs = absVal;
+
+            const y = midY - displaced;
+            if (x === 0) scopeCtx.moveTo(x, y);
+            else scopeCtx.lineTo(x, y);
+        }
+        scopeCtx.stroke();
+        scopeCtx.restore();
+
+        // Телеметрия за ниво, клипиране и dBFS
+        const normLevel = Math.min(1, maxAbs / clipLimit);
+        const dbFs = normLevel > 0.001 ? (20 * Math.log10(normLevel)).toFixed(1) + ' dBFS' : '-∞ dB';
+        const clipPct = Math.round((clippedSamples / w) * 100);
+
+        document.getElementById('peakDb').innerText = dbFs;
+        document.getElementById('vuDbLabel').innerText = dbFs;
+        document.getElementById('clipReadout').innerText = clipPct + '%';
+
+        // VU LED стълб
+        const activeLeds = Math.min(numLeds, Math.round(normLevel * numLeds));
+        leds.forEach((led, i) => {
+            if (i < activeLeds) {
+                let color = '#22c55e';
+                if (i >= 15) color = '#fbbf24';
+                if (i >= 20) color = '#ff0055';
+                led.style.background = color;
+                led.style.boxShadow = `0 0 10px ${color}`;
+            } else {
+                led.style.background = '#1e293b';
+                led.style.boxShadow = 'none';
+            }
+        });
+
+        drawSpectrum(gain, feedback, isHowling, freq);
+
+        time += 0.18 + loopIndex * 0.14;
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+</script>
+</body>
+</html>
