@@ -2231,68 +2231,62 @@
         loadResearchData();
     </script>
 
-   <script>
-      (async function syncPortfolioStats() {
-        const CERTIFICATES_COUNT = '55+';
-        const certEl = document.getElementById('stat-certs');
-        if (certEl) certEl.textContent = CERTIFICATES_COUNT;
+<script>
+  (async function syncPortfolioStats() {
+    const CERTIFICATES_COUNT = '55+';
+    const certEl = document.getElementById('stat-certs');
+    if (certEl) certEl.textContent = CERTIFICATES_COUNT;
 
-        const simEl = document.getElementById('stat-sims');
-        const CACHE_KEY = 'azeynev_sim_count_v5';
+    const simEl = document.getElementById('stat-sims');
+    const CACHE_KEY = 'azeynev_sim_count_v6';
 
-        const applySimCount = (count) => {
-          if (simEl) simEl.textContent = count;
-          // Това сменя "50+" в лилавия бутон горе в менюто!
-          document.querySelectorAll('a[href*="materials"]').forEach(link => {
-            link.innerHTML = link.innerHTML.replace(/50\+/g, count);
-          });
-        };
+    const applySimCount = (count) => {
+      if (simEl) simEl.textContent = count;
+      document.querySelectorAll('a[href*="materials"]').forEach(link => {
+        link.innerHTML = link.innerHTML.replace(/\b\d+\+\b/g, count);
+      });
+    };
 
-        const cached = sessionStorage.getItem(CACHE_KEY);
-        if (cached) {
-          applySimCount(cached);
-          return;
+    const cached = sessionStorage.getItem(CACHE_KEY);
+    if (cached) {
+      applySimCount(cached);
+      return;
+    }
+
+    try {
+      // Извличаме каталога materials/index.html и броим реално регистрираните разработки
+      const res = await fetch('materials/index.html?v=' + Date.now());
+      if (!res.ok) return;
+      const htmlText = await res.text();
+
+      let count = 0;
+
+      // 1. Ако в materials/index.html има масив MATERIALS_DATA
+      const dataMatch = htmlText.match(/const\s+MATERIALS_DATA\s*=\s*(\[[\s\S]*?\n\s*\]);/);
+      if (dataMatch) {
+        const arr = new Function(`return ${dataMatch[1]};`)();
+        if (Array.isArray(arr)) {
+          count = arr.length;
         }
+      }
 
-        try {
-          const res = await fetch('https://api.github.com/users/azeynev/repos?per_page=100');
-          if (!res.ok) return;
-          const repos = await res.json();
-
-          const activeRepos = repos.filter(r => r.has_pages);
-
-          let totalHtml = 0;
-          const trees = await Promise.all(
-            activeRepos.map(repo =>
-              fetch(`https://api.github.com/repos/azeynev/${repo.name}/git/trees/${repo.default_branch}?recursive=1`)
-                .then(r => r.ok ? r.json() : null)
-                .catch(() => null)
-            )
-          );
-
-          trees.forEach((treeData, idx) => {
-            if (!treeData || !Array.isArray(treeData.tree)) return;
-            const isMainSite = activeRepos[idx].name.toLowerCase() === 'azeynev.github.io';
-
-            totalHtml += treeData.tree.filter(f => {
-              if (f.type !== 'blob' || !f.path.endsWith('.html')) return false;
-              const lowerPath = f.path.toLowerCase();
-
-              if (lowerPath.endsWith('404.html')) return false;
-              if (isMainSite && (lowerPath === 'index.html' || lowerPath === 'materials/index.html')) return false;
-
-              return true;
-            }).length;
-          });
-
-          if (totalHtml > 0) {
-            applySimCount(totalHtml);
-            sessionStorage.setItem(CACHE_KEY, String(totalHtml));
-          }
-        } catch (e) {
-          // При офлайн режим остава числото по подразбиране
+      // 2. Резервен вариант: броене на рендерираните карти/записи за разработки
+      if (!count) {
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        const cards = doc.querySelectorAll('#materialsGrid .card, [data-category]');
+        if (cards.length > 0) {
+          count = cards.length;
         }
-      })();
-    </script>
-    </body>
+      }
+
+      if (count > 0) {
+        applySimCount(count);
+        sessionStorage.setItem(CACHE_KEY, String(count));
+      }
+    } catch (e) {
+      // При грешка или офлайн режим остава стойността по подразбиране
+    }
+  })();
+</script>  
+</body>
 </html>
