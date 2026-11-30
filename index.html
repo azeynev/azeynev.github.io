@@ -2235,11 +2235,12 @@
 <script>
   (async function syncPortfolioStats() {
     const CERTIFICATES_COUNT = '55+';
+    const FALLBACK_SIMULATIONS_COUNT = 69;
+
     const certEl = document.getElementById('stat-certs');
     if (certEl) certEl.textContent = CERTIFICATES_COUNT;
 
     const simEl = document.getElementById('stat-sims');
-    const CACHE_KEY = 'azeynev_sim_count_v8';
 
     const applySimCount = (count) => {
       if (simEl) simEl.textContent = count;
@@ -2248,54 +2249,21 @@
       });
     };
 
-    const cached = sessionStorage.getItem(CACHE_KEY);
-    if (cached) {
-      applySimCount(cached);
-      return;
-    }
+    applySimCount(FALLBACK_SIMULATIONS_COUNT);
 
     try {
-      const iframe = document.createElement('iframe');
-      iframe.style.display = 'none';
-      iframe.src = 'materials/index.html?v=' + Date.now();
-      document.body.appendChild(iframe);
+      const res = await fetch('materials/stats.json?v=' + Date.now());
+      if (!res.ok) return;
+      const data = await res.json();
+      const count = Number(data?.count);
 
-      await new Promise((resolve) => {
-        iframe.addEventListener('load', () => setTimeout(resolve, 600), { once: true });
-        setTimeout(resolve, 4000);
-      });
-
-      const doc = iframe.contentDocument || iframe.contentWindow?.document;
-      let count = 0;
-
-      if (doc) {
-        const totalEl = doc.querySelector('#stat-total-count');
-        if (totalEl) {
-          const parsed = parseInt(totalEl.textContent.replace(/\D+/g, ''), 10);
-          if (parsed > 0) count = parsed;
-        }
-
-        if (!count) {
-          const allBtn = Array.from(doc.querySelectorAll('button, a, span')).find(el =>
-            /^(Всички|All)\s*\(\d+\)$/i.test(el.textContent.trim())
-          );
-          if (allBtn) {
-            const m = allBtn.textContent.match(/\((\d+)\)/);
-            if (m) count = parseInt(m[1], 10);
-          }
-        }
-      }
-
-      iframe.remove();
-
-      if (count > 0) {
+      if (Number.isFinite(count) && count > 0) {
         applySimCount(count);
-        sessionStorage.setItem(CACHE_KEY, String(count));
       }
     } catch (e) {
-      // При грешка остава стойността по подразбиране
+      // Остава FALLBACK_SIMULATIONS_COUNT (69) при липса на stats.json или офлайн режим
     }
   })();
-</script>  
+</script>
 </body>
 </html>
