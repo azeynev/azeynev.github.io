@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Архитектура и философия на портфолиото — Canva-ready преглед</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --sand: #fbf8f1;
+      --sand-border: #e6dec8;
+      --emerald: #0f766e;
+      --emerald-soft: #f0fdfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px;
+      line-height: 1.55;
+    }
+    .toolbar {
+      max-width: 1120px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    .toolbar h1 {
+      font-size: 16px;
+      margin: 0;
+      font-weight: 700;
+    }
+    .toolbar p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--ink); }
+    .status {
+      font-size: 12px;
+      color: var(--emerald);
+      font-weight: 600;
+      min-height: 18px;
+    }
+    .deck {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .slide {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 360px;
+    }
+    .slide-header {
+      background: linear-gradient(135deg, var(--sand) 0%, #f3ece0 100%);
+      border: 1px solid var(--sand-border);
+      border-left: 5px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .slide h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+    .slide ul {
+      margin: 0 0 16px;
+      padding-left: 18px;
+      color: #1e293b;
+      font-size: 14px;
+    }
+    .slide li { margin-bottom: 7px; }
+    .code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .copy-card-btn {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .copy-card-btn { display: none !important; }
+      .deck { grid-template-columns: 1fr; gap: 14px; }
+      .slide { break-inside: avoid; box-shadow: none; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <h1>Canva-ready визуален преглед — Архитектура и философия на портфолиото</h1>
+      <p>Копирай текст на слайд или цялото резюме с един клик, или отпечатай / експортирай в PDF.</p>
+      <div class="status" id="copyStatus"></div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="copyAllBtn">Копирай всички карти</button>
+      <button class="btn-secondary" onclick="window.print()">Печат / PDF</button>
+    </div>
+  </div>
+
+  <main class="deck" id="deck">
+    <article class="slide">
+      <div>
+        <div class="slide-header">
+          <span class="tag">01 · Философия</span>
+          <h2>Жива академична екосистема</h2>
+        </div>
+        <ul>
+          <li>Обединява научната дейност (<span class="code-pill">index.html</span>) и STEM лабораторията (<span class="code-pill">materials/index.html</span>).</li>
+          <li>JAMstack / GitHub Pages без сървър и база данни, с мигновена смяна на език (BG/EN) и тема.</li>
+          <li>Адаптация за социални мрежи (<span class="code-pill">preview.jpg</span>) и официален печат/PDF (<span class="code-pill">@media print</span>).</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>azeynev.github.io</span>
+        <button class="copy-card-btn">Копирай слайд</button>
+      </div>
+    </article>
+
+    <article class="slide">
+      <div>
+        <div class="slide-header">
+          <span class="tag">02 · Синхронизация и JSON</span>
+          <h2>Единен източник за симулации и наука</h2>
+        </div>
+        <ul>
+          <li><span class="code-pill">materials/stats.json</span> пази актуалния брой (резервна стойност <span class="code-pill">69</span> в <span class="code-pill">syncPortfolioStats()</span>).</li>
+          <li><span class="code-pill">publications.json</span> изолира статиите и конференциите с <span class="code-pill">?v=Date.now()</span> и сортиране по година.</li>
+          <li>Всеки JSON поток следва изолация, cache-busting, валидация и безопасен fallback.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>Data &amp; Cache</span>
+        <button class="copy-card-btn">Копирай слайд</button>
+      </div>
+    </article>
+
+    <article class="slide">
+      <div>
+        <div class="slide-header">
+          <span class="tag">03 · Файлове и директории</span>
+          <h2>Роля и логика на спомагателните файлове</h2>
+        </div>
+        <ul>
+          <li><strong>Засегнати от брояча:</strong> <span class="code-pill">index.html</span>, <span class="code-pill">materials/stats.json</span>, <span class="code-pill">ARCHITECTURE.md</span>.</li>
+          <li><strong>Незасегнати:</strong> <span class="code-pill">materials/index.html</span>, <span class="code-pill">materials/*.html</span>, <span class="code-pill">publications.json</span>, <span class="code-pill">preview.jpg</span>.</li>
+          <li><span class="code-pill">sitemap-main.xml</span> и <span class="code-pill">robots.txt</span> насочват ботовете, а <span class="code-pill">LICENSE</span> фиксира правата.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>File Map</span>
+        <button class="copy-card-btn">Копирай слайд</button>
+      </div>
+    </article>
+
+    <article class="slide">
+      <div>
+        <div class="slide-header">
+          <span class="tag">04 · SEO, Лицензи и Бекъп</span>
+          <h2>Индексиране, CC BY-NC 4.0 и архивиране</h2>
+        </div>
+        <ul>
+          <li><span class="code-pill">robots.txt</span> сочи към <span class="code-pill">sitemap-main.xml</span>; индексирането на нови страници отнема 1–4 седмици.</li>
+          <li>Учебните разработки са под <strong>CC BY-NC 4.0</strong>, а научните трудове и кодът — <strong>All Rights Reserved</strong>.</li>
+          <li>PowerShell скриптът архивира всички публични репота на <span class="code-pill">azeynev</span> в папка с дата.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span>SEO · Legal · Backup</span>
+        <button class="copy-card-btn">Копирай слайд</button>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById('copyStatus');
+    function notify(msg) {
+      statusEl.textContent = msg;
+      setTimeout(() => { statusEl.textContent = ''; }, 2500);
+    }
+    document.querySelectorAll('.copy-card-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slide = btn.closest('.slide');
+        const title = slide.querySelector('h2')?.innerText || '';
+        const bullets = Array.from(slide.querySelectorAll('li')).map(li => '• ' + li.innerText).join('\n');
+        navigator.clipboard?.writeText(`${title}\n${bullets}`);
+        notify(`Копирано: "${title}"`);
+      });
+    });
+    document.getElementById('copyAllBtn').addEventListener('click', () => {
+      const all = Array.from(document.querySelectorAll('.slide')).map((slide) => {
+        const title = slide.querySelector('h2')?.innerText || '';
+        const bullets = Array.from(slide.querySelectorAll('li')).map(li => '• ' + li.innerText).join('\n');
+        return `=== ${title} ===\n${bullets}`;
+      }).join('\n\n');
+      navigator.clipboard?.writeText(all);
+      notify('Копирани са всички карти за прехвърляне в Canva.');
+    });
+  </script>
+</body>
+</html>
