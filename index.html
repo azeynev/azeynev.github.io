@@ -2238,12 +2238,12 @@
     if (certEl) certEl.textContent = CERTIFICATES_COUNT;
 
     const simEl = document.getElementById('stat-sims');
-    const CACHE_KEY = 'azeynev_sim_count_v6';
+    const CACHE_KEY = 'azeynev_sim_count_v7';
 
     const applySimCount = (count) => {
       if (simEl) simEl.textContent = count;
       document.querySelectorAll('a[href*="materials"]').forEach(link => {
-        link.innerHTML = link.innerHTML.replace(/\b\d+\+\b/g, count);
+        link.innerHTML = link.innerHTML.replace(/50\+/g, count);
       });
     };
 
@@ -2254,28 +2254,37 @@
     }
 
     try {
-      // Извличаме каталога materials/index.html и броим реално регистрираните разработки
       const res = await fetch('materials/index.html?v=' + Date.now());
       if (!res.ok) return;
       const htmlText = await res.text();
+      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
 
       let count = 0;
 
-      // 1. Ако в materials/index.html има масив MATERIALS_DATA
-      const dataMatch = htmlText.match(/const\s+MATERIALS_DATA\s*=\s*(\[[\s\S]*?\n\s*\]);/);
-      if (dataMatch) {
-        const arr = new Function(`return ${dataMatch[1]};`)();
-        if (Array.isArray(arr)) {
-          count = arr.length;
+      // 1. Пробваме да вземем готовия общ брояч от DOM-а на materials/index.html
+      const totalEl = doc.querySelector('#stat-total-count');
+      if (totalEl) {
+        const parsed = parseInt(totalEl.textContent.replace(/\D+/g, ''), 10);
+        if (parsed > 0) count = parsed;
+      }
+
+      // 2. Резервно: от бутона "Всички (69)" / "All (69)"
+      if (!count) {
+        const allBtn = Array.from(doc.querySelectorAll('button, a, span')).find(el =>
+          /^(Всички|All)\s*\(\d+\)$/i.test(el.textContent.trim())
+        );
+        if (allBtn) {
+          const m = allBtn.textContent.match(/\((\d+)\)/);
+          if (m) count = parseInt(m[1], 10);
         }
       }
 
-      // 2. Резервен вариант: броене на рендерираните карти/записи за разработки
+      // 3. Втори резервен вариант: от MATERIALS_DATA
       if (!count) {
-        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-        const cards = doc.querySelectorAll('#materialsGrid .card, [data-category]');
-        if (cards.length > 0) {
-          count = cards.length;
+        const dataMatch = htmlText.match(/const\s+MATERIALS_DATA\s*=\s*(\[[\s\S]*?\n\s*\]);/);
+        if (dataMatch) {
+          const arr = new Function(`return ${dataMatch[1]};`)();
+          if (Array.isArray(arr)) count = arr.length;
         }
       }
 
@@ -2287,6 +2296,6 @@
       // При грешка или офлайн режим остава стойността по подразбиране
     }
   })();
-</script>  
+</script>
 </body>
 </html>
