@@ -10,6 +10,7 @@
             --success: #22c55e; --danger: #f43f5e; --text: #f1f5f9;
             --wire-off: #475569; --wire-on: #22c55e;
         }
+        * { box-sizing: border-box; }
         body {
             font-family: 'Inter', system-ui, sans-serif;
             background-color: var(--bg); color: var(--text);
@@ -17,14 +18,26 @@
         }
         header {
             background: var(--panel); padding: 12px 25px;
-            display: flex; justify-content: space-between; align-items: center;
+            display: flex; justify-content: space-between; align-items: center; gap: 16px;
             border-bottom: 2px solid var(--accent); box-shadow: 0 4px 15px rgba(0,0,0,0.3);
         }
+        .help-bar {
+            background: rgba(15, 23, 42, 0.75);
+            border-bottom: 1px solid #334155;
+            padding: 8px 25px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+        .help-bar span b { color: var(--accent); }
         .main-container { display: flex; flex: 1; overflow: hidden; }
-        
+
         .toolbar {
             width: 250px; background: var(--panel); padding: 15px;
             display: flex; flex-direction: column; gap: 10px; border-right: 1px solid rgba(255,255,255,0.1);
+            overflow-y: auto;
         }
         .gate-tool {
             background: #334155; border: 1px solid var(--accent); color: white;
@@ -38,9 +51,10 @@
             background-image: radial-gradient(circle, #334155 1.2px, transparent 1.2px);
             background-size: 30px 30px; background-color: #0b1120;
         }
+        #canvasSvg { position: absolute; inset: 0; pointer-events: none; }
 
         .sidebar {
-            width: 400px; background: var(--panel); padding: 15px;
+            width: 410px; background: var(--panel); padding: 15px;
             border-left: 1px solid rgba(255,255,255,0.1); overflow-y: auto;
             display: flex; flex-direction: column; gap: 20px;
         }
@@ -49,32 +63,61 @@
         h3 { margin-top: 0; font-size: 1rem; color: var(--accent); border-bottom: 1px solid #334155; padding-bottom: 8px; }
 
         .gate-svg { position: absolute; cursor: grab; user-select: none; }
-        .port { fill: #94a3b8; stroke: #0f172a; stroke-width: 2; cursor: pointer; }
-        .port:hover, .port.selected { fill: var(--success); r: 7; }
-        
-        .gate-body { fill: #1e293b; stroke: #334155; stroke-width: 2; transition: 0.3s; }
+        .gate-svg:active { cursor: grabbing; }
+        .port { fill: #94a3b8; stroke: #0f172a; stroke-width: 2; cursor: pointer; transition: 0.15s; }
+        .port:hover, .port.selected { fill: var(--success); r: 7.5; stroke: #ffffff; }
+
+        .gate-body { fill: #1e293b; stroke: #334155; stroke-width: 2; transition: 0.2s; }
         .gate-body.active { stroke: var(--success); filter: drop-shadow(0 0 5px var(--success)); }
         .wire { fill: none; stroke: var(--wire-off); stroke-width: 3; pointer-events: none; }
         .wire.active { stroke: var(--wire-on); filter: drop-shadow(0 0 5px var(--wire-on)); }
 
-        .formula-box { font-family: 'Courier New', monospace; font-size: 1rem; color: var(--success); background: #000; padding: 10px; border-radius: 5px; margin-top: 5px; }
-        
+        .formula-item { margin-bottom: 10px; }
+        .formula-box {
+            display: inline-block;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            color: var(--success);
+            background: #000;
+            padding: 8px 10px;
+            border-radius: 5px;
+            margin-top: 4px;
+            word-break: break-word;
+        }
+        .note-warn {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #fbbf24;
+        }
+
         table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
         th, td { border: 1px solid #334155; padding: 6px; text-align: center; }
-        .active-row { background: rgba(34, 197, 94, 0.15); font-weight: bold; }
+        th { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
+        .active-row { background: rgba(34, 197, 94, 0.18); font-weight: bold; }
 
-        .btn-clear { background: var(--danger); border: none; color: white; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-clear {
+            background: var(--danger); border: none; color: white;
+            padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+        .btn-clear:hover { filter: brightness(1.08); }
     </style>
 </head>
 <body>
 
 <header>
     <div>
-        <h2 style="margin:0;">Интерактивна Лаборатория v3.0</h2>
+        <h2 style="margin:0;">Интерактивна Лаборатория v3.1</h2>
         <small>Пълен логически анализ и конструиране в реално време</small>
     </div>
     <button class="btn-clear" onclick="clearWorkspace()">Изчисти полето</button>
 </header>
+
+<div class="help-bar">
+    <span><b>1. Добавяне:</b> Кликнете върху елемент вляво.</span>
+    <span><b>2. Вход 0/1:</b> Кликнете върху зеленото/сивото квадратче на входа.</span>
+    <span><b>3. Свързване:</b> Кликнете на изходен порт (вдясно) и после на входен порт (вляво).</span>
+    <span><b>4. Изтриване:</b> Двоен клик върху елемент.</span>
+</div>
 
 <div class="main-container">
     <div class="toolbar" id="tools">
@@ -98,7 +141,7 @@
             <h3>ЛОГИЧЕСКИ ФУНКЦИИ</h3>
             <div id="formulaContainer">Поставете изход за анализ.</div>
         </div>
-        
+
         <div class="section-box">
             <h3>ТАБЛИЦА НА ИСТИННОСТ</h3>
             <div id="tableContainer"></div>
@@ -107,29 +150,46 @@
 </div>
 
 <script>
+    const MAX_TABLE_INPUTS = 6;
     let nodes = [];
     let wires = [];
     let selectedPort = null;
     let nodeCounter = 0;
 
     const GATE_DEFS = {
-        IN: { inputs: 0, outputs: 1, label: 'IN' },
-        OUT: { inputs: 1, outputs: 0, label: 'OUT' },
-        AND: { inputs: 2, outputs: 1, label: 'AND', sym: '·' },
-        OR: { inputs: 2, outputs: 1, label: 'OR', sym: '+' },
-        NOT: { inputs: 1, outputs: 1, label: 'NOT', sym: '¬' },
+        IN:   { inputs: 0, outputs: 1, label: 'IN' },
+        OUT:  { inputs: 1, outputs: 0, label: 'OUT' },
+        AND:  { inputs: 2, outputs: 1, label: 'AND',  sym: '·' },
+        OR:   { inputs: 2, outputs: 1, label: 'OR',   sym: '+' },
+        NOT:  { inputs: 1, outputs: 1, label: 'NOT',  sym: '¬' },
         NAND: { inputs: 2, outputs: 1, label: 'NAND', sym: '↑' },
-        NOR: { inputs: 2, outputs: 1, label: 'NOR', sym: '↓' },
-        XOR: { inputs: 2, outputs: 1, label: 'XOR', sym: '⊕' }
+        NOR:  { inputs: 2, outputs: 1, label: 'NOR',  sym: '↓' },
+        XOR:  { inputs: 2, outputs: 1, label: 'XOR',  sym: '⊕' }
     };
 
+    function getInputLabel(index) {
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        if (index < alphabet.length) return alphabet[index];
+        return 'X' + (index - alphabet.length + 1);
+    }
+
+    function getInputName(node) {
+        const ins = nodes.filter(n => n.type === 'IN');
+        return getInputLabel(ins.indexOf(node));
+    }
+
     function addNode(type) {
+        const ws = document.getElementById('workspace');
+        const maxX = Math.max(80, ws.clientWidth - 130);
+        const maxY = Math.max(80, ws.clientHeight - 80);
+        const offset = nodes.length % 8;
+
         const node = {
             id: 'n' + (nodeCounter++),
             type: type,
-            x: 50, y: 50 + (nodes.length % 8 * 50),
-            state: false,
-            inputs: Array(GATE_DEFS[type].inputs).fill(null)
+            x: Math.min(60 + Math.floor(nodes.length / 8) * 130, maxX),
+            y: Math.min(50 + offset * 65, maxY),
+            state: false
         };
         nodes.push(node);
         render();
@@ -144,29 +204,49 @@
             div.className = 'gate-svg';
             div.style.left = node.x + 'px';
             div.style.top = node.y + 'px';
-            
-            let label = node.type === 'IN' ? `Вход ${getInputName(node)}` : GATE_DEFS[node.type].label;
+
+            const label = node.type === 'IN' ? `Вход ${getInputName(node)}` : GATE_DEFS[node.type].label;
             let inner = `<svg width="110" height="60" viewBox="0 0 110 60">
                 <rect class="gate-body ${node.state ? 'active' : ''}" x="10" y="5" width="90" height="50" rx="8" />
-                <text x="55" y="35" fill="white" font-size="12" text-anchor="middle" font-weight="bold">${label}</text>`;
-            
-            if(node.type === 'IN') {
-                inner += `<g onclick="toggleIn('${node.id}')" style="cursor:pointer">
-                            <rect x="35" y="42" width="40" height="12" rx="2" fill="${node.state?'#22c55e':'#444'}"/>
-                            <text x="55" y="51" fill="white" font-size="9" text-anchor="middle">${node.state?'1':'0'}</text>
-                          </g>`;
+                <text x="55" y="${node.type === 'IN' ? 28 : 34}" fill="white" font-size="12" text-anchor="middle" font-weight="bold">${label}</text>`;
+
+            if (node.type === 'IN') {
+                inner += `<g data-toggle-in="${node.id}" style="cursor:pointer">
+                    <rect x="35" y="37" width="40" height="14" rx="3" fill="${node.state ? '#22c55e' : '#475569'}" />
+                    <text x="55" y="47" fill="white" font-size="10" font-weight="bold" text-anchor="middle">${node.state ? '1' : '0'}</text>
+                </g>`;
             }
 
-            for(let i=0; i<GATE_DEFS[node.type].inputs; i++) {
-                const y = GATE_DEFS[node.type].inputs === 1 ? 30 : (20 + i * 20);
-                inner += `<circle class="port inp-p" data-node="${node.id}" data-idx="${i}" cx="10" cy="${y}" r="6" />`;
+            const inpCount = GATE_DEFS[node.type].inputs;
+            for (let i = 0; i < inpCount; i++) {
+                const y = inpCount === 1 ? 30 : (20 + i * 20);
+                const isSel = selectedPort && !selectedPort.isOut && selectedPort.id === node.id && String(selectedPort.idx) === String(i);
+                inner += `<circle class="port inp-p ${isSel ? 'selected' : ''}" data-node="${node.id}" data-idx="${i}" cx="10" cy="${y}" r="6" />`;
             }
-            if(GATE_DEFS[node.type].outputs > 0) inner += `<circle class="port out-p" data-node="${node.id}" cx="100" cy="30" r="6" />`;
+
+            if (GATE_DEFS[node.type].outputs > 0) {
+                const isSel = selectedPort && selectedPort.isOut && selectedPort.id === node.id;
+                inner += `<circle class="port out-p ${isSel ? 'selected' : ''}" data-node="${node.id}" cx="100" cy="30" r="6" />`;
+            }
+
             inner += `</svg>`;
             div.innerHTML = inner;
 
-            div.onmousedown = (e) => { if(!e.target.classList.contains('port')) startDrag(e, node); };
-            div.ondblclick = () => deleteNode(node.id);
+            const toggleGroup = div.querySelector('[data-toggle-in]');
+            if (toggleGroup) {
+                toggleGroup.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleIn(node.id);
+                });
+            }
+
+            div.addEventListener('mousedown', (e) => {
+                if (!e.target.classList.contains('port') && !e.target.closest('[data-toggle-in]')) {
+                    startDrag(e, node);
+                }
+            });
+
+            div.addEventListener('dblclick', () => deleteNode(node.id));
             workspace.appendChild(div);
         });
 
@@ -175,54 +255,77 @@
         updateAnalysis();
     }
 
-    function getInputName(node) {
-        const ins = nodes.filter(n => n.type === 'IN');
-        return String.fromCharCode(65 + ins.indexOf(node));
-    }
-
     function toggleIn(id) {
         const n = nodes.find(n => n.id === id);
-        if(n) { n.state = !n.state; render(); }
+        if (n) {
+            n.state = !n.state;
+            render();
+        }
     }
 
     function startDrag(e, node) {
-        let ox = e.clientX - node.x; let oy = e.clientY - node.y;
-        document.onmousemove = (ev) => { node.x = ev.clientX - ox; node.y = ev.clientY - oy; render(); };
-        document.onmouseup = () => document.onmousemove = null;
+        const ws = document.getElementById('workspace');
+        const ox = e.clientX - node.x;
+        const oy = e.clientY - node.y;
+
+        function onMove(ev) {
+            const maxX = Math.max(0, ws.clientWidth - 110);
+            const maxY = Math.max(0, ws.clientHeight - 60);
+            node.x = Math.min(Math.max(0, ev.clientX - ox), maxX);
+            node.y = Math.min(Math.max(0, ev.clientY - oy), maxY);
+            render();
+        }
+
+        function onUp() {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+        }
+
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
     }
 
     document.addEventListener('click', (e) => {
-        if(e.target.classList.contains('port')) {
-            const p = e.target;
-            const id = p.getAttribute('data-node');
-            const isOut = p.classList.contains('out-p');
-            const idx = p.getAttribute('data-idx');
+        const port = e.target.closest('.port');
+        if (!port) return;
 
-            if (!selectedPort) {
-                selectedPort = { id, isOut, idx };
-                p.style.fill = "var(--success)";
-            } else {
-                if (selectedPort.isOut !== isOut) {
-                    const from = isOut ? id : selectedPort.id;
-                    const to = isOut ? selectedPort.id : id;
-                    const toIdx = isOut ? selectedPort.idx : idx;
-                    wires = wires.filter(w => !(w.to === to && w.toIdx === toIdx));
-                    wires.push({ from, to, toIdx });
-                }
-                selectedPort = null; render();
-            }
+        const id = port.getAttribute('data-node');
+        const isOut = port.classList.contains('out-p');
+        const idx = port.getAttribute('data-idx');
+
+        if (!selectedPort) {
+            selectedPort = { id, isOut, idx };
+            render();
+            return;
         }
+
+        if (selectedPort.id === id && selectedPort.isOut === isOut && selectedPort.idx === idx) {
+            selectedPort = null;
+            render();
+            return;
+        }
+
+        if (selectedPort.isOut !== isOut && selectedPort.id !== id) {
+            const from = isOut ? id : selectedPort.id;
+            const to = isOut ? selectedPort.id : id;
+            const toIdx = isOut ? selectedPort.idx : idx;
+            wires = wires.filter(w => !(w.to === to && String(w.toIdx) === String(toIdx)));
+            wires.push({ from, to, toIdx });
+        }
+
+        selectedPort = null;
+        render();
     });
 
     function updateLogic() {
-        for(let i=0; i<10; i++) {
+        for (let step = 0; step < 12; step++) {
             nodes.forEach(node => {
-                if(node.type === 'IN') return;
+                if (node.type === 'IN') return;
                 const nodeWires = wires.filter(w => w.to === node.id);
-                let inps = Array(GATE_DEFS[node.type].inputs).fill(false);
+                const inps = Array(GATE_DEFS[node.type].inputs).fill(false);
                 nodeWires.forEach(w => {
                     const src = nodes.find(n => n.id === w.from);
-                    if(src) inps[w.toIdx] = src.state;
+                    if (src) inps[Number(w.toIdx)] = src.state;
                 });
                 node.state = compute(node.type, inps);
             });
@@ -230,35 +333,43 @@
     }
 
     function compute(type, inps) {
-        switch(type) {
-            case 'AND': return inps[0] && inps[1];
-            case 'OR': return inps[0] || inps[1];
-            case 'NOT': return !inps[0];
+        switch (type) {
+            case 'AND':  return Boolean(inps[0] && inps[1]);
+            case 'OR':   return Boolean(inps[0] || inps[1]);
+            case 'NOT':  return !Boolean(inps[0]);
             case 'NAND': return !(inps[0] && inps[1]);
-            case 'NOR': return !(inps[0] || inps[1]);
-            case 'XOR': return inps[0] !== inps[1];
-            case 'OUT': return inps[0];
-            default: return false;
+            case 'NOR':  return !(inps[0] || inps[1]);
+            case 'XOR':  return Boolean(inps[0]) !== Boolean(inps[1]);
+            case 'OUT':  return Boolean(inps[0]);
+            default:     return false;
         }
     }
 
-    function getExpression(nodeId) {
+    function getExpression(nodeId, visited = new Set()) {
         const node = nodes.find(n => n.id === nodeId);
-        if(!node) return "?";
-        if(node.type === 'IN') return getInputName(node);
-        
+        if (!node) return '?';
+        if (node.type === 'IN') return getInputName(node);
+        if (visited.has(nodeId)) return 'ЦИКЪЛ';
+
+        const nextVisited = new Set(visited);
+        nextVisited.add(nodeId);
+
         const nodeWires = wires.filter(w => w.to === node.id);
-        const childExprs = Array(GATE_DEFS[node.type].inputs).fill("0");
-        nodeWires.forEach(w => { childExprs[w.toIdx] = getExpression(w.from); });
+        const childExprs = Array(GATE_DEFS[node.type].inputs).fill('0');
+        nodeWires.forEach(w => {
+            childExprs[Number(w.toIdx)] = getExpression(w.from, nextVisited);
+        });
 
         const s = GATE_DEFS[node.type].sym;
-        switch(node.type) {
-            case 'NOT': return `¬(${childExprs[0]})`;
-            case 'AND': case 'OR': case 'XOR': return `(${childExprs[0]} ${s} ${childExprs[1]})`;
+        switch (node.type) {
+            case 'NOT':  return `¬(${childExprs[0]})`;
+            case 'AND':
+            case 'OR':
+            case 'XOR':  return `(${childExprs[0]} ${s} ${childExprs[1]})`;
             case 'NAND': return `¬(${childExprs[0]} · ${childExprs[1]})`;
-            case 'NOR': return `¬(${childExprs[0]} + ${childExprs[1]})`;
-            case 'OUT': return childExprs[0];
-            default: return "";
+            case 'NOR':  return `¬(${childExprs[0]} + ${childExprs[1]})`;
+            case 'OUT':  return childExprs[0];
+            default:     return '';
         }
     }
 
@@ -266,54 +377,97 @@
         const outputs = nodes.filter(n => n.type === 'OUT');
         const fContainer = document.getElementById('formulaContainer');
         const tContainer = document.getElementById('tableContainer');
-        
-        if(!outputs.length) {
-            fContainer.innerHTML = "Поставете ИЗХОД.";
-            tContainer.innerHTML = "";
+
+        if (!outputs.length) {
+            fContainer.innerHTML = 'Поставете ИЗХОД (Y) за анализ.';
+            tContainer.innerHTML = '';
             return;
         }
 
-        // Formulas
-        fContainer.innerHTML = outputs.map((out, i) => `<div><b>Y${i}</b> = <span class="formula-box">${getExpression(out.id)}</span></div>`).join('');
+        const hasCycle = outputs.some(out => getExpression(out.id).includes('ЦИКЪЛ'));
+        fContainer.innerHTML = outputs.map((out, i) =>
+            `<div class="formula-item"><b>Y${i + 1}</b> = <span class="formula-box">${getExpression(out.id)}</span></div>`
+        ).join('') + (hasCycle ? `<div class="note-warn">Засечена е обратна връзка (цикъл) в схемата.</div>` : '');
 
-        // Truth Table
         const inputs = nodes.filter(n => n.type === 'IN');
-        if(!inputs.length) return;
-        
-        let html = `<table><thead><tr>${inputs.map((_,i)=>`<th>${String.fromCharCode(65+i)}</th>`).join('')}${outputs.map((_,i)=>`<th>Y${i}</th>`).join('')}</tr></thead><tbody>`;
-        const origStates = inputs.map(n => n.state);
-        
-        for(let i=0; i<Math.pow(2, inputs.length); i++) {
-            let combo = i.toString(2).padStart(inputs.length, '0').split('').map(v => v === '1');
-            inputs.forEach((n, idx) => n.state = combo[idx]);
-            for(let p=0; p<10; p++) updateLogic();
-            
-            let isCurr = combo.every((v, idx) => v === origStates[idx]);
-            html += `<tr class="${isCurr?'active-row':''}">` + combo.map(v=>`<td>${v?1:0}</td>`).join('') + outputs.map(n=>`<td>${n.state?1:0}</td>`).join('') + `</tr>`;
+        if (!inputs.length) {
+            tContainer.innerHTML = 'Добавете поне един ВХОД (IN) за таблица на истинност.';
+            return;
         }
-        inputs.forEach((n, idx) => n.state = origStates[idx]);
+
+        if (inputs.length > MAX_TABLE_INPUTS) {
+            tContainer.innerHTML = `Таблицата на истинност се показва до ${MAX_TABLE_INPUTS} входа (текущо: ${inputs.length}).`;
+            return;
+        }
+
+        let html = `<table><thead><tr>${
+            inputs.map((_, i) => `<th>${getInputLabel(i)}</th>`).join('')
+        }${
+            outputs.map((_, i) => `<th>Y${i + 1}</th>`).join('')
+        }</tr></thead><tbody>`;
+
+        const origStates = inputs.map(n => n.state);
+        const rowsCount = Math.pow(2, inputs.length);
+
+        for (let i = 0; i < rowsCount; i++) {
+            const combo = i.toString(2).padStart(inputs.length, '0').split('').map(v => v === '1');
+            inputs.forEach((n, idx) => { n.state = combo[idx]; });
+            updateLogic();
+
+            const isCurr = combo.every((v, idx) => v === origStates[idx]);
+            html += `<tr class="${isCurr ? 'active-row' : ''}">` +
+                combo.map(v => `<td>${v ? 1 : 0}</td>`).join('') +
+                outputs.map(n => `<td>${n.state ? 1 : 0}</td>`).join('') +
+                `</tr>`;
+        }
+
+        inputs.forEach((n, idx) => { n.state = origStates[idx]; });
         updateLogic();
         tContainer.innerHTML = html + `</tbody></table>`;
     }
 
     function renderWires() {
-        const g = document.getElementById('wiresGroup'); g.innerHTML = '';
+        const g = document.getElementById('wiresGroup');
+        g.innerHTML = '';
+
         wires.forEach(w => {
-            const sn = nodes.find(n => n.id === w.from); const tn = nodes.find(n => n.id === w.to);
-            if(!sn || !tn) return;
-            const x1 = sn.x + 100, y1 = sn.y + 30;
-            const x2 = tn.x + 10, y2 = tn.y + (GATE_DEFS[tn.type].inputs === 1 ? 30 : (20 + w.toIdx * 20));
-            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            path.setAttribute("d", `M ${x1} ${y1} C ${x1+30} ${y1}, ${x2-30} ${y2}, ${x2} ${y2}`);
-            path.setAttribute("class", "wire " + (sn.state ? "active" : ""));
+            const sn = nodes.find(n => n.id === w.from);
+            const tn = nodes.find(n => n.id === w.to);
+            if (!sn || !tn) return;
+
+            const inpCount = GATE_DEFS[tn.type].inputs;
+            const idx = Number(w.toIdx);
+            const x1 = sn.x + 100;
+            const y1 = sn.y + 30;
+            const x2 = tn.x + 10;
+            const y2 = tn.y + (inpCount === 1 ? 30 : (20 + idx * 20));
+
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', `M ${x1} ${y1} C ${x1 + 35} ${y1}, ${x2 - 35} ${y2}, ${x2} ${y2}`);
+            path.setAttribute('class', 'wire ' + (sn.state ? 'active' : ''));
             g.appendChild(path);
         });
     }
 
-    function deleteNode(id) { nodes = nodes.filter(n => n.id !== id); wires = wires.filter(w => w.from !== id && w.to !== id); render(); }
-    function clearWorkspace() { nodes = []; wires = []; nodeCounter = 0; render(); }
+    function deleteNode(id) {
+        nodes = nodes.filter(n => n.id !== id);
+        wires = wires.filter(w => w.from !== id && w.to !== id);
+        if (selectedPort && selectedPort.id === id) selectedPort = null;
+        render();
+    }
 
-    addNode('IN'); addNode('IN'); addNode('AND'); addNode('OUT');
+    function clearWorkspace() {
+        nodes = [];
+        wires = [];
+        selectedPort = null;
+        nodeCounter = 0;
+        render();
+    }
+
+    addNode('IN');
+    addNode('IN');
+    addNode('AND');
+    addNode('OUT');
 </script>
 </body>
 </html>
