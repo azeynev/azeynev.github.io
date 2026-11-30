@@ -62,7 +62,6 @@
                   ├── Изпраща заявка: fetch('materials/stats.json?v=' + Date.now())
                   ├── Чете числовия показател data.count при коректен отговор
                   └── Обновява #stat-sims и лилавия бутон „Учебна библиотека“ (заменя 50+ с актуалния брой)
-
 ```
 
 ## 3. Карта на файловете, предназначение и логика в директориите
@@ -118,7 +117,7 @@
 
   4. За статични сайтове в поддомейна `*.github.io` Google прилага поетапен *Crawl Budget* и оценка на качеството, поради което пълното обхождане на по-големи списъци от страници обикновено отнема между **1 и 4 седмици**.
 
-```
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -134,7 +133,6 @@
     <priority>0.9</priority>
   </url>
 </urlset>
-
 ```
 
 ### 4.2. Роля и логика на `robots.txt`
@@ -145,12 +143,11 @@
 
 * Посочва директно адреса на картата на сайта чрез директивата `Sitemap:`, за да бъде открита веднага при обхождане на домейна.
 
-```
+```text
 User-agent: *
 Allow: /
 
 Sitemap: https://azeynev.github.io/sitemap-main.xml
-
 ```
 
 ### 4.3. Социални мрежи и чат клиенти (Open Graph & Fallback Tags)
@@ -265,7 +262,7 @@ Sitemap: https://azeynev.github.io/sitemap-main.xml
 
 Файлът `publications.json` е сърцето на научната секция. Всяка актуализация на статии и участия в научни форуми се извършва единствено в него при стриктно спазване на схемата:
 
-```
+```json
 {
   "publications": [
     {
@@ -283,18 +280,16 @@ Sitemap: https://azeynev.github.io/sitemap-main.xml
     }
   ]
 }
-
 ```
 
 ### 7.2. Структура на `materials/stats.json`
 
 Файлът `materials/stats.json` съдържа числовия показател за интерактивните разработки, използван от `index.html`:
 
-```
+```json
 {
   "count": 69
 }
-
 ```
 
 ### Критични правила за валидност на JSON файловете:
@@ -334,7 +329,24 @@ Sitemap: https://azeynev.github.io/sitemap-main.xml
 
    * Може да бъде включено в каталога на `materials/index.html` (чрез `MATERIALS_DATA` или автоматичното откриване на GitHub Pages хранилища), а общият показател в `materials/stats.json` се актуализира при добавяне на нов ресурс.
 
-### 8.2. Стандартен чеклист при създаване на ново GitHub репо
+### 8.2. Кога да създадеш ново GitHub репо спрямо кога да добавиш материал в `materials/`
+
+Изборът между **ново GitHub хранилище** и **файл вътре в `materials/`** зависи от мащаба, самостоятелността и начина на публикуване на разработката:
+
+| Критерий | Отделно GitHub репо (`azeynev/<име-на-репото>`) | Материал вътре в `materials/` (`materials/<файл>.html`) | 
+| ----- | ----- | ----- | 
+| **Къде се поставя кодът** | В ново публично хранилище под `azeynev`, с `index.html` в корена на проекта. | Директно вътре в папката `materials/` на основното хранилище (`azeynev.github.io`). | 
+| **Публичен адрес** | Собствен адрес на GitHub Pages: `https://azeynev.github.io/<име-на-репото>/`. | Вътрешен адрес под портала: `https://azeynev.github.io/materials/<файл>.html`. | 
+| **Настройки и управление** | Създава се ново репо, качва се `index.html` (плюс `README.md` и `LICENSE`) и се включва **Settings** $\rightarrow$ **Pages** (`main` / `/ (root)`). Има собствена Git история. | Копира/качва се `.html` файлът директно в `materials/` без нови Pages настройки; при нужда се отразява в каталога (`materials/index.html`) и в `materials/stats.json`. | 
+| **Кога е по-подходящо** | По-големи, многофайлови или самостоятелни проекти, симулации или инструменти със собствен живот и отделно представяне. | По-компактни, еднофайлови симулации, тестове или учебни инструменти, които влизат бързо в общата библиотека. | 
+
+**Практическо правило за работа:**
+
+* Ако разработката е по-обемна, многофайлова или искаш да стои като самостоятелен проект със собствен адрес и настройки в **Settings** $\rightarrow$ **Pages** с `index.html` — **създай отделно репо**.
+
+* Ако разработката е компактен файл/модул за учебната библиотека и искаш бързо да я включиш в `materials/` — **копирай я вътре в `materials/`** и при нужда актуализирай каталога и брояча в `materials/stats.json`.
+
+### 8.3. Стандартен чеклист при създаване на ново GitHub репо
 
 1. **Именуване:** Използвайте малки латински букви и тирета (kebab-case), напр. `interactive-calculus-tools`.
 
@@ -363,10 +375,9 @@ Sitemap: https://azeynev.github.io/sitemap-main.xml
 
 2. **Двуезичност:** Всички нови текстове в HTML се пишат по двойки:
 
-   ```
+   ```html
    <span class="lang-inline-bg">Текст на български</span>
    <span class="lang-inline-en">Text in English</span>
-   
    ```
 
 3. **Тъмен режим (`dark:`):** Всеки визуален елемент дефинира и двата режима (`bg-white dark:bg-slate-800`, `text-slate-700 dark:text-slate-300`).
@@ -409,53 +420,61 @@ Sitemap: https://azeynev.github.io/sitemap-main.xml
 
 ## 12. Скрипт за архивиране директно от GitHub и описание на функциите
 
-PowerShell скриптът по-долу автоматизира пълния локален бекъп на всички публични хранилища на акаунта `azeynev` във формат `.zip`, организирани в папка с текущата дата:
+PowerShell скриптът по-долу автоматизира пълния локален бекъп на всички публични хранилища на акаунта `azeynev` във формат `.zip` (с поддръжка на пагинация при повече страници от GitHub API), организирани в папка с текущата дата:
 
-```
-# 1. Създава папка с днешна дата (напр. C:\GitHub_Backup_2026-11-30)
+```powershell
+# 1. Създава папка с днешна дата в текущата директория (напр. .\github-backup-2026-11-30)
+$username = "azeynev"
 $date = Get-Date -Format "yyyy-MM-dd"
-$backupDir = "C:\GitHub_Backup_$date"
-New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+$backupDir = Join-Path -Path (Get-Location) -ChildPath "github-backup-$date"
+New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
 
-# 2. Задава сигурен протокол за връзка с GitHub (TLS 1.2)
+# 2. Задава сигурен протокол за връзка с GitHub (TLS 1.2) и User-Agent хедър
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $headers = @{ "User-Agent" = "PowerShell-Backup-Script" }
 
-# 3. Извлича списъка с всички публични хранилища на azeynev
-$repos = Invoke-RestMethod -Uri "https://api.github.com/users/azeynev/repos?per_page=100" -Headers $headers
+# 3. Извлича списъка с всички публични хранилища на azeynev (с пагинация през $page и $perPage)
+$page = 1
+$perPage = 100
+$repos = @()
 
-Write-Host "Намерени хранилища: $($repos.Count)" -ForegroundColor Yellow
+do {
+    $url = "https://api.github.com/users/$username/repos?type=public&per_page=$perPage&page=$page"
+    $batch = Invoke-RestMethod -Uri $url -Headers $headers
+    if ($batch.Count -gt 0) {
+        $repos += $batch
+    }
+    $page++
+} while ($batch.Count -eq $perPage)
 
-# 4. Сваля всяко хранилище като ZIP архив
+Write-Host "Намерени публични хранилища: $($repos.Count)" -ForegroundColor Yellow
+
+# 4. Сваля всяко хранилище като ZIP архив на основния му клон
 foreach ($repo in $repos) {
-    $name = $repo.name
+    $repoName = $repo.name
     $branch = $repo.default_branch
-    $zipUrl = "https://github.com/azeynev/$name/archive/refs/heads/$branch.zip"
-    $outFile = Join-Path $backupDir "$name.zip"
+    $zipUrl = "https://github.com/$username/$repoName/archive/refs/heads/$branch.zip"
+    $outFile = Join-Path -Path $backupDir -ChildPath "$repoName-$branch.zip"
 
-    Write-Host "Сваляне на $name ($branch)..." -ForegroundColor Cyan
+    Write-Host "Сваляне на $repoName ($branch)..." -ForegroundColor Cyan
     try {
         Invoke-WebRequest -Uri $zipUrl -OutFile $outFile -Headers $headers
     } catch {
-        Write-Host "Грешка при $name : $_" -ForegroundColor Red
+        Write-Warning "Failed to archive $repoName : $($_.Exception.Message)"
     }
 }
 
 Write-Host "`nГотово! Всички ZIP архиви са запазени в: $backupDir" -ForegroundColor Green
-Invoke-Item $backupDir
-
 ```
 
 ### Логика и предназначение на всяка стъпка/функция в скрипта
 
-* **`Get-Date -Format "yyyy-MM-dd"` и `New-Item -ItemType Directory -Force`:** Генерира уникална целева директория за деня (напр. `C:\GitHub_Backup_2026-11-30`), без да презаписва архиви от предходни дати и без да прекъсва, ако папката вече съществува (`-Force`). Пренасочването `| Out-Null` пази конзолата чиста от излишен изход при създаването на директорията.
+* **`Get-Date -Format "yyyy-MM-dd"`, `Join-Path -Path (Get-Location)` и `New-Item -ItemType Directory -Force`:** Създава папка `github-backup-<дата>` на текущото място, където стартираш скрипта, без да презаписва по-стари бекъпи и без да прекъсва, ако папката вече съществува (`-Force`). Пренасочването `| Out-Null` пази конзолата чиста.
 
-* **`[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12` и `$headers`:** Гарантира съвместимост със съвременните TLS изисквания на GitHub и подава задължителен `User-Agent` хедър, тъй като GitHub API и сървърите му отхвърлят заявки без `User-Agent`.
+* **`[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12` и `$headers`:** Осигурява съвместимост с TLS 1.2 и подава `User-Agent`, изискван от GitHub API и сървърите му.
 
-* **`Invoke-RestMethod` към `https://api.github.com/users/azeynev/repos?per_page=100`:** Извлича метаданните за до 100 публични хранилища на потребителя `azeynev` и автоматично десериализира JSON отговора в масив от обекти `$repos` (с полета като `name` и `default_branch`).
+* **Цикъл `do { ... } while ($batch.Count -eq $perPage)` с `Invoke-RestMethod`:** Извлича публичните хранилища на `azeynev` на страници по `100` (`?type=public&per_page=$perPage&page=$page`), натрупва ги в `$repos` и продължава автоматично на следваща страница, ако текущата страница е пълна.
 
-* **Цикъл `foreach ($repo in $repos)`:** Обхожда всяко хранилище индивидуално, изгражда динамичния линк към ZIP архива на основния му клон (`archive/refs/heads/$branch.zip`) и формира целевия път на файла чрез `Join-Path`.
+* **Цикъл `foreach ($repo in $repos)`:** Обхожда всяко хранилище, взема `name` и `default_branch`, изгражда адреса на ZIP архива (`archive/refs/heads/$branch.zip`) и задава името на файла `<repoName>-<branch>.zip` в целевата папка.
 
-* **`Invoke-WebRequest` в блок `try { ... } catch { ... }`:** Изтегля ZIP архива на диска, а при временна мрежова грешка или проблем с конкретно хранилище улавя изключението и извежда съобщение в червено, без да спира архивирането на останалите репота.
-
-* **`Write-Host` и `Invoke-Item $backupDir`:** Визуализира хода на процеса с цветни статуси в конзолата и при приключване отваря автоматично папката с готовите ZIP архиви в Windows Explorer.
+* **`Invoke-WebRequest` в блок `try { ... } catch { ... }` и `Write-Host`:** Изтегля всеки ZIP архив, извежда статус в конзолата и при проблем с конкретно хранилище записва предупреждение чрез `Write-Warning`, без да прекъсва останалите архиви.
