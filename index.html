@@ -2232,13 +2232,14 @@
     </script>
 
 <script>
+<script>
   (async function syncPortfolioStats() {
     const CERTIFICATES_COUNT = '55+';
     const certEl = document.getElementById('stat-certs');
     if (certEl) certEl.textContent = CERTIFICATES_COUNT;
 
     const simEl = document.getElementById('stat-sims');
-    const CACHE_KEY = 'azeynev_sim_count_v7';
+    const CACHE_KEY = 'azeynev_sim_count_v8';
 
     const applySimCount = (count) => {
       if (simEl) simEl.textContent = count;
@@ -2254,48 +2255,47 @@
     }
 
     try {
-      const res = await fetch('materials/index.html?v=' + Date.now());
-      if (!res.ok) return;
-      const htmlText = await res.text();
-      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      iframe.src = 'materials/index.html?v=' + Date.now();
+      document.body.appendChild(iframe);
 
+      await new Promise((resolve) => {
+        iframe.addEventListener('load', () => setTimeout(resolve, 600), { once: true });
+        setTimeout(resolve, 4000);
+      });
+
+      const doc = iframe.contentDocument || iframe.contentWindow?.document;
       let count = 0;
 
-      // 1. Пробваме да вземем готовия общ брояч от DOM-а на materials/index.html
-      const totalEl = doc.querySelector('#stat-total-count');
-      if (totalEl) {
-        const parsed = parseInt(totalEl.textContent.replace(/\D+/g, ''), 10);
-        if (parsed > 0) count = parsed;
-      }
+      if (doc) {
+        const totalEl = doc.querySelector('#stat-total-count');
+        if (totalEl) {
+          const parsed = parseInt(totalEl.textContent.replace(/\D+/g, ''), 10);
+          if (parsed > 0) count = parsed;
+        }
 
-      // 2. Резервно: от бутона "Всички (69)" / "All (69)"
-      if (!count) {
-        const allBtn = Array.from(doc.querySelectorAll('button, a, span')).find(el =>
-          /^(Всички|All)\s*\(\d+\)$/i.test(el.textContent.trim())
-        );
-        if (allBtn) {
-          const m = allBtn.textContent.match(/\((\d+)\)/);
-          if (m) count = parseInt(m[1], 10);
+        if (!count) {
+          const allBtn = Array.from(doc.querySelectorAll('button, a, span')).find(el =>
+            /^(Всички|All)\s*\(\d+\)$/i.test(el.textContent.trim())
+          );
+          if (allBtn) {
+            const m = allBtn.textContent.match(/\((\d+)\)/);
+            if (m) count = parseInt(m[1], 10);
+          }
         }
       }
 
-      // 3. Втори резервен вариант: от MATERIALS_DATA
-      if (!count) {
-        const dataMatch = htmlText.match(/const\s+MATERIALS_DATA\s*=\s*(\[[\s\S]*?\n\s*\]);/);
-        if (dataMatch) {
-          const arr = new Function(`return ${dataMatch[1]};`)();
-          if (Array.isArray(arr)) count = arr.length;
-        }
-      }
+      iframe.remove();
 
       if (count > 0) {
         applySimCount(count);
         sessionStorage.setItem(CACHE_KEY, String(count));
       }
     } catch (e) {
-      // При грешка или офлайн режим остава стойността по подразбиране
+      // При грешка остава стойността по подразбиране
     }
   })();
-</script>
+</script>  
 </body>
 </html>
