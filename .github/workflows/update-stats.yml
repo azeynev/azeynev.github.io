@@ -1,0 +1,46 @@
+name: Update stats.json
+
+on:
+  push:
+    paths:
+      - 'materials/**'
+
+permissions:
+  contents: write
+
+jobs:
+  update-count:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update stats.json count
+        shell: pwsh
+        run: |
+          $materialsDir = "materials"
+          $statsFile = "stats.json"
+
+          $count = 0
+          if (Test-Path $materialsDir) {
+            $files = Get-ChildItem -Path $materialsDir -File |
+              Where-Object {
+                $_.Name -notin @("README.md", ".gitkeep") -and
+                -not $_.Name.StartsWith(".")
+              }
+            $count = @($files).Count
+          }
+
+          [PSCustomObject]@{ count = $count } |
+            ConvertTo-Json |
+            Set-Content -Path $statsFile -Encoding UTF8
+
+      - name: Commit and push if stats.json changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+          if (-not (git diff --staged --quiet)) {
+            git commit -m "chore: update stats.json count"
+            git push
+          }
