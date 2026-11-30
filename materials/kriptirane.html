@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <title>CyberShield Ultimate | v6.0 Master Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;500;700&family=Orbitron:wght@400;900&display=swap');
+        :root { --neon: #00f2ff; --warn: #ffcc00; --danger: #ff0055; --bg: #030712; }
+        body { background: var(--bg); color: #94a3b8; font-family: 'Fira Code', monospace; overflow-x: hidden; }
+        .cyber-header { font-family: 'Orbitron', sans-serif; letter-spacing: 4px; }
+        .glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.05); border-radius: 24px; }
+        .status-glow { box-shadow: 0 0 20px rgba(0, 242, 255, 0.1); border: 1px solid var(--neon); }
+        .danger-glow { box-shadow: 0 0 30px rgba(255, 0, 85, 0.3); border: 1px solid var(--danger); }
+        
+        @keyframes pulse-radar { 0% { transform: scale(0.5); opacity: 0.8; } 100% { transform: scale(2.5); opacity: 0; } }
+        .radar-wave { position: absolute; border: 1px solid var(--neon); border-radius: 50%; animation: pulse-radar 3s infinite; }
+        
+        .speed-bar { height: 4px; background: #1e293b; border-radius: 2px; overflow: hidden; }
+        .speed-fill { height: 100%; background: var(--neon); transition: width 0.5s; }
+        
+        select, input { background: #0f172a !important; border: 1px solid #334155 !important; color: white !important; font-size: 12px !important; }
+    </style>
+</head>
+<body class="p-4 lg:p-8">
+
+    <div class="max-w-[1600px] mx-auto mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="glass p-5 flex items-center gap-4 status-glow">
+            <div class="relative">
+                <div class="radar-wave w-10 h-10"></div>
+                <i class="fas fa-satellite-dish text-2xl text-cyan-400 relative z-10"></i>
+            </div>
+            <div>
+                <h1 class="cyber-header text-lg font-black text-white">SHIELD <span class="text-cyan-400">v6</span></h1>
+                <p class="text-[8px] uppercase tracking-[0.3em] text-cyan-600">Defense System Active</p>
+            </div>
+        </div>
+
+        <div class="glass p-5 grid grid-cols-2 gap-2 border-b-2 border-cyan-500">
+            <div>
+                <p class="text-[9px] uppercase text-gray-500">Frequency</p>
+                <select id="freq-toggle" onchange="updateFreq()" class="w-full rounded p-1">
+                    <option value="2.4">2.4 GHz (Long Range)</option>
+                    <option value="5">5.0 GHz (Ultra Fast)</option>
+                </select>
+            </div>
+            <div>
+                <p class="text-[9px] uppercase text-gray-500">Mode</p>
+                <div id="mode-badge" class="text-xs font-bold text-white mt-2">PROTECTED</div>
+            </div>
+        </div>
+
+        <div class="glass p-5">
+            <p class="text-[9px] uppercase text-gray-500 mb-1">Network Throughput</p>
+            <div class="flex items-center gap-3">
+                <span id="speed-text" class="text-xl font-black text-white">450 <small class="text-[10px] text-gray-500 font-normal uppercase">Mbps</small></span>
+                <div class="flex-1 speed-bar"><div id="speed-fill" class="speed-fill" style="width: 75%"></div></div>
+            </div>
+        </div>
+
+        <div class="glass p-5 flex flex-col justify-center">
+            <div class="flex justify-between items-center mb-1">
+                <span class="text-[9px] uppercase text-gray-500">Threat Level</span>
+                <span id="threat-percent" class="text-[10px] text-green-400 font-bold">LOW</span>
+            </div>
+            <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div id="threat-bar" class="h-full bg-green-500 transition-all duration-1000" style="width: 10%"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <div class="lg:col-span-3 space-y-4">
+            <div class="glass p-6 space-y-6">
+                <h3 class="cyber-header text-xs text-white border-b border-slate-700 pb-2">Lab Controls</h3>
+                
+                <div>
+                    <label class="text-[10px] uppercase mb-2 block">Environment Noise</label>
+                    <input type="range" id="noise-slider" class="w-full accent-cyan-400" min="0" max="100" value="10" oninput="updateEnvironment()">
+                </div>
+
+                <div class="space-y-2">
+                    <button onclick="deployEvilTwin()" class="w-full py-3 rounded-xl bg-orange-500/10 border border-orange-500/30 text-orange-500 text-[10px] font-bold uppercase hover:bg-orange-500 hover:text-white transition-all">
+                        <i class="fas fa-clone mr-2"></i> Deploy Evil Twin AP
+                    </button>
+                    <button onclick="runIDSScan()" class="w-full py-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-[10px] font-bold uppercase hover:bg-cyan-500 hover:text-black transition-all">
+                        <i class="fas fa-search-radar mr-2"></i> Run Security Audit
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass p-6 h-[280px] flex flex-col">
+                <h3 class="cyber-header text-[10px] text-red-500 mb-4 flex justify-between">
+                    IDS Alerts <span class="animate-pulse">●</span>
+                </h3>
+                <div id="ids-logs" class="flex-1 overflow-y-auto space-y-2 font-mono text-[9px]">
+                    <p class="text-gray-600">> IDS Engine started...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-6 glass relative overflow-hidden min-h-[500px] flex flex-col">
+            <div class="absolute inset-0 opacity-20 pointer-events-none">
+                <canvas id="liveChart"></canvas>
+            </div>
+
+            <div class="relative z-10 p-8 flex-1 flex justify-between items-center">
+                <div id="main-ap" class="text-center group cursor-pointer">
+                    <div class="w-28 h-28 glass border-2 border-cyan-500 rounded-3xl flex items-center justify-center mb-3 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                        <i class="fas fa-router text-4xl text-cyan-400"></i>
+                    </div>
+                    <p class="text-[10px] font-bold text-white uppercase tracking-tighter">Primary-Node-Alpha</p>
+                    <p class="text-[8px] text-cyan-700">MAC: 00:AB:12:FF:EE:01</p>
+                </div>
+
+                <div id="packet-lane" class="flex-1 relative h-20"></div>
+
+                <div id="client-pc" class="text-center">
+                    <div class="w-20 h-20 glass border border-slate-700 rounded-2xl flex items-center justify-center mb-3">
+                        <i class="fas fa-laptop text-3xl text-slate-500"></i>
+                    </div>
+                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-tighter">Student_Workstation</p>
+                </div>
+            </div>
+
+            <div id="evil-ap" class="absolute top-10 left-1/2 -translate-x-1/2 hidden flex-col items-center">
+                <div class="w-20 h-20 glass border-2 border-orange-500 rounded-full flex items-center justify-center mb-2 animate-bounce">
+                    <i class="fas fa-mask text-2xl text-orange-500"></i>
+                </div>
+                <p class="text-[9px] font-bold text-orange-500">ROGUE AP DETECTED</p>
+                <p class="text-[8px] text-gray-500">MAC: 00:AB:12:FF:EE:02</p>
+            </div>
+
+            <div class="bg-black/50 p-4 border-t border-white/5 font-mono text-[10px] grid grid-cols-2 gap-4">
+                <div class="text-cyan-500">FRAME_SEQ: <span id="frame-seq">...</span></div>
+                <div class="text-right text-gray-500 uppercase">Latency: <span id="ping-val">12</span>ms</div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-3 glass flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-white/5 flex justify-between items-center bg-white/5">
+                <span class="cyber-header text-[10px] text-white">Traffic Analysis</span>
+                <i class="fas fa-filter text-xs text-gray-500"></i>
+            </div>
+            <div class="flex-1 overflow-y-auto p-2" id="packet-list">
+                </div>
+            <div class="p-4 bg-slate-900 border-t border-white/10">
+                <h4 class="text-[9px] font-bold uppercase text-cyan-400 mb-2">Protocol Details</h4>
+                <div id="protocol-info" class="text-[10px] text-gray-400 leading-tight">
+                    Select a packet to see deep layer analysis...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isEvilTwinActive = false;
+        let packetInterval;
+        let chart;
+
+        function updateFreq() {
+            const freq = document.getElementById('freq-toggle').value;
+            const speedText = document.getElementById('speed-text');
+            const speedFill = document.getElementById('speed-fill');
+            const pingVal = document.getElementById('ping-val');
+            
+            if(freq === "5") {
+                speedText.innerHTML = '1200 <small class="text-[10px] text-gray-500 font-normal uppercase">Mbps</small>';
+                speedFill.style.width = '100%';
+                pingVal.innerText = '4';
+                logIDS("Switched to 5.0 GHz: Throughput increased, range decreased.", "info");
+            } else {
+                speedText.innerHTML = '450 <small class="text-[10px] text-gray-500 font-normal uppercase">Mbps</small>';
+                speedFill.style.width = '45%';
+                pingVal.innerText = '18';
+                logIDS("Switched to 2.4 GHz: Lower speed, better wall penetration.", "info");
+            }
+        }
+
+        function deployEvilTwin() {
+            isEvilTwinActive = !isEvilTwinActive;
+            const evilAP = document.getElementById('evil-ap');
+            const threatBar = document.getElementById('threat-bar');
+            const threatPercent = document.getElementById('threat-percent');
+
+            if(isEvilTwinActive) {
+                evilAP.style.display = 'flex';
+                threatBar.style.width = '85%';
+                threatBar.className = 'h-full bg-red-600';
+                threatPercent.innerText = 'CRITICAL';
+                threatPercent.className = 'text-[10px] text-red-500 font-bold';
+                logIDS("WARNING: Multiple APs with same SSID detected!", "error");
+                logIDS("Potential Evil Twin attack in progress.", "error");
+            } else {
+                evilAP.style.display = 'none';
+                threatBar.style.width = '10%';
+                threatBar.className = 'h-full bg-green-500';
+                threatPercent.innerText = 'LOW';
+                logIDS("Rogue AP decommissioned. System stable.", "success");
+            }
+        }
+
+        function logIDS(msg, type='info') {
+            const logs = document.getElementById('ids-logs');
+            const colors = { info: 'text-cyan-500', error: 'text-red-500', success: 'text-green-500' };
+            logs.innerHTML = `<p class="${colors[type]}">> ${msg}</p>` + logs.innerHTML;
+        }
+
+        function spawnPacket() {
+            const lane = document.getElementById('packet-lane');
+            const p = document.createElement('div');
+            p.className = "absolute w-2 h-2 bg-cyan-400 rounded-full shadow-[0_0_10px_#00f2ff]";
+            p.style.top = "50%";
+            p.style.left = "0%";
+            lane.appendChild(p);
+
+            p.animate([
+                { left: '0%', opacity: 1 },
+                { left: '100%', opacity: 1 }
+            ], { duration: 1000, easing: 'linear' }).onfinish = () => {
+                p.remove();
+                addPacketToList();
+            };
+        }
+
+        function addPacketToList() {
+            const list = document.getElementById('packet-list');
+            const row = document.createElement('div');
+            row.className = "p-2 mb-1 bg-white/5 border-l-2 border-cyan-500 flex justify-between items-center text-[9px] hover:bg-white/10 cursor-pointer transition-colors";
+            const hex = Math.random().toString(16).substr(2, 8).toUpperCase();
+            row.innerHTML = `<span>TCP_DATA</span><span class="text-gray-500">LEN: 1400</span><span class="text-cyan-800">${hex}</span>`;
+            
+            row.onclick = () => {
+                document.getElementById('protocol-info').innerHTML = `
+                    <p class="text-white">Source: 192.168.1.12</p>
+                    <p>Dest: 8.8.8.8 (Google DNS)</p>
+                    <p class="mt-1 text-yellow-500 italic">Encrypted via WPA3-SAE (AES-GCM)</p>
+                `;
+            };
+
+            list.prepend(row);
+            if(list.children.length > 20) list.lastChild.remove();
+            document.getElementById('frame-seq').innerText = "0x" + hex;
+        }
+
+        function updateEnvironment() {
+            const val = document.getElementById('noise-slider').value;
+            logIDS(`Signal noise adjusted to ${val}%`, "info");
+        }
+
+        function runIDSScan() {
+            logIDS("Initializing deep packet inspection...", "info");
+            setTimeout(() => {
+                if(isEvilTwinActive) {
+                    logIDS("ALERT: BSSID mismatch detected on 'Primary-Node'!", "error");
+                } else {
+                    logIDS("Scan complete: No anomalies found.", "success");
+                }
+            }, 2000);
+        }
+
+        // INIT CHART
+        const ctx = document.getElementById('liveChart').getContext('2d');
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array(30).fill(''),
+                datasets: [{
+                    data: Array(30).fill(0),
+                    borderColor: '#00f2ff',
+                    borderWidth: 1,
+                    pointRadius: 0,
+                    tension: 0.4,
+                    fill: true,
+                    backgroundColor: 'rgba(0, 242, 255, 0.05)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: { display: false }, y: { display: false, min: -10, max: 50 } },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        setInterval(() => {
+            const noise = document.getElementById('noise-slider').value / 10;
+            const newData = chart.data.datasets[0].data.map(() => Math.random() * 20 + noise);
+            chart.data.datasets[0].data = newData;
+            chart.update('none');
+            spawnPacket();
+        }, 1500);
+
+    </script>
+</body>
+</html>
