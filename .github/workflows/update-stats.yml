@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - 'materials/**'
+  schedule:
+    # Изпълнява се веднъж дневно в 06:00 UTC (08:00 българско време зиме / 09:00 лете)
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:
