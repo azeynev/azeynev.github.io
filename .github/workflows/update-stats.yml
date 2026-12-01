@@ -36,11 +36,13 @@ jobs:
             Set-Content -Path $statsFile -Encoding UTF8
 
       - name: Commit and push if stats.json changed
+        shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add stats.json
-          if (-not (git diff --staged --quiet)) {
+          $hasChanges = git diff --staged --quiet; $LASTEXITCODE -ne 0
+          if ($hasChanges) {
             git commit -m "chore: update stats.json count"
             git push
           }
