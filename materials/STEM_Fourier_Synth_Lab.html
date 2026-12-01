@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEM Фурие & Синтез Лаборатория — Studio Edition</title>
+  <style>
+    :root {
+      --bg: #070b19;
+      --panel: rgba(17, 26, 54, 0.84);
+      --panel-2: rgba(26, 39, 79, 0.82);
+      --text: #f5f7ff;
+      --muted: #aebfe8;
+      --violet: #8b5cf6;
+      --cyan: #06b6d4;
+      --pink: #ec4899;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --border: rgba(255, 255, 255, 0.13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(139, 92, 246, 0.32), transparent 42%),
+        radial-gradient(circle at 90% 12%, rgba(6, 182, 212, 0.25), transparent 42%),
+        radial-gradient(circle at 80% 90%, rgba(236, 72, 153, 0.2), transparent 45%),
+        var(--bg);
+    }
+
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    header {
+      background: linear-gradient(125deg, rgba(139, 92, 246, 0.28), rgba(6, 182, 212, 0.18), rgba(236, 72, 153, 0.16));
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.35rem, 2.6vw, 2rem);
+      background: linear-gradient(90deg, #ffffff, #ddd6fe, #67e8f9, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(11, 17, 36, 0.82);
+      border: 1px solid rgba(139, 92, 246, 0.48);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #f3e8ff;
+    }
+
+    .guide-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 860px) {
+      .guide-strip { grid-template-columns: 1fr; }
+    }
+
+    .guide-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.14s ease, border-color 0.18s ease;
+    }
+
+    .guide-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(103, 232, 249, 0.45);
+    }
+
+    .guide-step {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #fbbf24;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .guide-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin: 2px 0 4px;
+    }
+
+    .guide-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.58fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 950px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggles input { accent-color: var(--cyan); cursor: pointer; }
+
+    canvas {
+      width: 100%;
+      height: 350px;
+      display: block;
+      background: linear-gradient(180deg, #060a17 0%, #0b1329 100%);
+      border-radius: 16px;
+      border: 1px solid rgba(103, 232, 249, 0.24);
+    }
+
+    .coach-banner {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.14), rgba(139, 92, 246, 0.14));
+      border: 1px solid rgba(103, 232, 249, 0.28);
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: #e0f2fe;
+    }
+
+    .coach-banner strong { color: #67e8f9; }
+
+    .piano-box {
+      margin-top: 10px;
+      background: rgba(8, 13, 28, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px;
+    }
+
+    .piano-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 5px;
+    }
+
+    .key-btn {
+      padding: 9px 3px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      text-align: center;
+      line-height: 1.25;
+      background: rgba(30, 41, 82, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .key-btn.sharp {
+      background: rgba(13, 19, 38, 0.98);
+      border-color: rgba(139, 92, 246, 0.38);
+      color: #c4b5fd;
+    }
+
+    .key-btn.active-key {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #060b18;
+      font-weight: 800;
+    }
+
+    .formula-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: rgba(8, 13, 27, 0.9);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.83rem;
+      color: #a5f3fc;
+      overflow-x: auto;
+    }
+
+    .challenge-card {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(236, 72, 153, 0.14));
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      display: none;
+    }
+
+    .challenge-card.active { display: block; }
+
+    .challenge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #fde68a;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    .challenge-status {
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .challenge-status.solved {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+
+    .controls {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .control {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 13px;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .val {
+      color: #67e8f9;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .note-info {
+      margin-top: 5px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .row-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: rgba(31, 43, 86, 0.88);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.81rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: rgba(139, 92, 246, 0.28);
+      border-color: rgba(167, 139, 250, 0.65);
+      transform: translateY(-1px);
+    }
+
+    button:active { transform: scale(0.98); }
+
+    button.active-mode {
+      background: linear-gradient(135deg, var(--violet), var(--cyan));
+      border-color: transparent;
+      color: #060b18;
+      font-weight: 800;
+    }
+
+    button.audio-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: transparent;
+      color: #04130d;
+      font-weight: 800;
+      padding: 9px 15px;
+    }
+
+    button.audio-btn.playing {
+      background: linear-gradient(135deg, #f43f5e, #ec4899);
+      color: #fff;
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.45);
+    }
+
+    button.gold-btn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <div class="eyebrow">✦ STEM Interactive Studio · Математика, Физика &amp; Акустика</div>
+        <h1>Фурие Хармоници, Лисажу &amp; Звуков Синтез</h1>
+        <p class="subtitle">Интерактивна лаборатория с готови експерименти, живи инструкции и 2D визуализации</p>
+      </div>
+      <div class="header-actions">
+        <div class="pill" id="freqBadge">220 Hz · A3</div>
+        <button id="audioBtn" class="audio-btn">▶ Включи звук</button>
+      </div>
+    </header>
+
+    <!-- Бързи инструкции / готови сценарии -->
+    <section class="guide-strip" aria-label="Инструкции за експерименти">
+      <div class="guide-card">
+        <div>
+          <div class="guide-step">Експеримент 01 · Форма &amp; Тембър</div>
+          <div class="guide-title">От чист синус към правоъгълна вълна</div>
+          <p class="guide-desc">Включи звука, вдигай броя хармоници от 1 до 20 и виж как отделните синусоиди сглобяват рязък контур.</p>
+        </div>
+        <button id="exp1Btn">▶ Пусни експеримент 1</button>
+      </div>
+
+      <div class="guide-card">
+        <div>
+          <div class="guide-step">Експеримент 02 · Акустичен филтър</div>
+          <div class="guide-title">Орежи високите обертонове</div>
+          <p class="guide-desc">Избери „Трион“ и плъзни Cutoff филтъра надолу — звукът омеква, без да се сменя основната честота.</p>
+        </div>
+        <button id="exp2Btn">▶ Пусни експеримент 2</button>
+      </div>
+
+      <div class="guide-card">
+        <div>
+          <div class="guide-step">Експеримент 03 · 2D Резонанс</div>
+          <div class="guide-title">Фигури на Лисажу и фазов ъгъл</div>
+          <p class="guide-desc">Премини в „Лисажу (2D)“, променяй Δφ и наблюдавай движещата се точка по затворената крива.</p>
+        </div>
+        <button id="exp3Btn">▶ Пусни експеримент 3</button>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="toolbar">
+          <div class="row-btns">
+            <button id="viewWaveBtn" class="active-mode">Вълна &amp; Спектър</button>
+            <button id="viewLissajousBtn">Лисажу (2D)</button>
+          </div>
+          <div class="toggles">
+            <label><input type="checkbox" id="showPartials" checked /> Хармоници</label>
+            <label><input type="checkbox" id="showSpectrum" checked /> Спектър</label>
+            <label><input type="checkbox" id="showTrail" checked /> Следа</label>
+          </div>
+          <div class="row-btns">
+            <button id="challengeBtn" class="gold-btn">🎯 Задача</button>
+            <button id="shareBtn">🔗 Линк</button>
+            <button id="csvBtn">📊 CSV</button>
+            <button id="snapBtn">📷 PNG</button>
+          </div>
+        </div>
+
+        <canvas id="waveCanvas" width="940" height="430"></canvas>
+
+        <div class="coach-banner" id="coachBanner">
+          <strong>Инструкция:</strong> Натисни <em>„Включи звук“</em> и плъзни <strong>Брой хармоници (N)</strong>, за да чуеш как добавянето на обертонове обогатява тембъра.
+        </div>
+
+        <div class="piano-box">
+          <div class="piano-top">
+            <span>Клавиатура (кликни или натисни Z–M)</span>
+            <span>Октава: C3 – B3</span>
+          </div>
+          <div class="keys" id="pianoKeys"></div>
+        </div>
+
+        <div class="formula-box" id="formulaText">
+          y(t) = A · Σ [ (1/k) · sin(2π · k · f · t) ]
+        </div>
+
+        <div class="challenge-card" id="challengeBox">
+          <div class="challenge-head">
+            <span id="challengePrompt">Задача: ...</span>
+            <span class="challenge-status" id="challengeStatus">В процес</span>
+          </div>
+          <div class="note-info" id="challengeHint">Нагласи параметрите отдясно.</div>
+        </div>
+      </section>
+
+      <aside class="card controls">
+        <div class="control">
+          <div class="control-top">
+            <span>Готови звукови сцени</span>
+          </div>
+          <div class="row-btns">
+            <button data-scene="bell">🔔 Звън</button>
+            <button data-scene="synth">🎛️ Ретро Синт</button>
+            <button data-scene="kalimba">🪵 Каримба</button>
+            <button data-scene="pure">🌊 Чист тон</button>
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <span>Основна честота (f)</span>
+            <span class="val" id="freqVal">220 Hz</span>
+          </div>
+          <input id="freqSlider" type="range" min="110" max="880" step="1" value="220" />
+          <div class="note-info" id="nearestNote">Най-близък тон: A3 (220.00 Hz)</div>
+          <div class="row-btns" style="margin-top: 6px;">
+            <button data-note="220">A3</button>
+            <button data-note="261.63">C4</button>
+            <button data-note="329.63">E4</button>
+            <button data-note="440">A4</button>
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <span>Брой хармоници (N)</span>
+            <span class="val" id="harmVal">7</span>
+          </div>
+          <input id="harmSlider" type="range" min="1" max="20" step="1" value="7" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <span>Амплитуда (A)</span>
+            <span class="val" id="ampVal">0.75</span>
+          </div>
+          <input id="ampSlider" type="range" min="0.15" max="1" step="0.01" value="0.75" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <span>Нискочестотен филтър (Cutoff)</span>
+            <span class="val" id="cutoffVal">2400 Hz</span>
+          </div>
+          <input id="cutoffSlider" type="range" min="250" max="8000" step="50" value="2400" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <span>Вибрато (LFO дълбочина)</span>
+            <span class="val" id="lfoVal">±0.0 Hz</span>
+          </div>
+          <input id="lfoSlider" type="range" min="0" max="12" step="0.5" value="0" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <span>Фаза за Лисажу (Δφ)</span>
+            <span class="val" id="phaseDiffVal">90°</span>
+          </div>
+          <input id="phaseDiffSlider" type="range" min="0" max="180" step="5" value="90" />
+        </div>
+
+        <div class="control">
+          <div class="control-top"><span>Форма на вълната</span></div>
+          <div class="row-btns">
+            <button data-mode="square" class="active-mode">Правоъгълна</button>
+            <button data-mode="sawtooth">Трион</button>
+            <button data-mode="triangle">Триъгълна</button>
+            <button data-mode="sine">Синус</button>
+          </div>
+        </div>
+
+        <div class="row-btns">
+          <button id="resetBtn" style="flex: 1;">↺ Нулирай сцената</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Готово!</div>
+
+  <script>
+    const canvas = document.getElementById("waveCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const freqSlider = document.getElementById("freqSlider");
+    const harmSlider = document.getElementById("harmSlider");
+    const ampSlider = document.getElementById("ampSlider");
+    const cutoffSlider = document.getElementById("cutoffSlider");
+    const lfoSlider = document.getElementById("lfoSlider");
+    const phaseDiffSlider = document.getElementById("phaseDiffSlider");
+
+    const showPartials = document.getElementById("showPartials");
+    const showSpectrum = document.getElementById("showSpectrum");
+    const showTrail = document.getElementById("showTrail");
+    const viewWaveBtn = document.getElementById("viewWaveBtn");
+    const viewLissajousBtn = document.getElementById("viewLissajousBtn");
+
+    const audioBtn = document.getElementById("audioBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const snapBtn = document.getElementById("snapBtn");
+    const csvBtn = document.getElementById("csvBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const challengeBtn = document.getElementById("challengeBtn");
+
+    const freqVal = document.getElementById("freqVal");
+    const harmVal = document.getElementById("harmVal");
+    const ampVal = document.getElementById("ampVal");
+    const cutoffVal = document.getElementById("cutoffVal");
+    const lfoVal = document.getElementById("lfoVal");
+    const phaseDiffVal = document.getElementById("phaseDiffVal");
+    const freqBadge = document.getElementById("freqBadge");
+    const nearestNote = document.getElementById("nearestNote");
+    const formulaText = document.getElementById("formulaText");
+    const coachBanner = document.getElementById("coachBanner");
+
+    const challengeBox = document.getElementById("challengeBox");
+    const challengePrompt = document.getElementById("challengePrompt");
+    const challengeStatus = document.getElementById("challengeStatus");
+    const challengeHint = document.getElementById("challengeHint");
+    const pianoKeysEl = document.getElementById("pianoKeys");
+    const toastEl = document.getElementById("toast");
+
+    let mode = "square";
+    let viewMode = "wave";
+    let phase = 0;
+    let activeChallenge = null;
+
+    let audioCtx = null;
+    let masterGain = null;
+    let filterNode = null;
+    let lfoOsc = null;
+    let lfoGain = null;
+    let oscList = [];
+    let isAudioOn = false;
+
+    const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const PARTIAL_COLORS = ["#f472b6", "#c084fc", "#38bdf8", "#34d399", "#fbbf24", "#fb7185"];
+
+    const KEYBOARD_NOTES = [
+      { label: "C3", key: "z", freq: 130.81, sharp: false },
+      { label: "C#3", key: "s", freq: 138.59, sharp: true },
+      { label: "D3", key: "x", freq: 146.83, sharp: false },
+      { label: "D#3", key: "d", freq: 155.56, sharp: true },
+      { label: "E3", key: "c", freq: 164.81, sharp: false },
+      { label: "F3", key: "v", freq: 174.61, sharp: false },
+      { label: "F#3", key: "g", freq: 185.00, sharp: true },
+      { label: "G3", key: "b", freq: 196.00, sharp: false },
+      { label: "G#3", key: "h", freq: 207.65, sharp: true },
+      { label: "A3", key: "n", freq: 220.00, sharp: false },
+      { label: "A#3", key: "j", freq: 233.08, sharp: true },
+      { label: "B3", key: "m", freq: 246.94, sharp: false }
+    ];
+
+    const CHALLENGES = [
+      {
+        title: "Настрой честота 440 Hz (A4) и поне 6 хармоника",
+        hint: "Приближи честотата до 435–445 Hz и качи броя хармоници на ≥ 6.",
+        check: (f, n, a, m) => Math.abs(f - 440) <= 5 && n >= 6
+      },
+      {
+        title: "Създай „Трион“ с амплитуда ≥ 0.80",
+        hint: "Избери 'Трион' и задай амплитуда поне 0.80.",
+        check: (f, n, a, m) => m === "sawtooth" && a >= 0.80
+      },
+      {
+        title: "Чист синус под 200 Hz",
+        hint: "Избери 'Синус' и честота под 200 Hz.",
+        check: (f, n, a, m) => m === "sine" && f < 200
+      }
+    ];
+
+    function setCoach(title, text) {
+      coachBanner.innerHTML = `<strong>${title}:</strong> ${text}`;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    function buildPiano() {
+      pianoKeysEl.innerHTML = "";
+      KEYBOARD_NOTES.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.className = `key-btn ${item.sharp ? "sharp" : ""}`;
+        btn.dataset.keyChar = item.key;
+        btn.innerHTML = `<div>${item.label}</div><div style="opacity:.65;font-size:.66rem;">${item.key.toUpperCase()}</div>`;
+        btn.addEventListener("click", () => {
+          freqSlider.value = Math.min(880, Math.max(110, Math.round(item.freq)));
+          highlightKey(item.key);
+          setCoach("Нота", `Изсвири ${item.label} (~${Math.round(item.freq)} Hz). Пробвай съседен клавиш за интервал!`);
+          updateUI();
+        });
+        pianoKeysEl.appendChild(btn);
+      });
+    }
+
+    function highlightKey(kChar) {
+      document.querySelectorAll(".key-btn").forEach((b) => {
+        b.classList.toggle("active-key", b.dataset.keyChar === kChar);
+      });
+      setTimeout(() => {
+        document.querySelectorAll(".key-btn").forEach((b) => b.classList.remove("active-key"));
+      }, 180);
+    }
+
+    function freqToNote(freq) {
+      const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+      const note = NOTE_NAMES[((midi % 12) + 12) % 12];
+      const octave = Math.floor(midi / 12) - 1;
+      const exactFreq = 440 * Math.pow(2, (midi - 69) / 12);
+      return { label: `${note}${octave}`, exactFreq };
+    }
+
+    function harmonicWeight(k, currentMode) {
+      if (currentMode === "sine") return k === 1 ? 1 : 0;
+      if (currentMode === "square") return k % 2 === 1 ? 1 / k : 0;
+      if (currentMode === "sawtooth") return ((k % 2 === 0 ? -1 : 1)) / k;
+      if (currentMode === "triangle") {
+        if (k % 2 === 0) return 0;
+        const oddIndex = (k - 1) / 2;
+        return ((oddIndex % 2 === 0 ? 1 : -1)) / (k * k);
+      }
+      return 0;
+    }
+
+    function getActiveHarmonics(harmonics, currentMode) {
+      const list = [];
+      let totalAbs = 0;
+      for (let k = 1; k <= harmonics; k++) {
+        const w = harmonicWeight(k, currentMode);
+        if (w !== 0) {
+          list.push({ k, w });
+          totalAbs += Math.abs(w);
+        }
+      }
+      return { list, totalAbs };
+    }
+
+    function evalWave(xNorm, harmonics, amp, currentMode) {
+      const { list, totalAbs } = getActiveHarmonics(harmonics, currentMode);
+      let sum = 0;
+      for (const item of list) {
+        sum += item.w * Math.sin(2 * Math.PI * item.k * xNorm);
+      }
+      const norm = totalAbs > 0 ? Math.min(totalAbs, 1.35) : 1;
+      return (sum / norm) * amp;
+    }
+
+    function syncAudio() {
+      if (!isAudioOn || !audioCtx) return;
+
+      const baseFreq = Number(freqSlider.value);
+      const harmonics = Number(harmSlider.value);
+      const amp = Number(ampSlider.value);
+      const cutoff = Number(cutoffSlider.value);
+      const lfoDepth = Number(lfoSlider.value);
+
+      filterNode.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.03);
+      lfoGain.gain.setTargetAtTime(lfoDepth, audioCtx.currentTime, 0.03);
+      masterGain.gain.setTargetAtTime(amp * 0.17, audioCtx.currentTime, 0.03);
+
+      oscList.forEach(({ osc, gain }) => {
+        try {
+          osc.stop();
+          osc.disconnect();
+          gain.disconnect();
+        } catch (_) {}
+      });
+      oscList = [];
+
+      const { list, totalAbs } = getActiveHarmonics(harmonics, mode);
+      list.forEach(({ k, w }) => {
+        const freq = baseFreq * k;
+        if (freq > 14000) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime((Math.abs(w) / (totalAbs || 1)) * 0.9, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(filterNode);
+        osc.start();
+        oscList.push({ osc, gain });
+      });
+    }
+
+    function toggleAudio() {
+      if (!isAudioOn) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          filterNode = audioCtx.createBiquadFilter();
+          filterNode.type = "lowpass";
+          filterNode.Q.value = 1.4;
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0;
+
+          filterNode.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+
+          lfoOsc = audioCtx.createOscillator();
+          lfoOsc.frequency.value = 5.5;
+          lfoGain = audioCtx.createGain();
+          lfoGain.gain.value = 0;
+          lfoOsc.connect(lfoGain);
+          lfoOsc.start();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        isAudioOn = true;
+        audioBtn.textContent = "■ Спри звука";
+        audioBtn.classList.add("playing");
+        syncAudio();
+      } else {
+        isAudioOn = false;
+        audioBtn.textContent = "▶ Включи звук";
+        audioBtn.classList.remove("playing");
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+        }
+        oscList.forEach(({ osc, gain }) => {
+          try {
+            osc.stop();
+            osc.disconnect();
+            gain.disconnect();
+          } catch (_) {}
+        });
+        oscList = [];
+      }
+    }
+
+    function checkChallenge(freq, harm, amp) {
+      if (!activeChallenge) return;
+      const done = activeChallenge.check(freq, harm, amp, mode);
+      challengeStatus.textContent = done ? "✓ Изпълнена!" : "В процес";
+      challengeStatus.classList.toggle("solved", done);
+    }
+
+    function updateUI() {
+      const freq = Number(freqSlider.value);
+      const harm = Number(harmSlider.value);
+      const amp = Number(ampSlider.value);
+      const cutoff = Number(cutoffSlider.value);
+      const lfo = Number(lfoSlider.value);
+      const phaseDiff = Number(phaseDiffSlider.value);
+      const note = freqToNote(freq);
+
+      freqVal.textContent = `${freq} Hz`;
+      harmVal.textContent = `${harm}`;
+      ampVal.textContent = amp.toFixed(2);
+      cutoffVal.textContent = `${cutoff} Hz`;
+      lfoVal.textContent = `±${lfo.toFixed(1)} Hz`;
+      phaseDiffVal.textContent = `${phaseDiff}°`;
+
+      freqBadge.textContent = `${freq} Hz · ${note.label}`;
+      nearestNote.textContent = `Най-близък тон: ${note.label} (${note.exactFreq.toFixed(2)} Hz)`;
+
+      if (mode === "square") {
+        formulaText.textContent = `y(t) = ${amp.toFixed(2)} · Σ [ (1/k) · sin(2π · k · ${freq} · t) ] , k ∈ {1, 3, 5, ... ≤ ${harm}}`;
+      } else if (mode === "sawtooth") {
+        formulaText.textContent = `y(t) = ${amp.toFixed(2)} · Σ [ ((-1)^(k+1)/k) · sin(2π · k · ${freq} · t) ] , k = 1..${harm}`;
+      } else if (mode === "triangle") {
+        formulaText.textContent = `y(t) = ${amp.toFixed(2)} · Σ [ (±1/k²) · sin(2π · k · ${freq} · t) ] , k ∈ {1, 3, 5, ... ≤ ${harm}}`;
+      } else {
+        formulaText.textContent = `y(t) = ${amp.toFixed(2)} · sin(2π · ${freq} · t)`;
+      }
+
+      checkChallenge(freq, harm, amp);
+      syncAudio();
+    }
+
+    function drawLissajous(w, h, harm, amp) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = Math.min(w, h) * 0.36 * amp;
+      const deltaRad = (Number(phaseDiffSlider.value) * Math.PI) / 180;
+      const ratioY = Math.max(1, Math.min(5, Math.round(harm / 3)));
+
+      ctx.strokeStyle = "rgba(165, 243, 252, 0.14)";
+      ctx.beginPath();
+      ctx.moveTo(cx - radius - 20, cy);
+      ctx.lineTo(cx + radius + 20, cy);
+      ctx.moveTo(cx, cy - radius - 20);
+      ctx.lineTo(cx, cy + radius + 20);
+      ctx.stroke();
+
+      const grad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+      grad.addColorStop(0, "#06b6d4");
+      grad.addColorStop(0.5, "#a855f7");
+      grad.addColorStop(1, "#ec4899");
+
+      ctx.save();
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = "rgba(6, 182, 212, 0.55)";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      const steps = 420;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * Math.PI * 2 + phase * 1.4;
+        const x = cx + Math.sin(t) * radius;
+        const y = cy + Math.sin(ratioY * t + deltaRad) * radius;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Светеща точка по кривата
+      const dotX = cx + Math.sin(phase * 1.4) * radius;
+      const dotY = cy + Math.sin(ratioY * (phase * 1.4) + deltaRad) * radius;
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#a6b7e2";
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.fillText(`Съотношение X:Y = 1:${ratioY} · Δφ = ${phaseDiffSlider.value}°`, 18, 28);
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const midY = h / 2;
+      const harm = Number(harmSlider.value);
+      const amp = Number(ampSlider.value);
+
+      if (showTrail.checked) {
+        ctx.fillStyle = "rgba(6, 10, 23, 0.28)";
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        ctx.clearRect(0, 0, w, h);
+      }
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= w; x += 47) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += 43) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      if (viewMode === "lissajous") {
+        drawLissajous(w, h, harm, amp);
+        phase += 0.014;
+        requestAnimationFrame(draw);
+        return;
+      }
+
+      ctx.strokeStyle = "rgba(165, 243, 252, 0.2)";
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      ctx.lineTo(w, midY);
+      ctx.stroke();
+
+      const { list, totalAbs } = getActiveHarmonics(harm, mode);
+      const norm = totalAbs > 0 ? Math.min(totalAbs, 1.35) : 1;
+      const cyclesShown = 2;
+
+      if (showSpectrum.checked && list.length > 0) {
+        const specW = Math.min(260, list.length * 14 + 16);
+        const specH = 82;
+        const specX = w - specW - 16;
+        const specY = 16;
+
+        ctx.fillStyle = "rgba(9, 14, 30, 0.82)";
+        ctx.strokeStyle = "rgba(103, 232, 249, 0.24)";
+        ctx.beginPath();
+        ctx.roundRect(specX, specY, specW, specH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        const barGap = 4;
+        const barW = Math.max(4, (specW - 20 - (list.length - 1) * barGap) / list.length);
+        list.forEach((item, idx) => {
+          const ratio = Math.abs(item.w) / (totalAbs || 1);
+          const bh = Math.max(4, ratio * (specH - 22) * (0.7 + 0.3 * amp));
+          const bx = specX + 10 + idx * (barW + barGap);
+          const by = specY + specH - 10 - bh;
+          ctx.fillStyle = PARTIAL_COLORS[idx % PARTIAL_COLORS.length];
+          ctx.fillRect(bx, by, barW, bh);
+        });
+      }
+
+      if (showPartials.checked) {
+        list.slice(0, 6).forEach((item, idx) => {
+          ctx.save();
+          ctx.strokeStyle = PARTIAL_COLORS[idx % PARTIAL_COLORS.length];
+          ctx.globalAlpha = 0.26;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let px = 0; px <= w; px += 2) {
+            const tNorm = (px / w) * cyclesShown + phase;
+            const yVal = ((item.w * Math.sin(2 * Math.PI * item.k * tNorm)) / norm) * amp;
+            const py = midY - yVal * (h * 0.36);
+            if (px === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, "#06b6d4");
+      grad.addColorStop(0.5, "#a855f7");
+      grad.addColorStop(1, "#ec4899");
+
+      ctx.save();
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = "rgba(168, 85, 247, 0.55)";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      for (let px = 0; px <= w; px++) {
+        const tNorm = (px / w) * cyclesShown + phase;
+        const val = evalWave(tNorm, harm, amp, mode);
+        const py = midY - val * (h * 0.36);
+        if (px === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      phase += 0.016;
+      requestAnimationFrame(draw);
+    }
+
+    function applyMode(nextMode) {
+      mode = nextMode;
+      document.querySelectorAll("[data-mode]").forEach((b) => {
+        b.classList.toggle("active-mode", b.dataset.mode === nextMode);
+      });
+    }
+
+    // Експерименти от горната лента
+    document.getElementById("exp1Btn").addEventListener("click", () => {
+      viewMode = "wave";
+      viewWaveBtn.classList.add("active-mode");
+      viewLissajousBtn.classList.remove("active-mode");
+      freqSlider.value = 220;
+      harmSlider.value = 1;
+      ampSlider.value = 0.8;
+      cutoffSlider.value = 4200;
+      lfoSlider.value = 0;
+      applyMode("square");
+      updateUI();
+      setCoach("Експеримент 01", "Сега си на 1 хармоник (чист тон). Увеличавай „Брой хармоници (N)“ стъпка по стъпка и наблюдавай „скоковете“ на правоъгълната вълна.");
+    });
+
+    document.getElementById("exp2Btn").addEventListener("click", () => {
+      viewMode = "wave";
+      viewWaveBtn.classList.add("active-mode");
+      viewLissajousBtn.classList.remove("active-mode");
+      freqSlider.value = 196;
+      harmSlider.value = 16;
+      ampSlider.value = 0.85;
+      cutoffSlider.value = 750;
+      lfoSlider.value = 2;
+      applyMode("sawtooth");
+      updateUI();
+      setCoach("Експеримент 02", "Филтърът е настроен на 750 Hz. Движи „Нискочестотен филтър (Cutoff)“ нагоре-надолу, за да чуеш как се „отваря“ или „затваря“ тембърът.");
+    });
+
+    document.getElementById("exp3Btn").addEventListener("click", () => {
+      viewMode = "lissajous";
+      viewLissajousBtn.classList.add("active-mode");
+      viewWaveBtn.classList.remove("active-mode");
+      harmSlider.value = 6;
+      ampSlider.value = 0.88;
+      phaseDiffSlider.value = 90;
+      updateUI();
+      setCoach("Експеримент 03", "В режим Лисажу променяй „Фаза за Лисажу (Δφ)“ и „Брой хармоници (N)“ (който определя честотното съотношение X:Y).");
+    });
+
+    // Готови звукови сцени
+    document.querySelectorAll("[data-scene]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const s = btn.dataset.scene;
+        if (s === "bell") {
+          freqSlider.value = 440; harmSlider.value = 12; ampSlider.value = 0.7; cutoffSlider.value = 5200; lfoSlider.value = 3.5;
+          applyMode("triangle");
+          setCoach("Звън (A4)", "По-мекият триъгълен профил с вибрато създава звънлив, метален оттенък.");
+        } else if (s === "synth") {
+          freqSlider.value = 147; harmSlider.value = 14; ampSlider.value = 0.8; cutoffSlider.value = 1350; lfoSlider.value = 1.5;
+          applyMode("sawtooth");
+          setCoach("Ретро Синт", "Класически аналогов трион през умерен нискочестотен филтър.");
+        } else if (s === "kalimba") {
+          freqSlider.value = 262; harmSlider.value = 5; ampSlider.value = 0.78; cutoffSlider.value = 2800; lfoSlider.value = 0;
+          applyMode("triangle");
+          setCoach("Каримба (C4)", "Топъл, компактен звук с малко хармоници и изчистена атака.");
+        } else {
+          freqSlider.value = 220; harmSlider.value = 1; ampSlider.value = 0.75; cutoffSlider.value = 6000; lfoSlider.value = 0;
+          applyMode("sine");
+          setCoach("Чист тон (A3)", "Единствен синусоидален хармоник — най-простият градивен блок в анализа на Фурие.");
+        }
+        updateUI();
+      });
+    });
+
+    viewWaveBtn.addEventListener("click", () => {
+      viewMode = "wave";
+      viewWaveBtn.classList.add("active-mode");
+      viewLissajousBtn.classList.remove("active-mode");
+    });
+
+    viewLissajousBtn.addEventListener("click", () => {
+      viewMode = "lissajous";
+      viewLissajousBtn.classList.add("active-mode");
+      viewWaveBtn.classList.remove("active-mode");
+    });
+
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyMode(btn.dataset.mode);
+        updateUI();
+      });
+    });
+
+    document.querySelectorAll("[data-note]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        freqSlider.value = Math.round(Number(btn.dataset.note));
+        updateUI();
+      });
+    });
+
+    [freqSlider, harmSlider, ampSlider, cutoffSlider, lfoSlider, phaseDiffSlider].forEach((el) => {
+      el.addEventListener("input", updateUI);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+      const found = KEYBOARD_NOTES.find((k) => k.key === e.key.toLowerCase());
+      if (found) {
+        freqSlider.value = Math.min(880, Math.max(110, Math.round(found.freq)));
+        highlightKey(found.key);
+        updateUI();
+      }
+    });
+
+    audioBtn.addEventListener("click", toggleAudio);
+
+    challengeBtn.addEventListener("click", () => {
+      const next = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+      activeChallenge = next;
+      challengeBox.classList.add("active");
+      challengePrompt.textContent = `Задача: ${next.title}`;
+      challengeHint.textContent = next.hint;
+      updateUI();
+    });
+
+    shareBtn.addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("f", freqSlider.value);
+      url.searchParams.set("n", harmSlider.value);
+      url.searchParams.set("a", ampSlider.value);
+      url.searchParams.set("m", mode);
+      navigator.clipboard?.writeText(url.toString()).catch(() => {});
+      showToast("Линкът с настройките е копиран!");
+    });
+
+    csvBtn.addEventListener("click", () => {
+      const harm = Number(harmSlider.value);
+      const amp = Number(ampSlider.value);
+      let csv = "x_norm,y_val\n";
+      for (let i = 0; i <= 100; i++) {
+        const x = (i / 100).toFixed(2);
+        const y = evalWave(Number(x), harm, amp, mode).toFixed(5);
+        csv += `${x},${y}\n`;
+      }
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `fourier_${mode}_${freqSlider.value}Hz.csv`;
+      a.click();
+      showToast("CSV файлът е изтеглен!");
+    });
+
+    snapBtn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = `STEM_Fourier_${mode}_${freqSlider.value}Hz.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("PNG снимката е запазена!");
+    });
+
+    resetBtn.addEventListener("click", () => {
+      freqSlider.value = 220;
+      harmSlider.value = 7;
+      ampSlider.value = 0.75;
+      cutoffSlider.value = 2400;
+      lfoSlider.value = 0;
+      phaseDiffSlider.value = 90;
+      viewMode = "wave";
+      viewWaveBtn.classList.add("active-mode");
+      viewLissajousBtn.classList.remove("active-mode");
+      activeChallenge = null;
+      challengeBox.classList.remove("active");
+      applyMode("square");
+      setCoach("Инструкция", "Натисни „Включи звук“ и плъзни Брой хармоници (N), за да чуеш как добавянето на обертонове обогатява тембъра.");
+      updateUI();
+    });
+
+    buildPiano();
+    updateUI();
+    draw();
+  </script>
+</body>
+</html>
