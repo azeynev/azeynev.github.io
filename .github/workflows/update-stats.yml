@@ -21,6 +21,7 @@ jobs:
         run: |
           $materialsDir = "materials"
           $statsFile = "stats.json"
+          $extraMaterials = 6
 
           $count = 0
           if (Test-Path $materialsDir) {
@@ -29,7 +30,7 @@ jobs:
                 $_.Name -notin @("README.md", ".gitkeep") -and
                 -not $_.Name.StartsWith(".")
               }
-            $count = @($files).Count
+            $count = @($files).Count + $extraMaterials
           }
 
           [PSCustomObject]@{ count = $count } |
