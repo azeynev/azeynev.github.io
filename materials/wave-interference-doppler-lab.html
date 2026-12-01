@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вълнова интерференция и Доплеров ефект — STEM лаборатория</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(13, 20, 36, 0.94);
+      --panel-2: rgba(20, 31, 54, 0.88);
+      --border: rgba(125, 211, 252, 0.2);
+      --text: #e6f1ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --crest: #38bdf8;
+      --trough: #f97316;
+      --node: #22c55e;
+      --ok: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 2.4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .mode-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(168, 85, 247, 0.25));
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.22);
+    }
+
+    .guide-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(34, 197, 94, 0.07));
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      border-radius: 16px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .guide-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-box {
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .step-num {
+      color: var(--accent);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .presets-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #04070e;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+
+    #waveCanvas {
+      height: 430px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    #profileCanvas {
+      height: 150px;
+      margin-top: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-group {
+      background: var(--panel-2);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+
+    .control-label {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .control-val {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .control-help {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .metric-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .live-calc {
+      margin-top: 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .theory-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .formula-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    .lab-task {
+      margin-top: 18px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(168, 85, 247, 0.1));
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .task-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      min-height: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badge">STEM Лаборатория · Вълнова физика</div>
+        <h1>Вълнова интерференция и Доплеров ефект</h1>
+        <p class="subtitle">Интерактивна симулация в реално време: суперпозиция на вълни, ходов път, възлови/пучни линии и честотно отместване</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Режим на симулация">
+        <button class="btn active" id="modeInterference" onclick="setMode('interference')">Два източника</button>
+        <button class="btn" id="modeDoppler" onclick="setMode('doppler')">Доплеров ефект</button>
+        <button class="btn" id="togglePause" onclick="togglePlay()">Пауза</button>
+      </div>
+    </header>
+
+    <section class="guide-banner" aria-label="Как да използваш лабораторията">
+      <h3>Какво се прави в тази лаборатория (3 бързи стъпки)</h3>
+      <div class="guide-steps">
+        <div class="step-box">
+          <span class="step-num">1.</span> Избери режим и параметри — с плъзгачите променяш честотата $f$, скоростта на вълната $v$, разстоянието $d$ или скоростта на източника $v_s$.
+        </div>
+        <div class="step-box">
+          <span class="step-num">2.</span> Премести детектора <strong>M</strong> — плъзни мишката или пръста върху полето, за да измериш разликата в пътищата $\Delta r$ и да видиш дали попадаш в максимум или минимум.
+        </div>
+        <div class="step-box">
+          <span class="step-num">3.</span> Провери графиката на сечението отдолу — синята крива показва мигновеното смущение $\psi(x, y_M, t)$ по хоризонталата през точка <strong>M</strong>.
+        </div>
+      </div>
+
+      <div class="presets-row">
+        <span class="presets-label">Готови сценарии:</span>
+        <button class="btn" onclick="applyPreset('max')">Конструктивен максимум (синфазно)</button>
+        <button class="btn" onclick="applyPreset('min')">Деструктивен минимум (противофазно)</button>
+        <button class="btn" onclick="applyPreset('dopplerFast')">Доплерово сгъстяване ($v_s = +85$)</button>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <div class="card">
+        <div class="canvas-wrap">
+          <canvas id="waveCanvas"></canvas>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="dot" style="background: var(--crest)"></span> Гребен ($+\psi$)</div>
+          <div class="legend-item"><span class="dot" style="background: var(--trough)"></span> Падина ($-\psi$)</div>
+          <div class="legend-item"><span class="dot" style="background: var(--node)"></span> Зелени линии: геометрично място с $\Delta r = m\lambda$</div>
+          <span>Детектор <strong>M</strong>: движи се с курсора/допир</span>
+        </div>
+
+        <canvas id="profileCanvas"></canvas>
+
+        <div class="telemetry">
+          <div class="metric">
+            <div class="metric-title">Дължина на вълната ($\lambda = v / f$)</div>
+            <div class="metric-value" id="metricLambda">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title" id="metricDeltaRTitle">Разлика в хода ($\Delta r = |r_2 - r_1|$)</div>
+            <div class="metric-value" id="metricDeltaR">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title" id="metricRatioTitle">Отношение $\Delta r / \lambda$</div>
+            <div class="metric-value" id="metricRatio">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-title" id="metricExtraTitle">Състояние в точка M</div>
+            <div class="metric-value" id="metricExtraVal">—</div>
+          </div>
+        </div>
+
+        <div class="live-calc" id="liveFormulaCalc">Зареждане на изчисленията...</div>
+      </div>
+
+      <div class="controls-stack">
+        <div class="card controls-stack">
+          <div class="control-group">
+            <div class="control-top">
+              <span class="control-label">Честота на източника ($f$)</span>
+              <span class="control-val" id="freqVal">2.20 Hz</span>
+            </div>
+            <input type="range" id="freqSlider" min="0.8" max="4.5" step="0.05" value="2.20" />
+            <div class="control-help">По-висока честота скъсява дължината на вълната $\lambda$ (при постоянна $v$).</div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-top">
+              <span class="control-label">Скорост на вълната в средата ($v$)</span>
+              <span class="control-val" id="speedVal">140 px/s</span>
+            </div>
+            <input type="range" id="speedSlider" min="60" max="260" step="5" value="140" />
+            <div class="control-help">Определя колко бързо се разпространяват фронтовете ($\lambda = v/f$).</div>
+          </div>
+
+          <div class="control-group" id="sepGroup">
+            <div class="control-top">
+              <span class="control-label">Разстояние между източниците ($d$)</span>
+              <span class="control-val" id="sepVal">130 px</span>
+            </div>
+            <input type="range" id="sepSlider" min="40" max="280" step="5" value="130" />
+            <div class="control-help">Увеличаването на $d$ сгъстява интерференчните линии в полето.</div>
+          </div>
+
+          <div class="control-group" id="dopplerGroup" style="display: none;">
+            <div class="control-top">
+              <span class="control-label">Скорост на източника ($v_s$)</span>
+              <span class="control-val" id="vsVal">+45 px/s</span>
+            </div>
+            <input type="range" id="vsSlider" min="-105" max="105" step="5" value="45" />
+            <div class="control-help">Положителна стойност — движение надясно; отрицателна — наляво.</div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-top">
+              <span class="control-label">Начална фазова разлика ($\Delta \varphi_0$)</span>
+              <span class="control-val" id="phaseVal">0.00 rad</span>
+            </div>
+            <input type="range" id="phaseSlider" min="0" max="3.14" step="0.02" value="0" />
+            <div class="control-help">При $\Delta \varphi_0 = \pi\text{ rad}$ ($\approx 3.14$) източниците трептят в противофаза.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="theory-grid">
+      <div class="card">
+        <h3>1. Принцип на суперпозицията</h3>
+        <p class="subtitle">Резултиращото смущение в дадена точка е алгебрична сума от смущенията на отделните вълни:</p>
+        <div class="formula-box">
+          $$\psi(x, y, t) = \psi_1(r_1, t) + \psi_2(r_2, t)$$
+        </div>
+        <p class="subtitle">Когато гребен срещне гребен, амплитудата се усилва; при среща на гребен и падина — отслабва или се гаси.</p>
+      </div>
+
+      <div class="card">
+        <h3>2. Условия за интерференция</h3>
+        <p class="subtitle">При кохерентни източници с еднаква начална фаза ($\Delta \varphi_0 = 0$) и ходов път $\Delta r = |r_2 - r_1|$:</p>
+        <div class="formula-box">
+          $$\Delta r_{\text{max}} = m\lambda, \qquad \Delta r_{\text{min}} = \left(m + \frac{1}{2}\right)\lambda, \quad m \in \mathbb{Z}$$
+        </div>
+        <p class="subtitle">Цяло число дължини на вълната дава максимум; полуцяло число — минимум.</p>
+      </div>
+
+      <div class="card">
+        <h3>3. Доплеров ефект</h3>
+        <p class="subtitle">При движение на източника със скорост $v_s$ вълновите фронтове се сгъстяват по посока на движението:</p>
+        <div class="formula-box">
+          $$f_{\text{пред}} = \frac{f_0}{1 - v_s / v}, \qquad f_{\text{зад}} = \frac{f_0}{1 + v_s / v}$$
+        </div>
+        <p class="subtitle">Когато източникът се приближава към наблюдател, честотата нараства; при отдалечаване — намалява.</p>
+      </div>
+    </div>
+
+    <div class="lab-task">
+      <h3>Изследователска задача за проверка на разбирането</h3>
+      <p class="subtitle" style="margin-top: 4px;">
+        При $\Delta \varphi_0 = 0$ и $\lambda = 60\text{ px}$ детекторът <strong>M</strong> се намира в точка, където $|r_2 - r_1| = 150\text{ px}$. Колко е отношението $\Delta r / \lambda$ и какъв тип интерференция се получава?
+      </p>
+      <div class="task-options">
+        <button class="btn" onclick="checkAnswer(this, false)">$\Delta r / \lambda = 2.00$ — конструктивен максимум</button>
+        <button class="btn" onclick="checkAnswer(this, true)">$\Delta r / \lambda = 2.50$ — деструктивен минимум</button>
+        <button class="btn" onclick="checkAnswer(this, false)">$\Delta r / \lambda = 3.00$ — конструктивен максимум</button>
+      </div>
+      <div class="feedback" id="taskFeedback"></div>
+    </div>
+  </div>
+
+  <script>
+    const waveCanvas = document.getElementById('waveCanvas');
+    const wCtx = waveCanvas.getContext('2d');
+    const profileCanvas = document.getElementById('profileCanvas');
+    const pCtx = profileCanvas.getContext('2d');
+
+    const fieldCanvas = document.createElement('canvas');
+    const fCtx = fieldCanvas.getContext('2d');
+    const FIELD_W = 240;
+    const FIELD_H = 140;
+    fieldCanvas.width = FIELD_W;
+    fieldCanvas.height = FIELD_H;
+    const imgData = fCtx.createImageData(FIELD_W, FIELD_H);
+
+    let mode = 'interference';
+    let playing = true;
+    let simTime = 0;
+    let lastTs = null;
+    let probe = { x: 0.65, y: 0.35 };
+    let dopplerSourceX = 0.25;
+
+    const els = {
+      freq: document.getElementById('freqSlider'),
+      speed: document.getElementById('speedSlider'),
+      sep: document.getElementById('sepSlider'),
+      vs: document.getElementById('vsSlider'),
+      phase: document.getElementById('phaseSlider'),
+      freqVal: document.getElementById('freqVal'),
+      speedVal: document.getElementById('speedVal'),
+      sepVal: document.getElementById('sepVal'),
+      vsVal: document.getElementById('vsVal'),
+      phaseVal: document.getElementById('phaseVal'),
+      metricLambda: document.getElementById('metricLambda'),
+      metricDeltaRTitle: document.getElementById('metricDeltaRTitle'),
+      metricDeltaR: document.getElementById('metricDeltaR'),
+      metricRatioTitle: document.getElementById('metricRatioTitle'),
+      metricRatio: document.getElementById('metricRatio'),
+      metricExtraTitle: document.getElementById('metricExtraTitle'),
+      metricExtraVal: document.getElementById('metricExtraVal'),
+      liveFormulaCalc: document.getElementById('liveFormulaCalc'),
+      sepGroup: document.getElementById('sepGroup'),
+      dopplerGroup: document.getElementById('dopplerGroup'),
+      modeInterference: document.getElementById('modeInterference'),
+      modeDoppler: document.getElementById('modeDoppler'),
+      togglePause: document.getElementById('togglePause'),
+      taskFeedback: document.getElementById('taskFeedback')
+    };
+
+    function renderMath(targetEl) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(targetEl || document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const wRect = waveCanvas.getBoundingClientRect();
+      waveCanvas.width = Math.max(300, Math.floor(wRect.width * dpr));
+      waveCanvas.height = Math.max(260, Math.floor(wRect.height * dpr));
+
+      const pRect = profileCanvas.getBoundingClientRect();
+      profileCanvas.width = Math.max(300, Math.floor(pRect.width * dpr));
+      profileCanvas.height = Math.max(110, Math.floor(pRect.height * dpr));
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMath(document.body);
+      syncLabels();
+    });
+
+    function syncLabels() {
+      const f = parseFloat(els.freq.value);
+      const v = parseFloat(els.speed.value);
+      const d = parseFloat(els.sep.value);
+      const vs = parseFloat(els.vs.value);
+      const phi = parseFloat(els.phase.value);
+
+      els.freqVal.textContent = `${f.toFixed(2)} Hz`;
+      els.speedVal.textContent = `${v.toFixed(0)} px/s`;
+      els.sepVal.textContent = `${d.toFixed(0)} px`;
+      els.vsVal.textContent = `${vs >= 0 ? '+' : ''}${vs.toFixed(0)} px/s`;
+      els.phaseVal.textContent = `${phi.toFixed(2)} rad`;
+    }
+
+    ['freqSlider', 'speedSlider', 'sepSlider', 'vsSlider', 'phaseSlider'].forEach(id => {
+      document.getElementById(id).addEventListener('input', syncLabels);
+    });
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      els.modeInterference.classList.toggle('active', mode === 'interference');
+      els.modeDoppler.classList.toggle('active', mode === 'doppler');
+      els.sepGroup.style.display = mode === 'interference' ? 'block' : 'none';
+      els.dopplerGroup.style.display = mode === 'doppler' ? 'block' : 'none';
+      dopplerSourceX = 0.25;
+      if (mode === 'interference') {
+        els.metricDeltaRTitle.innerHTML = 'Разлика в хода ($\\Delta r = |r_2 - r_1|$)';
+        els.metricRatioTitle.innerHTML = 'Отношение $\\Delta r / \\lambda$';
+        renderMath(els.metricDeltaRTitle.parentElement);
+        renderMath(els.metricRatioTitle.parentElement);
+      } else {
+        els.metricDeltaRTitle.innerHTML = 'Относителна скорост ($v_s / v$)';
+        els.metricRatioTitle.innerHTML = 'Наблюдавана честота ($f\'$)';
+        renderMath(els.metricDeltaRTitle.parentElement);
+        renderMath(els.metricRatioTitle.parentElement);
+      }
+    }
+
+    function applyPreset(type) {
+      if (type === 'max') {
+        setMode('interference');
+        els.freq.value = '2.00';
+        els.speed.value = '160';
+        els.sep.value = '160';
+        els.phase.value = '0';
+        probe = { x: 0.5, y: 0.22 };
+      } else if (type === 'min') {
+        setMode('interference');
+        els.freq.value = '2.00';
+        els.speed.value = '160';
+        els.sep.value = '160';
+        els.phase.value = '3.14';
+        probe = { x: 0.5, y: 0.22 };
+      } else if (type === 'dopplerFast') {
+        setMode('doppler');
+        els.freq.value = '2.40';
+        els.speed.value = '150';
+        els.vs.value = '85';
+        els.phase.value = '0';
+        dopplerSourceX = 0.22;
+      }
+      syncLabels();
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      els.togglePause.textContent = playing ? 'Пауза' : 'Продължи';
+    }
+
+    function checkAnswer(btn, isCorrect) {
+      if (isCorrect) {
+        els.taskFeedback.style.color = '#4ade80';
+        els.taskFeedback.innerHTML = 'Вярно! $\\Delta r / \\lambda = 150 / 60 = 2.50$ — полуцяло кратно, което дава деструктивен минимум.';
+      } else {
+        els.taskFeedback.style.color = '#f87171';
+        els.taskFeedback.innerHTML = 'Не съвсем. Раздели $\\Delta r = 150\\text{ px}$ на $\\lambda = 60\\text{ px}$ и провери дали резултатът е цяло или полуцяло число.';
+      }
+      renderMath(els.taskFeedback);
+    }
+
+    function updateProbeFromEvent(e) {
+      const rect = waveCanvas.getBoundingClientRect();
+      probe.x = Math.min(0.96, Math.max(0.04, (e.clientX - rect.left) / rect.width));
+      probe.y = Math.min(0.96, Math.max(0.04, (e.clientY - rect.top) / rect.height));
+    }
+
+    waveCanvas.addEventListener('pointerdown', updateProbeFromEvent);
+    waveCanvas.addEventListener('pointermove', (e) => {
+      if (e.buttons === 1 || e.pointerType === 'mouse') {
+        updateProbeFromEvent(e);
+      }
+    });
+
+    function renderField(f, v, d, vs, phi) {
+      const lambda = v / f;
+      const k = (2 * Math.PI) / lambda;
+      const omega = 2 * Math.PI * f;
+      const data = imgData.data;
+      const cssW = waveCanvas.clientWidth || 700;
+      const cssH = waveCanvas.clientHeight || 430;
+      const scaleX = cssW / FIELD_W;
+      const scaleY = cssH / FIELD_H;
+
+      if (mode === 'interference') {
+        const halfSepNorm = (d * 0.5) / cssW;
+        const s1x = (0.5 - halfSepNorm) * FIELD_W;
+        const s2x = (0.5 + halfSepNorm) * FIELD_W;
+        const sy = 0.5 * FIELD_H;
+
+        for (let py = 0; py < FIELD_H; py++) {
+          for (let px = 0; px < FIELD_W; px++) {
+            const r1 = Math.hypot((px - s1x) * scaleX, (py - sy) * scaleY);
+            const r2 = Math.hypot((px - s2x) * scaleX, (py - sy) * scaleY);
+            const att1 = 1 / (1 + r1 * 0.0022);
+            const att2 = 1 / (1 + r2 * 0.0022);
+
+            const w1 = att1 * Math.sin(k * r1 - omega * simTime);
+            const w2 = att2 * Math.sin(k * r2 - omega * simTime + phi);
+            const psi = (w1 + w2) * 0.5;
+
+            const idx = (py * FIELD_W + px) * 4;
+            if (psi >= 0) {
+              const inten = Math.min(1, psi * 1.25);
+              data[idx] = Math.round(12 + inten * 44);
+              data[idx + 1] = Math.round(20 + inten * 170);
+              data[idx + 2] = Math.round(38 + inten * 210);
+            } else {
+              const inten = Math.min(1, -psi * 1.25);
+              data[idx] = Math.round(20 + inten * 229);
+              data[idx + 1] = Math.round(16 + inten * 98);
+              data[idx + 2] = Math.round(32 + inten * 12);
+            }
+            data[idx + 3] = 255;
+          }
+        }
+      } else {
+        const sx = dopplerSourceX * FIELD_W;
+        const sy = 0.5 * FIELD_H;
+
+        for (let py = 0; py < FIELD_H; py++) {
+          for (let px = 0; px < FIELD_W; px++) {
+            const r = Math.hypot((px - sx) * scaleX, (py - sy) * scaleY);
+            const att = 1 / (1 + r * 0.002);
+            const psi = att * Math.sin(k * r - omega * simTime + phi);
+
+            const idx = (py * FIELD_W + px) * 4;
+            if (psi >= 0) {
+              const inten = Math.min(1, psi * 1.25);
+              data[idx] = Math.round(14 + inten * 42);
+              data[idx + 1] = Math.round(24 + inten * 165);
+              data[idx + 2] = Math.round(42 + inten * 213);
+            } else {
+              const inten = Math.min(1, -psi * 1.25);
+              data[idx] = Math.round(22 + inten * 146);
+              data[idx + 1] = Math.round(14 + inten * 71);
+              data[idx + 2] = Math.round(38 + inten * 209);
+            }
+            data[idx + 3] = 255;
+          }
+        }
+      }
+
+      fCtx.putImageData(imgData, 0, 0);
+      wCtx.drawImage(fieldCanvas, 0, 0, waveCanvas.width, waveCanvas.height);
+    }
+
+    function drawOverlay(f, v, d, vs, phi) {
+      const cw = waveCanvas.width;
+      const ch = waveCanvas.height;
+      const lambda = v / f;
+      const pxX = probe.x * cw;
+      const pxY = probe.y * ch;
+
+      if (mode === 'interference') {
+        const halfSepPx = d * 0.5 * (cw / (waveCanvas.clientWidth || 700));
+        const s1 = { x: cw * 0.5 - halfSepPx, y: ch * 0.5 };
+        const s2 = { x: cw * 0.5 + halfSepPx, y: ch * 0.5 };
+
+        const maxOrder = Math.floor(d / lambda);
+        wCtx.save();
+        wCtx.strokeStyle = 'rgba(34, 197, 94, 0.36)';
+        wCtx.lineWidth = 1.4;
+        for (let m = -maxOrder; m <= maxOrder; m++) {
+          const targetDiff = m * lambda;
+          wCtx.beginPath();
+          let started = false;
+          for (let y = 10; y < ch - 10; y += 6) {
+            for (let x = 10; x < cw - 10; x += 6) {
+              const diff = Math.hypot(x - s2.x, y - s2.y) - Math.hypot(x - s1.x, y - s1.y);
+              if (Math.abs(diff - targetDiff) < 3.2) {
+                if (!started) {
+                  wCtx.moveTo(x, y);
+                  started = true;
+                } else {
+                  wCtx.lineTo(x, y);
+                }
+              }
+            }
+          }
+          wCtx.stroke();
+        }
+
+        wCtx.setLineDash([5, 5]);
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        wCtx.beginPath();
+        wCtx.moveTo(s1.x, s1.y);
+        wCtx.lineTo(pxX, pxY);
+        wCtx.moveTo(s2.x, s2.y);
+        wCtx.lineTo(pxX, pxY);
+        wCtx.stroke();
+        wCtx.setLineDash([]);
+
+        [s1, s2].forEach((s, idx) => {
+          wCtx.fillStyle = '#f8fafc';
+          wCtx.beginPath();
+          wCtx.arc(s.x, s.y, 6, 0, Math.PI * 2);
+          wCtx.fill();
+          wCtx.fillStyle = '#38bdf8';
+          wCtx.font = 'bold 12px sans-serif';
+          wCtx.fillText(`S${idx + 1}`, s.x - 10, s.y - 12);
+        });
+
+        const r1 = Math.hypot(pxX - s1.x, pxY - s1.y);
+        const r2 = Math.hypot(pxX - s2.x, pxY - s2.y);
+        const deltaR = Math.abs(r2 - r1);
+        const ratio = deltaR / lambda;
+
+        els.metricLambda.textContent = `${lambda.toFixed(1)} px`;
+        els.metricDeltaR.textContent = `${deltaR.toFixed(1)} px`;
+        els.metricRatio.textContent = `${ratio.toFixed(2)}`;
+
+        const frac = ratio % 1;
+        let regimeText = 'Междинна фаза';
+        let regimeColor = '#e2e8f0';
+        if (frac < 0.14 || frac > 0.86) {
+          regimeText = 'Усилена амплитуда';
+          regimeColor = '#4ade80';
+        } else if (Math.abs(frac - 0.5) < 0.14) {
+          regimeText = 'Отслабена / минимум';
+          regimeColor = '#fb923c';
+        }
+        els.metricExtraTitle.textContent = 'Състояние в точка M';
+        els.metricExtraVal.textContent = regimeText;
+        els.metricExtraVal.style.color = regimeColor;
+
+        els.liveFormulaCalc.innerHTML =
+          `Изчисление в реално време: $\\lambda = \\frac{${v.toFixed(0)}}{${f.toFixed(2)}} = ${lambda.toFixed(1)}\\text{ px}$, ` +
+          `$\\Delta r = ${deltaR.toFixed(1)}\\text{ px}$, ` +
+          `$\\frac{\\Delta r}{\\lambda} = ${ratio.toFixed(2)}$`;
+        renderMath(els.liveFormulaCalc);
+        wCtx.restore();
+      } else {
+        const sx = dopplerSourceX * cw;
+        const sy = ch * 0.5;
+        wCtx.save();
+        wCtx.fillStyle = '#facc15';
+        wCtx.beginPath();
+        wCtx.arc(sx, sy, 7, 0, Math.PI * 2);
+        wCtx.fill();
+        wCtx.font = 'bold 12px sans-serif';
+        wCtx.fillText('Източник', sx - 24, sy - 14);
+
+        const ratioV = Math.min(0.85, Math.abs(vs) / v);
+        const fObserved = vs >= 0
+          ? f / (1 - ratioV)
+          : f / (1 + ratioV);
+
+        els.metricLambda.textContent = `${lambda.toFixed(1)} px`;
+        els.metricDeltaR.textContent = `${(vs / v).toFixed(2)}`;
+        els.metricRatio.textContent = `${fObserved.toFixed(2)} Hz`;
+        els.metricExtraTitle.textContent = 'Честотно отношение';
+        els.metricExtraVal.textContent = `${(fObserved / f).toFixed(2)} × f₀`;
+        els.metricExtraVal.style.color = '#38bdf8';
+
+        els.liveFormulaCalc.innerHTML =
+          `Изчисление в реално време: $\\lambda_0 = ${lambda.toFixed(1)}\\text{ px}$, ` +
+          `$f' = ${fObserved.toFixed(2)}\\text{ Hz}$ при $v_s = ${vs.toFixed(0)}\\text{ px/s}$ и $v = ${v.toFixed(0)}\\text{ px/s}$`;
+        renderMath(els.liveFormulaCalc);
+        wCtx.restore();
+      }
+
+      wCtx.save();
+      wCtx.strokeStyle = '#ffffff';
+      wCtx.lineWidth = 1.8;
+      wCtx.beginPath();
+      wCtx.arc(pxX, pxY, 8, 0, Math.PI * 2);
+      wCtx.stroke();
+      wCtx.fillStyle = '#ffffff';
+      wCtx.font = 'bold 12px sans-serif';
+      wCtx.fillText('M', pxX + 11, pxY - 6);
+      wCtx.restore();
+    }
+
+    function drawProfile(f, v, d, phi) {
+      const pw = profileCanvas.width;
+      const ph = profileCanvas.height;
+      pCtx.clearRect(0, 0, pw, ph);
+
+      pCtx.fillStyle = '#050912';
+      pCtx.fillRect(0, 0, pw, ph);
+
+      pCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      pCtx.beginPath();
+      pCtx.moveTo(0, ph * 0.5);
+      pCtx.lineTo(pw, ph * 0.5);
+      pCtx.stroke();
+
+      const lambda = v / f;
+      const k = (2 * Math.PI) / lambda;
+      const omega = 2 * Math.PI * f;
+      const midY = ph * 0.5;
+      const ampPx = ph * 0.34;
+
+      const widthCss = waveCanvas.clientWidth || 700;
+      const heightCss = waveCanvas.clientHeight || 430;
+      const yPos = probe.y * heightCss;
+      const halfSep = d * 0.5;
+      const centerX = widthCss * 0.5;
+      const s1x = centerX - halfSep;
+      const s2x = centerX + halfSep;
+
+      pCtx.strokeStyle = '#38bdf8';
+      pCtx.lineWidth = 2;
+      pCtx.beginPath();
+      for (let i = 0; i < pw; i++) {
+        const xCss = (i / pw) * widthCss;
+        const r1 = Math.hypot(xCss - s1x, yPos - heightCss * 0.5);
+        const r2 = Math.hypot(xCss - s2x, yPos - heightCss * 0.5);
+        const psi = 0.5 * (
+          (1 / (1 + r1 * 0.0022)) * Math.sin(k * r1 - omega * simTime) +
+          (1 / (1 + r2 * 0.0022)) * Math.sin(k * r2 - omega * simTime + phi)
+        );
+        const yPlot = midY - psi * ampPx;
+        if (i === 0) pCtx.moveTo(i, yPlot);
+        else pCtx.lineTo(i, yPlot);
+      }
+      pCtx.stroke();
+
+      pCtx.fillStyle = '#94a3b8';
+      pCtx.font = '11px sans-serif';
+      pCtx.fillText('Профил на вълновото смущение по хоризонталата през точка M', 10, 16);
+    }
+
+    function loop(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      const f = parseFloat(els.freq.value);
+      const v = parseFloat(els.speed.value);
+      const d = parseFloat(els.sep.value);
+      const vs = parseFloat(els.vs.value);
+      const phi = parseFloat(els.phase.value);
+
+      if (playing) {
+        simTime += dt;
+        if (mode === 'doppler') {
+          const widthCss = waveCanvas.clientWidth || 700;
+          dopplerSourceX += (vs * dt) / widthCss;
+          if (dopplerSourceX > 0.88) dopplerSourceX = 0.12;
+          if (dopplerSourceX < 0.12) dopplerSourceX = 0.88;
+        }
+      }
+
+      renderField(f, v, d, vs, phi);
+      drawOverlay(f, v, d, vs, phi);
+      drawProfile(f, v, d, phi);
+
+      requestAnimationFrame(loop);
+    }
+
+    resizeCanvases();
+    syncLabels();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
