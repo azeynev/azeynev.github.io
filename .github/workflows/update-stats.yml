@@ -21,17 +21,33 @@ jobs:
         run: |
           $materialsDir = "materials"
           $statsFile = "stats.json"
-          $extraMaterials = 6
+          $owner = "azeynev"
+          $excludedRepos = @("azeynev.github.io", "azeynev", "hybrid-ai-cybershield", "math")
 
-          $count = 0
+          $localFiles = @()
           if (Test-Path $materialsDir) {
-            $files = Get-ChildItem -Path $materialsDir -File |
+            $localFiles = Get-ChildItem -Path $materialsDir -File |
               Where-Object {
-                $_.Name -notin @("README.md", ".gitkeep") -and
+                $_.Name -notin @("README.md", ".gitkeep", "index.html", "404.html", "template.html") -and
                 -not $_.Name.StartsWith(".")
               }
-            $count = @($files).Count + $extraMaterials
           }
+
+          $externalReposCount = 0
+          try {
+            $headers = @{ "User-Agent" = "azeynev-stats-sync" }
+            $repos = Invoke-RestMethod -Uri "https://api.github.com/users/$owner/repos?sort=updated&per_page=100" -Headers $headers -TimeoutSec 15
+            if ($repos) {
+              $filteredRepos = $repos | Where-Object {
+                (-not $_.fork) -and ($_.name -notin $excludedRepos)
+              }
+              $externalReposCount = @($filteredRepos).Count
+            }
+          } catch {
+            Write-Warning "GitHub API unavailable during workflow run; counting local materials only."
+          }
+
+          $count = @($localFiles).Count + $externalReposCount
 
           [PSCustomObject]@{ count = $count } |
             ConvertTo-Json |
