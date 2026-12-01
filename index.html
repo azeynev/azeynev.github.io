@@ -2225,11 +2225,10 @@
 
         loadResearchData();
     </script>
-
 <script>
   (async function syncPortfolioStats() {
     const CERTIFICATES_COUNT = '55+';
-    const FALLBACK_SIMULATIONS_COUNT = 69;
+    const FALLBACK_SIMULATIONS_COUNT = 65;
 
     const certEl = document.getElementById('stat-certs');
     if (certEl) certEl.textContent = CERTIFICATES_COUNT;
@@ -2246,16 +2245,16 @@
     applySimCount(FALLBACK_SIMULATIONS_COUNT);
 
     try {
-      const res = await fetch('materials/stats.json?v=' + Date.now());
+      const res = await fetch('./stats.json?v=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
       const count = Number(data?.count);
 
-      if (Number.isFinite(count) && count > 0) {
+      if (Number.isFinite(count) && count >= 0) {
         applySimCount(count);
       }
     } catch (e) {
-      // Остава FALLBACK_SIMULATIONS_COUNT (69) при липса на stats.json или офлайн режим
+      // Остава FALLBACK_SIMULATIONS_COUNT при липса на stats.json или офлайн режим
     }
   })();
 </script>
