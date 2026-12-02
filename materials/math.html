@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathWOW | Аналитична и числена математическа лаборатория</title>
+    <meta name="description" content="Интерактивна математическа лаборатория за символно решаване на уравнения, числен анализ, параметрични семейства, фазови портрети (RK4) и справочник с ДС.">
+    <meta property="og:title" content="MathWOW | Аналитична и числена математическа лаборатория">
+    <meta property="og:description" content="Символни изводи, числени производни и интеграли, параметрична динамика и фазови портрети с графична верификация.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='serif' font-style='italic' font-size='20' fill='white'%3E%E2%88%91%3C/text%3E%3C/svg%3E">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5' },
+                        accent: { 400: '#38bdf8', 500: '#0ea5e9' },
+                        emeraldLab: { 400: '#34d399', 500: '#10b981' },
+                        amberLab: { 400: '#fbbf24', 500: '#f59e0b' },
+                        surface: { 950: '#060a12', 900: '#0d1526', 800: '#18243c', 700: '#2b3c5d' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script defer src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjs@11.8.0/lib/browser/math.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(ellipse 80% 50% at 85% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+                radial-gradient(ellipse 65% 45% at 10% 105%, rgba(56, 189, 248, 0.11), transparent 60%),
+                #060a12;
+            color: #e2e8f0;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #060a12; }
+        ::-webkit-scrollbar-thumb { background: #2b3c5d; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f5580; }
+
+        .glass-card {
+            background: rgba(13, 21, 38, 0.84);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.65);
+        }
+
+        .step-appear {
+            animation: stepAppear 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        @keyframes stepAppear {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shake { animation: shakeX 0.35s ease-in-out; }
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        input[type=range] {
+            accent-color: #6366f1;
+            cursor: pointer;
+        }
+
+        .katex-display { margin: 0.55rem 0; overflow-x: auto; overflow-y: hidden; }
+        .katex { font-size: 1.05em; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden antialiased selection:bg-brand-500/30 selection:text-white">
+
+    <!-- SIDEBAR -->
+    <aside class="w-72 glass-card border-r border-slate-800/80 flex-col hidden md:flex shrink-0 z-20">
+        <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800/80">
+            <div class="flex items-center">
+                <div class="w-8 h-8 rounded-lg bg-brand-600/20 border border-brand-500/40 flex items-center justify-center mr-3">
+                    <i class="ph ph-function text-xl text-brand-400"></i>
+                </div>
+                <div>
+                    <span class="text-base font-bold text-white tracking-tight">Math<span class="text-brand-400">WOW</span></span>
+                    <span class="block text-[10px] font-mono uppercase tracking-widest text-slate-400">Research &amp; Lab</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
+            <button onclick="switchTab('solver')" id="nav-solver" class="w-full flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium bg-brand-600 text-white transition">
+                <i class="ph ph-calculator text-lg mr-3"></i> Решател на уравнения
+            </button>
+            <button onclick="switchTab('analysis')" id="nav-analysis" class="w-full flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition">
+                <i class="ph ph-chart-line-up text-lg mr-3"></i> Анализ, производна и интеграл
+            </button>
+            <button onclick="switchTab('parametric')" id="nav-parametric" class="w-full flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition">
+                <i class="ph ph-sliders text-lg mr-3"></i> Параметрична динамика
+            </button>
+            <button onclick="switchTab('phase')" id="nav-phase" class="w-full flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition">
+                <i class="ph ph-orbit text-lg mr-3"></i> Фазов портрет (RK4)
+            </button>
+            <button onclick="switchTab('theory')" id="nav-theory" class="w-full flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition">
+                <i class="ph ph-book-open-text text-lg mr-3"></i> Теория, ДС и теореми
+            </button>
+            <button onclick="switchTab('quiz')" id="nav-quiz" class="w-full flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition">
+                <i class="ph ph-exam text-lg mr-3"></i> Практикум и проверка
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800/80 text-xs text-slate-400 space-y-1.5">
+            <div class="flex items-center justify-between text-slate-200 font-medium">
+                <span>Azeynev · STEM Lab</span>
+                <span class="font-mono text-[11px] text-emeraldLab-400">v2.8 · Ready</span>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+                Символен разбор и числени методи с оценка на точността. &copy; 2026
+            </p>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="w-full flex-1 flex flex-col h-full overflow-hidden">
+        <!-- Mobile Header -->
+        <header class="md:hidden h-14 glass-card border-b border-slate-800/80 flex items-center justify-between px-2.5 shrink-0 z-20">
+            <div class="flex items-center space-x-1.5">
+                <i class="ph ph-function text-xl text-brand-400"></i>
+                <span class="text-sm font-bold text-white">Math<span class="text-brand-400">WOW</span></span>
+            </div>
+            <div class="flex items-center space-x-0.5">
+                <button onclick="switchTab('solver')" id="mnav-solver" aria-label="Решател на уравнения" class="p-2 rounded-lg text-brand-400 bg-slate-800/90"><i class="ph ph-calculator text-base"></i></button>
+                <button onclick="switchTab('analysis')" id="mnav-analysis" aria-label="Анализ, производна и интеграл" class="p-2 rounded-lg text-slate-400"><i class="ph ph-chart-line-up text-base"></i></button>
+                <button onclick="switchTab('parametric')" id="mnav-parametric" aria-label="Параметрична динамика" class="p-2 rounded-lg text-slate-400"><i class="ph ph-sliders text-base"></i></button>
+                <button onclick="switchTab('phase')" id="mnav-phase" aria-label="Фазов портрет" class="p-2 rounded-lg text-slate-400"><i class="ph ph-orbit text-base"></i></button>
+                <button onclick="switchTab('theory')" id="mnav-theory" aria-label="Теория, ДС и теореми" class="p-2 rounded-lg text-slate-400"><i class="ph ph-book-open-text text-base"></i></button>
+                <button onclick="switchTab('quiz')" id="mnav-quiz" aria-label="Практикум и проверка" class="p-2 rounded-lg text-slate-400"><i class="ph ph-exam text-base"></i></button>
+            </div>
+        </header>
+
+        <!-- Workspace -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+            <!-- 1. РЕШАТЕЛ НА УРАВНЕНИЯ -->
+            <section id="section-solver" data-math-rendered="1" class="max-w-6xl mx-auto space-y-6">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-800/80 pb-5">
+                    <div>
+                        <p class="text-xs font-mono uppercase tracking-widest text-brand-400 mb-1">Символно-числен решател и геометрична интерпретация</p>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Алгебрични и ирационални уравнения</h1>
+                    </div>
+
+                    <div class="w-full lg:w-80">
+                        <label for="equation-type" class="block text-xs font-medium text-slate-400 mb-1.5">Тип уравнение</label>
+                        <select id="equation-type" onchange="updateInputs()" class="w-full bg-slate-900 border border-slate-700/80 text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 p-2.5 outline-none transition">
+                            <option value="linear">Линейно: ax + b = 0</option>
+                            <option value="quadratic" selected>Квадратно: ax² + bx + c = 0</option>
+                            <option value="biquadratic">Биквадратно: ax⁴ + bx² + c = 0</option>
+                            <option value="irrational">Ирационално: √(ax + b) = cx + d</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Бързи характерни примери -->
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="text-slate-500 font-mono uppercase tracking-wider mr-1">Примери:</span>
+                    <button onclick="applySolverPreset('quadratic', {a:1, b:-4, c:4})" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Двоен корен ($D=0$)</button>
+                    <button onclick="applySolverPreset('quadratic', {a:1, b:2, c:5})" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Комплексни корени ($D&lt;0$)</button>
+                    <button onclick="applySolverPreset('biquadratic', {a:1, b:-5, c:4})" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">4 реални корена</button>
+                    <button onclick="applySolverPreset('irrational', {a:2, b:6, c:1, d:-1})" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Страничен корен + ДС</button>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 sm:p-6">
+                    <div id="input-fields" class="flex flex-wrap gap-4 sm:gap-5 justify-center items-center"></div>
+
+                    <div class="mt-6 pt-5 border-t border-slate-800/70 flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="solveEquation()" class="inline-flex items-center px-6 py-2.5 bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold rounded-xl transition shadow-lg shadow-brand-600/20">
+                            <i class="ph ph-play text-base mr-2"></i> Изведи пълно решение
+                        </button>
+                        <button onclick="copySolutionText()" id="copy-btn" class="hidden inline-flex items-center px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl border border-slate-700/80 transition">
+                            <i class="ph ph-copy text-base mr-2"></i> <span id="copy-label">Копирай разбора</span>
+                        </button>
+                        <button onclick="downloadSolutionMd()" id="download-btn" class="hidden inline-flex items-center px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl border border-slate-700/80 transition">
+                            <i class="ph ph-download-simple text-base mr-2"></i> Експорт (.md)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div id="solution-container" class="lg:col-span-7 space-y-3.5"></div>
+                    <div id="chart-wrapper" class="hidden lg:col-span-5 glass-card rounded-2xl p-4 lg:sticky lg:top-2 h-[430px]">
+                        <canvas id="mathChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. АНАЛИЗ НА ФУНКЦИЯ f(x) -->
+            <section id="section-analysis" class="max-w-6xl mx-auto space-y-6 hidden">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-800/80 pb-5">
+                    <div>
+                        <p class="text-xs font-mono uppercase tracking-widest text-accent-400 mb-1">Числено диференциране и квадратура на Симпсън</p>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Локален анализ на функция $f(x)$</h1>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs font-mono">
+                        <button onclick="setPresetFunc('sin(x) * exp(-0.15*x)', 0, 3)" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition">Затихваща синусоида</button>
+                        <button onclick="setPresetFunc('x^3 - 3*x + 1', -1, 2)" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition">Кубичен полином</button>
+                        <button onclick="setPresetFunc('1 / (1 + x^2)', -2, 2)" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition">Верзиера на Анези</button>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <div class="md:col-span-5">
+                        <label for="fn-expr" class="block text-xs font-medium text-slate-400 mb-1.5">Функция (синтаксис на MathJS)</label>
+                        <input id="fn-expr" type="text" value="sin(x) * exp(-0.15*x)" class="w-full bg-slate-900 border border-slate-700/80 text-white font-mono text-sm rounded-xl p-2.5 outline-none focus:border-brand-500">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="fn-x0" class="block text-xs font-medium text-slate-400 mb-1.5">Точка $x_0$</label>
+                        <input id="fn-x0" type="number" step="any" value="1" class="w-full bg-slate-900 border border-slate-700/80 text-white font-mono text-sm rounded-xl p-2.5 outline-none focus:border-brand-500">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="fn-a" class="block text-xs font-medium text-slate-400 mb-1.5">Долна граница $a$</label>
+                        <input id="fn-a" type="number" step="any" value="0" class="w-full bg-slate-900 border border-slate-700/80 text-white font-mono text-sm rounded-xl p-2.5 outline-none focus:border-brand-500">
+                    </div>
+                    <div class="md:col-span-3 flex gap-2">
+                        <div class="flex-1">
+                            <label for="fn-b" class="block text-xs font-medium text-slate-400 mb-1.5">Горна граница $b$</label>
+                            <input id="fn-b" type="number" step="any" value="3" class="w-full bg-slate-900 border border-slate-700/80 text-white font-mono text-sm rounded-xl p-2.5 outline-none focus:border-brand-500">
+                        </div>
+                        <button onclick="runFunctionAnalysis()" class="self-end px-4 py-2.5 bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold rounded-xl transition shrink-0">
+                            Изчисли
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div id="analysis-results" class="lg:col-span-6 space-y-4"></div>
+                    <div id="analysis-chart-box" class="hidden lg:col-span-6 glass-card rounded-2xl p-4 h-[420px]">
+                        <canvas id="analysisChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. ПАРАМЕТРИЧНА ДИНАМИКА -->
+            <section id="section-parametric" class="max-w-6xl mx-auto space-y-6 hidden">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-800/80 pb-5">
+                    <div>
+                        <p class="text-xs font-mono uppercase tracking-widest text-emeraldLab-400 mb-1">Интерактивен изследовател в реално време</p>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Параметрични семейства и допирателна</h1>
+                    </div>
+                    <div class="w-full lg:w-80">
+                        <label for="param-model" class="block text-xs font-medium text-slate-400 mb-1.5">Модел</label>
+                        <select id="param-model" onchange="updateParamControls()" class="w-full bg-slate-900 border border-slate-700/80 text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 p-2.5 outline-none transition">
+                            <option value="damped" selected>Затихващи осцилации: sin(ωx)·exp(-γx)</option>
+                            <option value="quadParam">Семейство параболи: x² + px + q</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-5">
+                        <div id="param-sliders" class="space-y-4"></div>
+                        <div id="param-readout" class="pt-4 border-t border-slate-800/80 text-sm text-slate-200 space-y-2"></div>
+                    </div>
+
+                    <div class="lg:col-span-7 glass-card rounded-2xl p-4 h-[440px]">
+                        <canvas id="paramChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. ФАЗОВ ПОРТРЕТ (RK4) -->
+            <section id="section-phase" class="max-w-6xl mx-auto space-y-6 hidden">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-800/80 pb-5">
+                    <div>
+                        <p class="text-xs font-mono uppercase tracking-widest text-amberLab-400 mb-1">Динамични системи · Метод на Рунге–Кута (RK4)</p>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Фазов портрет в равнината $(x, y)$</h1>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs font-mono">
+                        <button onclick="setPhasePreset('y', '-x', 2, 0, 12)" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition">Хармоничен център</button>
+                        <button onclick="setPhasePreset('x*(1 - 0.4*y)', '-y*(1 - 0.5*x)', 2.5, 1.5, 14)" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition">Лотка–Волтера</button>
+                        <button onclick="setPhasePreset('y', '-sin(x) - 0.15*y', 2.2, 0.5, 18)" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition">Затихващо махало</button>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                    <div class="md:col-span-3">
+                        <label for="ph-fx" class="block text-xs font-medium text-slate-400 mb-1.5">$\dot{x} = f(x, y)$</label>
+                        <input id="ph-fx" type="text" value="y" class="w-full bg-slate-900 border border-slate-700/80 text-white font-mono text-sm rounded-xl p-2.5 outline-none focus:border-brand-500">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label for="ph-gy" class="block text-xs font-medium text-slate-400 mb-1.5">$\dot{y} = g(x, y)$</label>
+                        <input id="ph-gy" type="text" value="-x" class="w-full bg-slate-900 border border-slate-700/80 text-white font-mono text-sm rounded-xl p-2.5 outline-none focus:border-brand-500">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="ph-x0" class="block text-xs font-medium text-slate-400 mb-1.5">Начално $x_0$</label>
+                        <input id="ph-x0" type="number" step="any" value="2" class="w-full bg-slate-900 border border-slate-700/80 text-white font-mono text-sm rounded-xl p-2.5 outline-none focus:border-brand-500">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="ph-y0" class="block text-xs font-medium text-slate-400 mb-1.5">Начално $y_0$</label>
+                        <input id="ph-y0" type="number" step="any" value="0" class="w-full bg-slate-900 border border-slate-700/80 text-white font-mono text-sm rounded-xl p-2.5 outline-none focus:border-brand-500">
+                    </div>
+                    <div class="md:col-span-2 flex gap-2">
+                        <div class="w-20">
+                            <label for="ph-tmax" class="block text-xs font-medium text-slate-400 mb-1.5">$T_{\max}$</label>
+                            <input id="ph-tmax" type="number" step="any" min="0.5" value="12" class="w-full bg-slate-900 border border-slate-700/80 text-white font-mono text-sm rounded-xl p-2.5 outline-none focus:border-brand-500">
+                        </div>
+                        <button onclick="runPhasePortrait()" class="self-end flex-1 px-3 py-2.5 bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold rounded-xl transition">
+                            Интегрирай
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div id="phase-info" class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-3 text-sm text-slate-200"></div>
+                    <div class="lg:col-span-7 glass-card rounded-2xl p-4 h-[440px]">
+                        <canvas id="phaseChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. ТЕОРИЯ, ДС И ТЕОРЕМИ -->
+            <section id="section-theory" class="max-w-4xl mx-auto space-y-5 hidden">
+                <div class="border-b border-slate-800/80 pb-4">
+                    <p class="text-xs font-mono uppercase tracking-widest text-brand-400 mb-1">Академичен справочник</p>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Теоретични основи, равносилно преобразуване и ДС</h1>
+                </div>
+
+                <article class="glass-card rounded-2xl p-6 space-y-3">
+                    <h2 class="text-lg font-semibold text-white">1. Линейно уравнение $ax + b = 0$</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Уравнението $ax + b = 0$ с $a, b \in \mathbb{R}$ има единствено реално решение $x = -\frac{b}{a}$ при $a \neq 0$. При $a = 0$ и $b = 0$ множеството на решенията е $\mathbb{R}$, а при $a = 0$, $b \neq 0$ — $\emptyset$.
+                    </p>
+                </article>
+
+                <article class="glass-card rounded-2xl p-6 space-y-3">
+                    <h2 class="text-lg font-semibold text-white">2. Квадратен тричлен и дискриминанта $D = b^2 - 4ac$</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Чрез отделяне на пълен квадрат за $a \neq 0$ се разглеждат следните случаи:
+                    </p>
+                    <div class="text-sm text-slate-200 bg-slate-950/65 border border-slate-800/80 rounded-xl p-4 space-y-2.5">
+                        <div>$$D > 0:\quad x_{1,2} = \frac{-b \pm \sqrt{D}}{2a},\qquad x_1 + x_2 = -\frac{b}{a},\quad x_1 x_2 = \frac{c}{a}$$</div>
+                        <div>$$D = 0:\quad x_0 = -\frac{b}{2a} \quad \text{(двоен корен)}$$</div>
+                        <div>$$D < 0:\quad \text{в } \mathbb{R} \text{ няма реални корени; в } \mathbb{C}:\; x_{1,2} = \frac{-b \pm i\sqrt{-D}}{2a}$$</div>
+                    </div>
+                </article>
+
+                <article class="glass-card rounded-2xl p-6 space-y-3">
+                    <h2 class="text-lg font-semibold text-white">3. Биквадратно уравнение $ax^4 + bx^2 + c = 0$</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        С полагането $t = x^2$ при $t \ge 0$ уравнението преминава в $at^2 + bt + c = 0$. На всяко $t_k > 0$ съответстват $x = \pm\sqrt{t_k}$, на $t_k = 0$ — $x = 0$, а при $t_k < 0$ няма реални корени.
+                    </p>
+                </article>
+
+                <article class="glass-card rounded-2xl p-6 space-y-3">
+                    <h2 class="text-lg font-semibold text-white">4. Ирационално уравнение $\sqrt{ax + b} = cx + d$</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Условията за съществуване на корена и неотрицателност на дясната страна са $ax + b \ge 0$ и $cx + d \ge 0$. След повдигане на квадрат до $ax + b = (cx + d)^2$ задължително се прави проверка в изходното уравнение.
+                    </p>
+                </article>
+
+                <article class="glass-card rounded-2xl p-6 space-y-3">
+                    <h2 class="text-lg font-semibold text-white">5. Бележка за числените методи (Симпсън и RK4)</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Квадратурата на Симпсън има ред на точност $\mathcal{O}(h^4)$ при $f \in C^4([a,b])$. Методът RK4 има локална грешка $\mathcal{O}(\Delta t^5)$ и глобална $\mathcal{O}(\Delta t^4)$ върху крайни интервали при липса на особености.
+                    </p>
+                </article>
+            </section>
+
+            <!-- 6. ПРАКТИКУМ -->
+            <section id="section-quiz" class="max-w-2xl mx-auto hidden flex-col items-center justify-center min-h-[72vh]">
+                <div class="glass-card rounded-3xl p-7 sm:p-9 w-full text-center">
+                    <div class="flex items-center justify-between text-xs text-slate-400 mb-6">
+                        <span class="font-mono uppercase tracking-wider text-slate-500">Контролен тест</span>
+                        <span class="bg-slate-800/90 px-3.5 py-1 rounded-full font-medium text-slate-200 border border-slate-700/70">
+                            Резултат: <strong id="quiz-score" class="text-brand-400">0</strong> т.
+                        </span>
+                    </div>
+
+                    <div id="quiz-equation" class="text-3xl sm:text-4xl py-8 px-4 mb-7 rounded-2xl bg-slate-950/70 border border-slate-800/80"></div>
+
+                    <div class="flex flex-col items-center space-y-4">
+                        <input
+                            type="number"
+                            id="quiz-answer"
+                            onkeydown="if(event.key==='Enter') checkAnswer()"
+                            step="any"
+                            placeholder="Стойност на x"
+                            class="w-60 bg-slate-900 border border-slate-700 text-white text-center text-xl font-mono rounded-xl focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 p-3.5 outline-none transition"
+                        >
+
+                        <div class="flex gap-3 w-full max-w-sm">
+                            <button onclick="checkAnswer()" class="flex-1 bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold py-2.5 px-5 rounded-lg transition">
+                                Провери
+                            </button>
+                            <button onclick="generateQuiz()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium py-2.5 px-5 rounded-lg border border-slate-700/80 transition">
+                                Нова задача
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="quiz-feedback" class="mt-5 text-sm font-medium min-h-[24px]"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const EPS = 1e-9;
+        let currentRunToken = 0;
+        let lastSolutionMarkdown = '';
+        let lastSolutionPlainText = '';
+
+        // --- НАДЕЖДЕН KATEX РЕНДЕРИНГ ---
+        function tex(latex, displayMode = false) {
+            if (window.katex && typeof window.katex.renderToString === 'function') {
+                try {
+                    return window.katex.renderToString(latex, {
+                        displayMode,
+                        throwOnError: false,
+                        strict: false
+                    });
+                } catch (_) {
+                    return displayMode ? `$$${latex}$$` : `$${latex}$`;
+                }
+            }
+            return displayMode ? `$$${latex}$$` : `$${latex}$`;
+        }
+
+        function renderMathOnce(el) {
+            if (!el || el.getAttribute('data-math-rendered') === '1') return;
+            if (typeof window.renderMathInElement === 'function') {
+                window.renderMathInElement(el, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false,
+                    strict: false
+                });
+                el.setAttribute('data-math-rendered', '1');
+            }
+        }
+
+        // --- СИМВОЛНИ ПОМОЩНИ ФУНКЦИИ ---
+        function fmt(val) {
+            if (!Number.isFinite(val)) return 'не е изчислим';
+            if (Math.abs(val) < EPS) return '0';
+            const rounded = Number(val.toFixed(4));
+            return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+        }
+
+        function leadTerm(coeff, variable) {
+            if (Math.abs(coeff) < EPS) return '';
+            const sign = coeff < 0 ? '-' : '';
+            if (!variable) return `${sign}${fmt(Math.abs(coeff))}`;
+            const mag = Math.abs(Math.abs(coeff) - 1) < EPS ? '' : fmt(Math.abs(coeff));
+            return `${sign}${mag}${variable}`;
+        }
+
+        function addTerm(coeff, variable) {
+            if (Math.abs(coeff) < EPS) return '';
+            const op = coeff < 0 ? ' - ' : ' + ';
+            if (!variable) return `${op}${fmt(Math.abs(coeff))}`;
+            const mag = Math.abs(Math.abs(coeff) - 1) < EPS ? '' : fmt(Math.abs(coeff));
+            return `${op}${mag}${variable}`;
+        }
+
+        function formatPoly(terms) {
+            let out = '';
+            for (const [c, v] of terms) {
+                if (Math.abs(c) < EPS) continue;
+                out += out === '' ? leadTerm(c, v) : addTerm(c, v);
+            }
+            return out === '' ? '0' : out;
+        }
+
+        function domainInequality(a, b) {
+            if (Math.abs(a) < EPS) return b >= -EPS ? 'x \\in \\mathbb{R}' : 'x \\in \\emptyset';
+            const bound = -b / a;
+            return a > 0 ? `x \\ge ${fmt(bound)}` : `x \\le ${fmt(bound)}`;
+        }
+
+        function combinedDomainLatex(a, b, c, d) {
+            const cond1 = Math.abs(a) < EPS ? (b >= -EPS ? null : 'empty') : { op: a > 0 ? '>=' : '<=', val: -b / a };
+            const cond2 = Math.abs(c) < EPS ? (d >= -EPS ? null : 'empty') : { op: c > 0 ? '>=' : '<=', val: -d / c };
+
+            if (cond1 === 'empty' || cond2 === 'empty') return '\\emptyset';
+
+            let lo = -Infinity, loIncl = true;
+            let hi = Infinity, hiIncl = true;
+
+            [cond1, cond2].forEach(cd => {
+                if (!cd) return;
+                if (cd.op === '>=') {
+                    if (cd.val > lo + EPS) { lo = cd.val; loIncl = true; }
+                    else if (Math.abs(cd.val - lo) <= EPS) { loIncl = loIncl && true; }
+                } else if (cd.op === '<=') {
+                    if (cd.val < hi - EPS) { hi = cd.val; hiIncl = true; }
+                    else if (Math.abs(cd.val - hi) <= EPS) { hiIncl = hiIncl && true; }
+                }
+            });
+
+            if (lo > hi + EPS) return '\\emptyset';
+            if (Math.abs(lo - hi) <= EPS) {
+                return (loIncl && hiIncl) ? `\\{${fmt(lo)}\\}` : '\\emptyset';
+            }
+            const leftBracket = Number.isFinite(lo) ? (loIncl ? '[' : '(') : '(';
+            const rightBracket = Number.isFinite(hi) ? (hiIncl ? ']' : ')') : ')';
+            const leftStr = Number.isFinite(lo) ? fmt(lo) : '-\\infty';
+            const rightStr = Number.isFinite(hi) ? fmt(hi) : '+\\infty';
+            return `${leftBracket}${leftStr};\\, ${rightStr}${rightBracket}`;
+        }
+
+        // --- НАВИГАЦИЯ ---
+        const ALL_TABS = ['solver', 'analysis', 'parametric', 'phase', 'theory', 'quiz'];
+
+        function switchTab(tabId) {
+            ALL_TABS.forEach(id => {
+                const sec = document.getElementById(`section-${id}`);
+                if (sec) {
+                    sec.classList.add('hidden');
+                    if (id === 'quiz') sec.classList.remove('flex');
+                }
+                const nav = document.getElementById(`nav-${id}`);
+                if (nav) nav.className = 'w-full flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 transition';
+
+                const mnav = document.getElementById(`mnav-${id}`);
+                if (mnav) mnav.className = 'p-2 rounded-lg text-slate-400';
+            });
+
+            const activeSec = document.getElementById(`section-${tabId}`);
+            if (activeSec) {
+                activeSec.classList.remove('hidden');
+                if (tabId === 'quiz') activeSec.classList.add('flex');
+                renderMathOnce(activeSec);
+            }
+
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) activeNav.className = 'w-full flex items-center px-3.5 py-2.5 rounded-xl text-sm font-medium bg-brand-600 text-white transition';
+
+            const activeMnav = document.getElementById(`mnav-${tabId}`);
+            if (activeMnav) activeMnav.className = 'p-2 rounded-lg text-brand-400 bg-slate-800/90';
+
+            if (tabId === 'analysis') runFunctionAnalysis();
+            if (tabId === 'parametric') updateParamControls();
+            if (tabId === 'phase') runPhasePortrait();
+            if (tabId === 'quiz') generateQuiz();
+        }
+
+        // --- КОЕФИЦИЕНТИ ЗА РЕШАТЕЛЯ ---
+        const inputConfigs = {
+            linear: [{ id: 'a', label: 'a', val: 2 }, { id: 'b', label: 'b', val: -4 }],
+            quadratic: [{ id: 'a', label: 'a', val: 1 }, { id: 'b', label: 'b', val: -3 }, { id: 'c', label: 'c', val: 2 }],
+            biquadratic: [{ id: 'a', label: 'a', val: 1 }, { id: 'b', label: 'b', val: -5 }, { id: 'c', label: 'c', val: 4 }],
+            irrational: [{ id: 'a', label: 'a', val: 1 }, { id: 'b', label: 'b', val: 3 }, { id: 'c', label: 'c', val: 1 }, { id: 'd', label: 'd', val: 1 }]
+        };
+
+        function updateInputs() {
+            const type = document.getElementById('equation-type').value;
+            const container = document.getElementById('input-fields');
+            container.innerHTML = '';
+            document.getElementById('solution-container').innerHTML = '';
+            document.getElementById('chart-wrapper').classList.add('hidden');
+            document.getElementById('copy-btn').classList.add('hidden');
+            document.getElementById('download-btn').classList.add('hidden');
+            lastSolutionMarkdown = '';
+            lastSolutionPlainText = '';
+
+            inputConfigs[type].forEach(cfg => {
+                const box = document.createElement('div');
+                box.className = 'flex items-center bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 focus-within:border-brand-500 transition';
+
+                const lbl = document.createElement('label');
+                lbl.htmlFor = `inp-${cfg.id}`;
+                lbl.className = 'font-mono text-sm font-medium text-slate-400 pr-2.5 border-r border-slate-800 select-none';
+                lbl.textContent = `${cfg.label} =`;
+
+                const inp = document.createElement('input');
+                inp.type = 'number';
+                inp.id = `inp-${cfg.id}`;
+                inp.value = cfg.val;
+                inp.step = 'any';
+                inp.className = 'w-20 bg-transparent text-white font-mono text-base text-center py-1 pl-2 outline-none';
+                inp.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') solveEquation();
+                });
+
+                box.append(lbl, inp);
+                container.appendChild(box);
+            });
+        }
+
+        function applySolverPreset(type, values) {
+            document.getElementById('equation-type').value = type;
+            updateInputs();
+            Object.entries(values).forEach(([k, v]) => {
+                const el = document.getElementById(`inp-${k}`);
+                if (el) el.value = String(v);
+            });
+            solveEquation();
+        }
+
+        // --- ГРАФИКА (РЕШАТЕЛ) ---
+        let mathChartInstance = null;
+
+        function renderGraph(datasets, title) {
+            if (typeof window.Chart === 'undefined') return;
+            const wrapper = document.getElementById('chart-wrapper');
+            wrapper.classList.remove('hidden');
+            if (mathChartInstance) {
+                mathChartInstance.destroy();
+                mathChartInstance = null;
+            }
+            requestAnimationFrame(() => {
+                const ctx = document.getElementById('mathChart').getContext('2d');
+                mathChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: { datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'nearest', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', size: 12 }, boxWidth: 14 } },
+                            title: { display: true, text: title, color: '#f1f5f9', font: { family: 'Inter', size: 14, weight: '600' }, padding: { bottom: 10 } }
+                        },
+                        scales: {
+                            x: { type: 'linear', position: 'bottom', grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 11 } } },
+                            y: { grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 11 } } }
+                        },
+                        elements: { point: { radius: 0, hoverRadius: 4 }, line: { tension: 0 } }
+                    }
+                });
+            });
+        }
+
+        function seriesFromFunc(fn, color, label, minX, maxX, dash = []) {
+            const safeMin = Number.isFinite(minX) ? minX : -10;
+            const safeMax = Number.isFinite(maxX) ? maxX : 10;
+            const numSamples = 320;
+            const step = Math.max(1e-3, safeMax - safeMin) / numSamples;
+            const jumpThreshold = Math.max(25, (safeMax - safeMin) * 8);
+            const points = [];
+            let prevY = null;
+
+            for (let i = 0; i <= numSamples; i++) {
+                const x = safeMin + i * step;
+                const y = fn(x);
+                const ok = typeof y === 'number' && Number.isFinite(y) && Math.abs(y) < 1e4;
+                if (!ok) {
+                    points.push({ x: Number(x.toFixed(4)), y: null });
+                    prevY = null;
+                    continue;
+                }
+                if (prevY !== null && Math.abs(y - prevY) > jumpThreshold) {
+                    points.push({ x: Number((x - step * 0.5).toFixed(4)), y: null });
+                }
+                points.push({ x: Number(x.toFixed(4)), y: Number(y.toFixed(4)) });
+                prevY = y;
+            }
+
+            return {
+                label,
+                data: points,
+                borderColor: color,
+                borderWidth: dash.length ? 1.75 : 2.25,
+                borderDash: dash,
+                fill: false,
+                spanGaps: false
+            };
+        }
+
+        // --- РЕШАТЕЛ ---
+        async function solveEquation() {
+            const runToken = ++currentRunToken;
+            const type = document.getElementById('equation-type').value;
+            const container = document.getElementById('solution-container');
+            const copyBtn = document.getElementById('copy-btn');
+            const dlBtn = document.getElementById('download-btn');
+            container.innerHTML = '';
+            copyBtn.classList.add('hidden');
+            dlBtn.classList.add('hidden');
+            lastSolutionMarkdown = '';
+            lastSolutionPlainText = '';
+
+            const readNum = id => {
+                const el = document.getElementById(`inp-${id}`);
+                if (!el || el.value.trim() === '') return NaN;
+                return Number(el.value);
+            };
+
+            const a = readNum('a'), b = readNum('b'), c = readNum('c'), d = readNum('d');
+
+            const pushStep = (html, mdText, delayMs, tone = 'normal') => {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        if (runToken !== currentRunToken) return resolve();
+                        const tones = {
+                            normal: 'border-brand-500 bg-slate-900/90',
+                            result: 'border-emeraldLab-500 bg-emerald-950/25',
+                            warn: 'border-amberLab-500 bg-amber-950/20',
+                            error: 'border-rose-500 bg-rose-950/25'
+                        };
+                        const card = document.createElement('div');
+                        card.className = `step-appear rounded-xl p-4 border-l-4 border border-slate-800/70 ${tones[tone] || tones.normal}`;
+                        card.innerHTML = html;
+                        container.appendChild(card);
+
+                        if (mdText) {
+                            lastSolutionMarkdown += (lastSolutionMarkdown ? '\n\n' : '') + mdText;
+                            lastSolutionPlainText += (lastSolutionPlainText ? '\n\n' : '') + card.innerText.trim();
+                            copyBtn.classList.remove('hidden');
+                            dlBtn.classList.remove('hidden');
+                        }
+                        resolve();
+                    }, delayMs);
+                });
+            };
+
+            if (!Number.isFinite(a) || !Number.isFinite(b)) {
+                return pushStep(`<span class="text-rose-300 text-sm">Въведете валидни числа за коефициентите.</span>`, '', 0, 'error');
+            }
+            if ((type === 'quadratic' || type === 'biquadratic') && !Number.isFinite(c)) {
+                return pushStep(`<span class="text-rose-300 text-sm">Въведете валидно число за ${tex('c', false)}.</span>`, '', 0, 'error');
+            }
+            if (type === 'irrational' && (!Number.isFinite(c) || !Number.isFinite(d))) {
+                return pushStep(`<span class="text-rose-300 text-sm">Въведете валидни числа за ${tex('c', false)} и ${tex('d', false)}.</span>`, '', 0, 'error');
+            }
+
+            const dt = 240;
+
+            if (type === 'linear') {
+                const lhs = formatPoly([[a, 'x'], [b, '']]);
+                await pushStep(
+                    `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 1 · ФОРМУЛИРОВКА</div>${tex(`${lhs} = 0`, true)}`,
+                    `$$${lhs} = 0$$`,
+                    20
+                );
+                if (Math.abs(a) < EPS) {
+                    if (Math.abs(b) < EPS) {
+                        await pushStep(
+                            `<div class="text-xs font-mono text-emeraldLab-400 mb-1">ИЗВОД</div>Тъждествено равенство ${tex('0 = 0', false)}, решението е ${tex('x \\in \\mathbb{R}', false)}.`,
+                            `Решение: $x \\in \\mathbb{R}$.`,
+                            dt,
+                            'result'
+                        );
+                    } else {
+                        await pushStep(
+                            `<div class="text-xs font-mono text-rose-400 mb-1">ПРОТИВОРЕЧИЕ</div>Получава се ${tex(`${fmt(b)} = 0`, false)} — ${tex('x \\in \\emptyset', false)}.`,
+                            `Решение: $x \\in \\emptyset$.`,
+                            dt,
+                            'error'
+                        );
+                    }
+                } else {
+                    const x = -b / a;
+                    await pushStep(
+                        `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 2 · ОТДЕЛЯНЕ НА НЕИЗВЕСТНОТО</div>${tex(`${leadTerm(a, 'x')} = ${fmt(-b)}`, true)}`,
+                        `$$${leadTerm(a, 'x')} = ${fmt(-b)}$$`,
+                        dt
+                    );
+                    await pushStep(
+                        `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 3 · ДЕЛЕНИЕ НА КОЕФИЦИЕНТА</div>${tex(`x = \\frac{${fmt(-b)}}{${fmt(a)}} = ${fmt(x)}`, true)}`,
+                        `$$x = ${fmt(x)}$$`,
+                        dt * 2
+                    );
+                    await pushStep(
+                        `<span class="text-emerald-300 font-semibold">Окончателен отговор: ${tex(`x = ${fmt(x)}`, false)}</span>`,
+                        `**Отговор:** $x = ${fmt(x)}$.`,
+                        dt * 3,
+                        'result'
+                    );
+                    renderGraph([seriesFromFunc(xv => a * xv + b, '#6366f1', `y = ${lhs}`, x - 6, x + 6)], 'Графика на линейната функция');
+                }
+                return;
+            }
+
+            if (type === 'quadratic') {
+                const lhs = formatPoly([[a, 'x^2'], [b, 'x'], [c, '']]);
+                await pushStep(
+                    `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 1 · КВАДРАТНО УРАВНЕНИЕ</div>${tex(`${lhs} = 0`, true)}`,
+                    `$$${lhs} = 0$$`,
+                    20
+                );
+                if (Math.abs(a) < EPS) {
+                    const linLhs = formatPoly([[b, 'x'], [c, '']]);
+                    await pushStep(
+                        `<div class="text-xs font-mono text-amber-400 mb-1">ИЗРОЖДЕН СЛУЧАЙ (${tex('a = 0', false)})</div>Редуцира се до линейно: ${tex(`${linLhs} = 0`, true)}`,
+                        `При $a = 0$: $$${linLhs} = 0$$`,
+                        dt,
+                        'warn'
+                    );
+                    if (Math.abs(b) < EPS) {
+                        await pushStep(
+                            Math.abs(c) < EPS
+                                ? `<span class="text-emerald-300 font-semibold">Отговор: ${tex('x \\in \\mathbb{R}', false)}</span>`
+                                : `<span class="text-rose-300 font-semibold">Отговор: ${tex('x \\in \\emptyset', false)}</span>`,
+                            Math.abs(c) < EPS ? '**Отговор:** $x \\in \\mathbb{R}$.' : '**Отговор:** $x \\in \\emptyset$.',
+                            dt * 2,
+                            Math.abs(c) < EPS ? 'result' : 'error'
+                        );
+                    } else {
+                        const x = -c / b;
+                        await pushStep(
+                            `<span class="text-emerald-300 font-semibold">Отговор: ${tex(`x = ${fmt(x)}`, false)}</span>`,
+                            `**Отговор:** $x = ${fmt(x)}$.`,
+                            dt * 2,
+                            'result'
+                        );
+                        renderGraph([seriesFromFunc(xv => b * xv + c, '#6366f1', `y = ${linLhs}`, x - 6, x + 6)], 'Графика на редуцираната функция');
+                    }
+                    return;
+                }
+
+                const D = b * b - 4 * a * c;
+                await pushStep(
+                    `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 2 · ДИСКРИМИНАНТА</div>${tex(`D = b^2 - 4ac = (${fmt(b)})^2 - 4 \\cdot (${fmt(a)}) \\cdot (${fmt(c)}) = ${fmt(D)}`, true)}`,
+                    `$$D = ${fmt(D)}$$`,
+                    dt
+                );
+
+                const vx = -b / (2 * a);
+                const halfSpan = D > EPS ? Math.max(5, Math.sqrt(D) / Math.abs(a) + 3) : 6;
+
+                if (D > EPS) {
+                    const sd = Math.sqrt(D);
+                    const x1 = (-b - sd) / (2 * a);
+                    const x2 = (-b + sd) / (2 * a);
+                    const [rMin, rMax] = x1 <= x2 ? [x1, x2] : [x2, x1];
+                    await pushStep(
+                        `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 3 · РЕАЛНИ КОРЕНИ (${tex('D > 0', false)})</div>
+                        ${tex(`x_1 = \\frac{${fmt(-b)} - \\sqrt{${fmt(D)}}}{${fmt(2 * a)}} = ${fmt(rMin)}, \\qquad x_2 = \\frac{${fmt(-b)} + \\sqrt{${fmt(D)}}}{${fmt(2 * a)}} = ${fmt(rMax)}`, true)}`,
+                        `$$x_1 = ${fmt(rMin)}, \\quad x_2 = ${fmt(rMax)}$$`,
+                        dt * 2
+                    );
+                    await pushStep(
+                        `<span class="text-emerald-300 font-semibold">Отговор: ${tex(`x_1 = ${fmt(rMin)}, \\; x_2 = ${fmt(rMax)}`, false)}</span>`,
+                        `**Отговор:** $x_1 = ${fmt(rMin)}, \\; x_2 = ${fmt(rMax)}$.`,
+                        dt * 3,
+                        'result'
+                    );
+                } else if (Math.abs(D) <= EPS) {
+                    const x0 = -b / (2 * a);
+                    await pushStep(
+                        `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 3 · ДВОЕН КОРЕН (${tex('D = 0', false)})</div>
+                        ${tex(`x_0 = -\\frac{b}{2a} = -\\frac{${fmt(b)}}{${fmt(2 * a)}} = ${fmt(x0)}`, true)}`,
+                        `$$x_0 = ${fmt(x0)}$$`,
+                        dt * 2
+                    );
+                    await pushStep(
+                        `<span class="text-emerald-300 font-semibold">Отговор: ${tex(`x_0 = ${fmt(x0)}`, false)} (кратност ${tex('2', false)})</span>`,
+                        `**Отговор:** $x_0 = ${fmt(x0)}$ (кратност $2$).`,
+                        dt * 3,
+                        'result'
+                    );
+                } else {
+                    const re = fmt(-b / (2 * a));
+                    const im = fmt(Math.sqrt(-D) / Math.abs(2 * a));
+                    await pushStep(
+                        `<div class="text-xs font-mono text-amber-400 mb-1">СТЪПКА 3 · АНАЛИЗ НА ЗНАКА (${tex('D < 0', false)})</div>
+                        В ${tex('\\mathbb{R}', false)} няма реални корени. В ${tex('\\mathbb{C}', false)}: ${tex(`x_{1,2} = ${re} \\pm ${im === '1' ? '' : im}i`, true)}`,
+                        `В $\\mathbb{R}$ няма корени; в $\\mathbb{C}$: $x_{1,2} = ${re} \\pm ${im === '1' ? '' : im}i$.`,
+                        dt * 2,
+                        'warn'
+                    );
+                    await pushStep(
+                        `<span class="text-rose-300 font-semibold">В ${tex('\\mathbb{R}', false)}: ${tex('x \\in \\emptyset', false)}</span>`,
+                        `**Отговор (в $\\mathbb{R}$):** $x \\in \\emptyset$.`,
+                        dt * 3,
+                        'error'
+                    );
+                }
+
+                renderGraph([seriesFromFunc(xv => a * xv * xv + b * xv + c, '#818cf8', `y = ${lhs}`, vx - halfSpan, vx + halfSpan)], 'Графика на квадратния тричлен');
+                return;
+            }
+
+            if (type === 'biquadratic') {
+                const lhs = formatPoly([[a, 'x^4'], [b, 'x^2'], [c, '']]);
+                await pushStep(
+                    `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 1 · БИКВАДРАТНО УРАВНЕНИЕ</div>${tex(`${lhs} = 0`, true)}`,
+                    `$$${lhs} = 0$$`,
+                    20
+                );
+                if (Math.abs(a) < EPS) {
+                    await pushStep(
+                        `При ${tex('a = 0', false)} старшият коефициент анулира четвъртата степен.`,
+                        'При $a = 0$ не е биквадратно.',
+                        dt,
+                        'warn'
+                    );
+                    return;
+                }
+                const subLhs = formatPoly([[a, 't^2'], [b, 't'], [c, '']]);
+                await pushStep(
+                    `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 2 · ПОЛАГАНЕ</div>Нека ${tex('t = x^2', false)} (${tex('t \\ge 0', false)}): ${tex(`${subLhs} = 0`, true)}`,
+                    `Полагаме $t = x^2 \\ge 0$: $$${subLhs} = 0$$`,
+                    dt
+                );
+                const D = b * b - 4 * a * c;
+                await pushStep(
+                    `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 3 · ДИСКРИМИНАНТА ПО ${tex('t', false)}</div>${tex(`D = ${fmt(D)}`, true)}`,
+                    `$$D = ${fmt(D)}$$`,
+                    dt * 2
+                );
+                if (D < -EPS) {
+                    await pushStep(
+                        `<span class="text-rose-300 font-semibold">Тъй като ${tex('D < 0', false)}, няма реални корени — ${tex('x \\in \\emptyset', false)}.</span>`,
+                        '**Отговор:** $x \\in \\emptyset$.',
+                        dt * 3,
+                        'error'
+                    );
+                } else {
+                    const sd = Math.sqrt(Math.max(0, D));
+                    const tCands = Math.abs(D) <= EPS
+                        ? [-b / (2 * a)]
+                        : [(-b - sd) / (2 * a), (-b + sd) / (2 * a)];
+                    await pushStep(
+                        `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 4 · СТОЙНОСТИ НА ${tex('t', false)} И ОБРАТНО ПОЛАГАНЕ</div>
+                        ${tex(tCands.map((tv, i) => `t_${i + 1} = ${fmt(tv)}`).join(', \\; '), true)}`,
+                        `$$${tCands.map((tv, i) => `t_${i + 1} = ${fmt(tv)}`).join(', \\; ')}$$`,
+                        dt * 3
+                    );
+                    const roots = [];
+                    tCands.filter(tv => tv >= -EPS).map(tv => Math.max(0, tv)).forEach(tv => {
+                        if (Math.abs(tv) < EPS) roots.push(0);
+                        else {
+                            const r = Math.sqrt(tv);
+                            roots.push(-r, r);
+                        }
+                    });
+                    const uniqueSorted = roots
+                        .map(r => Number(r.toFixed(4)))
+                        .filter((val, idx, arr) => arr.findIndex(o => Math.abs(o - val) < 1e-4) === idx)
+                        .sort((u, v) => u - v);
+
+                    if (uniqueSorted.length > 0) {
+                        const listStr = uniqueSorted.map(r => fmt(r)).join(', \\; ');
+                        await pushStep(
+                            `<span class="text-emerald-300 font-semibold">Отговор: ${tex(`x \\in \\{${listStr}\\}`, false)}</span>`,
+                            `**Отговор:** $x \\in \\{${listStr}\\}$.`,
+                            dt * 4,
+                            'result'
+                        );
+                    } else {
+                        await pushStep(
+                            `<span class="text-rose-300 font-semibold">Няма решения с ${tex('t \\ge 0', false)} — ${tex('x \\in \\emptyset', false)}.</span>`,
+                            '**Отговор:** $x \\in \\emptyset$.',
+                            dt * 4,
+                            'error'
+                        );
+                    }
+                }
+                renderGraph([seriesFromFunc(xv => a * Math.pow(xv, 4) + b * xv * xv + c, '#34d399', `y = ${lhs}`, -4, 4)], 'Графика на биквадратната функция');
+                return;
+            }
+
+            if (type === 'irrational') {
+                const radExpr = formatPoly([[a, 'x'], [b, '']]);
+                const rhsExpr = formatPoly([[c, 'x'], [d, '']]);
+                const combSet = combinedDomainLatex(a, b, c, d);
+                await pushStep(
+                    `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 1 · ИРАЦИОНАЛНО УРАВНЕНИЕ</div>${tex(`\\sqrt{${radExpr}} = ${rhsExpr}`, true)}`,
+                    `$$\\sqrt{${radExpr}} = ${rhsExpr}$$`,
+                    20
+                );
+                await pushStep(
+                    `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 2 · ДОПУСТИМИ СТОЙНОСТИ И УСЛОВИЕ ЗА ЗНАКА</div>
+                    ${tex(`${radExpr} \\ge 0 \\; (${domainInequality(a, b)}), \\quad ${rhsExpr} \\ge 0 \\; (${domainInequality(c, d)}) \\implies x \\in ${combSet}`, true)}`,
+                    `Условия: $${domainInequality(a, b)}$, $${domainInequality(c, d)}$, сечение: $x \\in ${combSet}$.`,
+                    dt
+                );
+                const sqRhs = formatPoly([[c * c, 'x^2'], [2 * c * d, 'x'], [d * d, '']]);
+                await pushStep(
+                    `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 3 · ПОВДИГАНЕ НА КВАДРАТ</div>${tex(`${radExpr} = ${sqRhs}`, true)}`,
+                    `$$${radExpr} = ${sqRhs}$$`,
+                    dt * 2
+                );
+                const A = c * c, B = 2 * c * d - a, C = d * d - b;
+                const quadLhs = formatPoly([[A, 'x^2'], [B, 'x'], [C, '']]);
+                await pushStep(
+                    `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 4 · НОРМАЛЕН ВИД НА СЛЕДСТВИЕТО</div>${tex(`${quadLhs} = 0`, true)}`,
+                    `$$${quadLhs} = 0$$`,
+                    dt * 3
+                );
+
+                const candidates = [];
+                if (Math.abs(A) < EPS) {
+                    if (Math.abs(B) >= EPS) candidates.push(-C / B);
+                } else {
+                    const D = B * B - 4 * A * C;
+                    if (D >= -EPS) {
+                        const sd = Math.sqrt(Math.max(0, D));
+                        candidates.push((-B - sd) / (2 * A));
+                        if (D > EPS) candidates.push((-B + sd) / (2 * A));
+                    }
+                }
+
+                if (candidates.length === 0) {
+                    await pushStep(
+                        `<span class="text-rose-300 font-semibold">Няма реални кандидати — ${tex('x \\in \\emptyset', false)}.</span>`,
+                        '**Отговор:** $x \\in \\emptyset$.',
+                        dt * 4,
+                        'error'
+                    );
+                } else {
+                    const validRoots = [];
+                    const lines = candidates.map((xv, i) => {
+                        const leftArg = a * xv + b;
+                        const rightVal = c * xv + d;
+                        const condOk = leftArg >= -1e-7 && rightVal >= -1e-7;
+                        const residual = condOk ? Math.abs(Math.sqrt(Math.max(0, leftArg)) - rightVal) : Infinity;
+                        const ok = condOk && residual < 1e-5;
+                        if (ok) {
+                            validRoots.push(Number(xv.toFixed(6)));
+                            return `<div class="text-emerald-400">${tex(`x_${i + 1} = ${fmt(xv)}`, false)} — удовлетворява условията и равенството (валиден корен).</div>`;
+                        }
+                        return `<div class="text-rose-400">${tex(`x_${i + 1} = ${fmt(xv)}`, false)} — не удовлетворява условието/равенството (страничен корен).</div>`;
+                    });
+                    await pushStep(
+                        `<div class="text-xs font-mono text-slate-400 mb-1">СТЪПКА 5 · ОБРАТНА ПРОВЕРКА</div><div class="space-y-1 text-sm">${lines.join('')}</div>`,
+                        `Проверка на кандидатите: ${candidates.map(xv => fmt(xv)).join(', ')}.`,
+                        dt * 4
+                    );
+                    const uniqueValid = validRoots.filter((val, idx, arr) => arr.findIndex(o => Math.abs(o - val) < 1e-5) === idx);
+                    if (uniqueValid.length > 0) {
+                        await pushStep(
+                            `<span class="text-emerald-300 font-semibold">Отговор: ${tex(`x = ${uniqueValid.map(v => fmt(v)).join(', \\; ')}`, false)}</span>`,
+                            `**Отговор:** $x = ${uniqueValid.map(v => fmt(v)).join(', \\; ')}$.`,
+                            dt * 5,
+                            'result'
+                        );
+                    } else {
+                        await pushStep(
+                            `<span class="text-rose-300 font-semibold">Отговор: ${tex('x \\in \\emptyset', false)} (всички кандидати отпадат).</span>`,
+                            '**Отговор:** $x \\in \\emptyset$.',
+                            dt * 5,
+                            'error'
+                        );
+                    }
+                }
+
+                const cx = Math.abs(a) > EPS ? -b / a : 0;
+                renderGraph([
+                    seriesFromFunc(xv => (a * xv + b) >= 0 ? Math.sqrt(a * xv + b) : NaN, '#22d3ee', `y = √(${radExpr})`, cx - 4, cx + 12),
+                    seriesFromFunc(xv => c * xv + d, '#a78bfa', `y = ${rhsExpr}`, cx - 4, cx + 12)
+                ], 'Геометрична интерпретация на ирационалното уравнение');
+            }
+        }
+
+        function copySolutionText() {
+            if (!lastSolutionPlainText || !navigator.clipboard) return;
+            navigator.clipboard.writeText(lastSolutionPlainText).then(() => {
+                const lbl = document.getElementById('copy-label');
+                lbl.textContent = 'Копирано';
+                setTimeout(() => { lbl.textContent = 'Копирай разбора'; }, 1500);
+            });
+        }
+
+        function downloadSolutionMd() {
+            if (!lastSolutionMarkdown) return;
+            const blob = new Blob([`# Аналитичен разбор — MathWOW\n\n${lastSolutionMarkdown}\n`], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mathwow-solution.md';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // --- 2. АНАЛИЗ НА ФУНКЦИЯ f(x) ---
+        let analysisChartInstance = null;
+
+        function setPresetFunc(expr, aVal, bVal) {
+            document.getElementById('fn-expr').value = expr;
+            document.getElementById('fn-x0').value = String(Number(((aVal + bVal) / 2).toFixed(2)));
+            document.getElementById('fn-a').value = String(aVal);
+            document.getElementById('fn-b').value = String(bVal);
+            runFunctionAnalysis();
+        }
+
+        function simpsonIntegrate(fn, a, b, n = 240) {
+            if (!Number.isFinite(a) || !Number.isFinite(b) || Math.abs(b - a) < 1e-12) return 0;
+            const evenN = n % 2 === 0 ? n : n + 1;
+            const h = (b - a) / evenN;
+            const ya = fn(a);
+            const yb = fn(b);
+            if (!Number.isFinite(ya) || !Number.isFinite(yb)) return NaN;
+            let sum = ya + yb;
+            for (let i = 1; i < evenN; i++) {
+                const y = fn(a + i * h);
+                if (!Number.isFinite(y)) return NaN;
+                sum += (i % 2 === 0 ? 2 : 4) * y;
+            }
+            return (h / 3) * sum;
+        }
+
+        function runFunctionAnalysis() {
+            const exprStr = document.getElementById('fn-expr').value.trim();
+            const x0 = Number(document.getElementById('fn-x0').value);
+            const a = Number(document.getElementById('fn-a').value);
+            const b = Number(document.getElementById('fn-b').value);
+            const box = document.getElementById('analysis-results');
+
+            if (typeof window.math === 'undefined') {
+                box.innerHTML = '<div class="glass-card rounded-xl p-4 text-amber-300 text-sm">Библиотеката MathJS все още се зарежда.</div>';
+                return;
+            }
+
+            let compiled;
+            try {
+                compiled = window.math.compile(exprStr);
+            } catch (err) {
+                box.innerHTML = `<div class="glass-card rounded-xl p-4 text-rose-300 text-sm">Невалиден израз: ${err.message}</div>`;
+                return;
+            }
+
+            const f = x => {
+                try {
+                    const res = compiled.evaluate({ x });
+                    return typeof res === 'number' && Number.isFinite(res) ? res : NaN;
+                } catch {
+                    return NaN;
+                }
+            };
+
+            const h1 = 1e-5;
+            const h2 = 1e-3;
+            const df = x => (f(x + h1) - f(x - h1)) / (2 * h1);
+            const d2f = x => (f(x + h2) - 2 * f(x) + f(x - h2)) / (h2 * h2);
+
+            const fx0 = f(x0);
+            const dfx0 = df(x0);
+            const d2fx0 = d2f(x0);
+            const integral = simpsonIntegrate(f, a, b, 240);
+            const integralStr = Number.isFinite(integral) ? fmt(integral) : '\\text{не е изчислим}';
+
+            box.innerHTML = `
+                <div class="glass-card rounded-2xl p-5 space-y-2.5">
+                    <div class="text-xs font-mono text-accent-400">ЧИСЛЕНИ ОЦЕНКИ В ${tex(`x_0 = ${fmt(x0)}`, false)}</div>
+                    <div class="text-sm text-slate-200 space-y-1.5">
+                        <div>${tex(`f(${fmt(x0)}) = ${fmt(fx0)}`, false)}</div>
+                        <div>${tex(`f'(${fmt(x0)}) \\approx ${fmt(dfx0)} \\quad (h_1 = 10^{-5})`, false)}</div>
+                        <div>${tex(`f''(${fmt(x0)}) \\approx ${fmt(d2fx0)} \\quad (h_2 = 10^{-3})`, false)}</div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 space-y-2">
+                    <div class="text-xs font-mono text-brand-400">ЧИСЛЕН ОПРЕДЕЛЕН ИНТЕГРАЛ (СИМПСЪН, ${tex('n = 240', false)})</div>
+                    <div class="text-sm text-slate-200">
+                        ${tex(`\\int_{${fmt(a)}}^{${fmt(b)}} \\left(${exprStr}\\right) dx \\approx ${integralStr}`, true)}
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Оценката е числена; при функции с разриви или особености в $[a, b]$ точността зависи от гладкостта.
+                    </p>
+                </div>
+            `;
+
+            const spanPad = Math.max(2, (Math.max(a, b, x0) - Math.min(a, b, x0)) * 0.4);
+            const minX = Math.min(a, b, x0) - spanPad;
+            const maxX = Math.max(a, b, x0) + spanPad;
+            const chartBox = document.getElementById('analysis-chart-box');
+            chartBox.classList.remove('hidden');
+
+            if (analysisChartInstance) {
+                analysisChartInstance.destroy();
+                analysisChartInstance = null;
+            }
+
+            if (typeof window.Chart === 'undefined') return;
+            requestAnimationFrame(() => {
+                const ctx = document.getElementById('analysisChart').getContext('2d');
+                analysisChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            seriesFromFunc(f, '#818cf8', 'f(x)', minX, maxX),
+                            seriesFromFunc(df, '#38bdf8', "f'(x)", minX, maxX)
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'nearest', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', size: 12 } } },
+                            title: { display: true, text: 'Графика на f(x) и числената производна f′(x)', color: '#f1f5f9', font: { family: 'Inter', size: 14, weight: '600' } }
+                        },
+                        scales: {
+                            x: { type: 'linear', position: 'bottom', grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94a3b8' } },
+                            y: { grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94a3b8' } }
+                        },
+                        elements: { point: { radius: 0 }, line: { tension: 0 } }
+                    }
+                });
+            });
+        }
+
+        // --- 3. ПАРАМЕТРИЧНА ДИНАМИКА ---
+        let paramChartInstance = null;
+
+        function updateParamControls() {
+            const model = document.getElementById('param-model').value;
+            const slidersBox = document.getElementById('param-sliders');
+            slidersBox.innerHTML = '';
+
+            if (model === 'damped') {
+                slidersBox.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs font-mono text-slate-300 mb-1"><span>Честота ω</span><span id="val-w">2.0</span></div>
+                        <input id="sl-w" type="range" min="0.5" max="6" step="0.1" value="2.0" oninput="renderParamModel()" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-mono text-slate-300 mb-1"><span>Затихване γ</span><span id="val-g">0.2</span></div>
+                        <input id="sl-g" type="range" min="0" max="1.2" step="0.02" value="0.2" oninput="renderParamModel()" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-mono text-slate-300 mb-1"><span>Допирателна в x₀</span><span id="val-x0">1.0</span></div>
+                        <input id="sl-x0" type="range" min="0" max="6" step="0.1" value="1.0" oninput="renderParamModel()" class="w-full">
+                    </div>
+                `;
+            } else {
+                slidersBox.innerHTML = `
+                    <div>
+                        <div class="flex justify-between text-xs font-mono text-slate-300 mb-1"><span>Параметър p</span><span id="val-p">-2.0</span></div>
+                        <input id="sl-p" type="range" min="-6" max="6" step="0.2" value="-2.0" oninput="renderParamModel()" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-mono text-slate-300 mb-1"><span>Параметър q</span><span id="val-q">-3.0</span></div>
+                        <input id="sl-q" type="range" min="-8" max="8" step="0.2" value="-3.0" oninput="renderParamModel()" class="w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-mono text-slate-300 mb-1"><span>Допирателна в x₀</span><span id="val-x0">1.0</span></div>
+                        <input id="sl-x0" type="range" min="-4" max="4" step="0.1" value="1.0" oninput="renderParamModel()" class="w-full">
+                    </div>
+                `;
+            }
+            renderParamModel();
+        }
+
+        function renderParamModel() {
+            const model = document.getElementById('param-model').value;
+            const readout = document.getElementById('param-readout');
+            const x0 = Number(document.getElementById('sl-x0').value);
+            document.getElementById('val-x0').textContent = x0.toFixed(1);
+
+            let f, df, minX, maxX, title, infoLatex;
+            if (model === 'damped') {
+                const w = Number(document.getElementById('sl-w').value);
+                const g = Number(document.getElementById('sl-g').value);
+                document.getElementById('val-w').textContent = w.toFixed(1);
+                document.getElementById('val-g').textContent = g.toFixed(2);
+                f = x => Math.sin(w * x) * Math.exp(-g * x);
+                const h = 1e-4;
+                df = x => (f(x + h) - f(x - h)) / (2 * h);
+                minX = 0;
+                maxX = 8;
+                title = 'Затихващи трептения и допирателна';
+                infoLatex = `f(x) = \\sin(${fmt(w)}x)e^{-${fmt(g)}x}, \\quad f(${fmt(x0)}) = ${fmt(f(x0))}, \\quad f'(${fmt(x0)}) \\approx ${fmt(df(x0))}`;
+            } else {
+                const p = Number(document.getElementById('sl-p').value);
+                const q = Number(document.getElementById('sl-q').value);
+                document.getElementById('val-p').textContent = p.toFixed(1);
+                document.getElementById('val-q').textContent = q.toFixed(1);
+                f = x => x * x + p * x + q;
+                df = x => 2 * x + p;
+                minX = -6;
+                maxX = 6;
+                title = 'Параметрична парабола и допирателна';
+                const disc = p * p - 4 * q;
+                infoLatex = `f(x) = ${formatPoly([[1, 'x^2'], [p, 'x'], [q, '']])}, \\quad D = ${fmt(disc)}, \\quad f'(${fmt(x0)}) = ${fmt(df(x0))}`;
+            }
+
+            const y0 = f(x0);
+            const m0 = df(x0);
+            const tangent = x => y0 + m0 * (x - x0);
+
+            readout.innerHTML = `
+                <div class="text-xs font-mono text-emeraldLab-400">ТЕКУЩИ ПАРАМЕТРИ</div>
+                <div>${tex(infoLatex, true)}</div>
+            `;
+
+            if (paramChartInstance) {
+                paramChartInstance.destroy();
+                paramChartInstance = null;
+            }
+
+            if (typeof window.Chart === 'undefined') return;
+            requestAnimationFrame(() => {
+                const ctx = document.getElementById('paramChart').getContext('2d');
+                paramChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            seriesFromFunc(f, '#818cf8', 'f(x)', minX, maxX),
+                            seriesFromFunc(tangent, '#34d399', 'Допирателна в x₀', minX, maxX, [6, 5])
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: false,
+                        interaction: { mode: 'nearest', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', size: 12 } } },
+                            title: { display: true, text: title, color: '#f1f5f9', font: { family: 'Inter', size: 14, weight: '600' } }
+                        },
+                        scales: {
+                            x: { type: 'linear', position: 'bottom', grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94a3b8' } },
+                            y: { grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94a3b8' } }
+                        },
+                        elements: { point: { radius: 0 }, line: { tension: 0 } }
+                    }
+                });
+            });
+        }
+
+        // --- 4. ФАЗОВ ПОРТРЕТ (RK4) ---
+        let phaseChartInstance = null;
+
+        function setPhasePreset(fxStr, gyStr, x0, y0, tMax) {
+            document.getElementById('ph-fx').value = fxStr;
+            document.getElementById('ph-gy').value = gyStr;
+            document.getElementById('ph-x0').value = String(x0);
+            document.getElementById('ph-y0').value = String(y0);
+            document.getElementById('ph-tmax').value = String(tMax);
+            runPhasePortrait();
+        }
+
+        function runPhasePortrait() {
+            const fxStr = document.getElementById('ph-fx').value.trim();
+            const gyStr = document.getElementById('ph-gy').value.trim();
+            const x0 = Number(document.getElementById('ph-x0').value);
+            const y0 = Number(document.getElementById('ph-y0').value);
+            const tMax = Math.max(0.5, Math.min(60, Number(document.getElementById('ph-tmax').value) || 12));
+            const infoBox = document.getElementById('phase-info');
+
+            if (typeof window.math === 'undefined') {
+                infoBox.innerHTML = '<div class="text-amber-300">Библиотеката MathJS все още се зарежда.</div>';
+                return;
+            }
+
+            let cFx, cGy;
+            try {
+                cFx = window.math.compile(fxStr);
+                cGy = window.math.compile(gyStr);
+            } catch (err) {
+                infoBox.innerHTML = `<div class="text-rose-300">Синтактична грешка в системата: ${err.message}</div>`;
+                return;
+            }
+
+            const f = (x, y) => {
+                try {
+                    const v = cFx.evaluate({ x, y });
+                    return typeof v === 'number' && Number.isFinite(v) ? v : NaN;
+                } catch { return NaN; }
+            };
+            const g = (x, y) => {
+                try {
+                    const v = cGy.evaluate({ x, y });
+                    return typeof v === 'number' && Number.isFinite(v) ? v : NaN;
+                } catch { return NaN; }
+            };
+
+            const steps = 800;
+            const dt = tMax / steps;
+            let cx = x0, cy = y0;
+            let actualTime = 0;
+            const traj = [{ x: Number(cx.toFixed(4)), y: Number(cy.toFixed(4)) }];
+
+            for (let i = 0; i < steps; i++) {
+                const k1x = f(cx, cy);
+                const k1y = g(cx, cy);
+                const k2x = f(cx + 0.5 * dt * k1x, cy + 0.5 * dt * k1y);
+                const k2y = g(cx + 0.5 * dt * k1x, cy + 0.5 * dt * k1y);
+                const k3x = f(cx + 0.5 * dt * k2x, cy + 0.5 * dt * k2y);
+                const k3y = g(cx + 0.5 * dt * k2x, cy + 0.5 * dt * k2y);
+                const k4x = f(cx + dt * k3x, cy + dt * k3y);
+                const k4y = g(cx + dt * k3x, cy + dt * k3y);
+
+                if (![k1x, k1y, k2x, k2y, k3x, k3y, k4x, k4y].every(Number.isFinite)) break;
+
+                cx += (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+                cy += (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+                actualTime += dt;
+
+                if (!Number.isFinite(cx) || !Number.isFinite(cy) || Math.abs(cx) > 1e3 || Math.abs(cy) > 1e3) break;
+                traj.push({ x: Number(cx.toFixed(4)), y: Number(cy.toFixed(4)) });
+            }
+
+            const delta = 1e-4;
+            const dfdx = (f(x0 + delta, y0) - f(x0 - delta, y0)) / (2 * delta);
+            const dgdy = (g(x0, y0 + delta) - g(x0, y0 - delta)) / (2 * delta);
+            const divVal = dfdx + dgdy;
+
+            const lastPt = traj[traj.length - 1];
+            infoBox.innerHTML = `
+                <div class="text-xs font-mono text-amberLab-400">СИСТЕМА И ЧИСЛЕНИ ХАРАКТЕРИСТИКИ (RK4)</div>
+                <div>${tex(`\\dot{x} = ${fxStr}, \\quad \\dot{y} = ${gyStr}`, true)}</div>
+                <div class="space-y-1 text-slate-300">
+                    <div>Начална точка: ${tex(`(${fmt(x0)},\\; ${fmt(y0)})`, false)}</div>
+                    <div>Крайна точка при ${tex(`t \\approx ${fmt(actualTime)}`, false)} (${tex(`\\Delta t = ${fmt(dt)}`, false)}): ${tex(`(${fmt(lastPt.x)},\\; ${fmt(lastPt.y)})`, false)}</div>
+                    <div>Дивергенция в $(x_0, y_0)$: ${tex(`\\operatorname{div}(f, g) \\approx ${fmt(divVal)}`, false)}</div>
+                </div>
+            `;
+
+            if (phaseChartInstance) {
+                phaseChartInstance.destroy();
+                phaseChartInstance = null;
+            }
+
+            if (typeof window.Chart === 'undefined') return;
+            requestAnimationFrame(() => {
+                const ctx = document.getElementById('phaseChart').getContext('2d');
+                phaseChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            {
+                                label: 'Траектория (RK4)',
+                                data: traj,
+                                borderColor: '#fbbf24',
+                                borderWidth: 2.25,
+                                fill: false,
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Начална точка (x₀, y₀)',
+                                data: [{ x: x0, y: y0 }],
+                                borderColor: '#34d399',
+                                backgroundColor: '#34d399',
+                                pointRadius: 5,
+                                showLine: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'nearest', intersect: false },
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', size: 12 } } },
+                            title: { display: true, text: 'Фазова траектория в равнината (x, y)', color: '#f1f5f9', font: { family: 'Inter', size: 14, weight: '600' } }
+                        },
+                        scales: {
+                            x: { type: 'linear', position: 'bottom', grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94a3b8' } },
+                            y: { grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94a3b8' } }
+                        }
+                    }
+                });
+            });
+        }
+
+        // --- 6. ПРАКТИКУМ ---
+        let currentQuizAnswer = null;
+        let currentScore = 0;
+
+        function generateQuiz() {
+            const feedback = document.getElementById('quiz-feedback');
+            const input = document.getElementById('quiz-answer');
+            const eqBox = document.getElementById('quiz-equation');
+            feedback.textContent = '';
+            input.value = '';
+            eqBox.innerHTML = '';
+
+            const isQuad = Math.random() > 0.45;
+            if (!isQuad) {
+                const root = Math.floor(Math.random() * 11) - 5;
+                const a = Math.floor(Math.random() * 5) + 1;
+                const b = -a * root;
+                currentQuizAnswer = root;
+                eqBox.innerHTML = tex(`${formatPoly([[a, 'x'], [b, '']])} = 0`, true);
+            } else {
+                const r1 = Math.floor(Math.random() * 7) - 3;
+                const r2 = Math.floor(Math.random() * 7) - 3;
+                const a = Math.floor(Math.random() * 3) + 1;
+                const b = -a * (r1 + r2);
+                const c = a * r1 * r2;
+                const hint = r1 === r2
+                    ? 'Уравнението има двоен корен — въведете неговата стойност'
+                    : 'Въведете по-големия от двата реални корена';
+                currentQuizAnswer = Math.max(r1, r2);
+                eqBox.innerHTML = `${tex(`${formatPoly([[a, 'x^2'], [b, 'x'], [c, '']])} = 0`, true)}<span class="block text-xs text-slate-400 font-sans mt-3">${hint}</span>`;
+            }
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('quiz-answer');
+            const feedback = document.getElementById('quiz-feedback');
+            const val = Number(input.value);
+
+            if (input.value.trim() === '' || !Number.isFinite(val)) {
+                feedback.textContent = 'Въведете число.';
+                feedback.className = 'mt-5 text-sm font-medium min-h-[24px] text-rose-400 shake';
+                return;
+            }
+
+            if (Math.abs(val - currentQuizAnswer) < 1e-2) {
+                feedback.textContent = 'Точен отговор.';
+                feedback.className = 'mt-5 text-sm font-medium min-h-[24px] text-emerald-400';
+                currentScore += 10;
+                document.getElementById('quiz-score').textContent = String(currentScore);
+                input.classList.add('border-emerald-500');
+                if (typeof window.confetti === 'function') {
+                    window.confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 }, colors: ['#6366f1', '#10b981', '#38bdf8'] });
+                }
+                setTimeout(() => {
+                    input.classList.remove('border-emerald-500');
+                    generateQuiz();
+                }, 1300);
+            } else {
+                feedback.textContent = 'Несъответствие — проверете знаците и сметките.';
+                feedback.className = 'mt-5 text-sm font-medium min-h-[24px] text-rose-400 shake';
+                input.classList.add('border-rose-500');
+                setTimeout(() => input.classList.remove('border-rose-500'), 500);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateInputs();
+        });
+        window.addEventListener('load', () => {
+            document.querySelectorAll('section:not(.hidden)').forEach(sec => renderMathOnce(sec));
+        });
+    </script>
+</body>
+</html>
