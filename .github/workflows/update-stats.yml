@@ -7,7 +7,6 @@ on:
     paths:
       - 'materials/**'
   schedule:
-    # Изпълнява се веднъж дневно в 06:00 UTC (08:00 българско време зиме / 09:00 лете)
     - cron: '0 6 * * *'
   workflow_dispatch:
 
@@ -35,7 +34,7 @@ jobs:
           stats_file = "stats.json"
           owner = "azeynev"
 
-          # Реалните разработки в библиотеката са 74 (при 64 отделни .html файла в materials/ разликата е +10)
+          # При 64 локални .html файла в materials/ и реални 74 разработки разликата е +10
           materials_adjustment = 10
 
           excluded_repos = {"azeynev.github.io"}
