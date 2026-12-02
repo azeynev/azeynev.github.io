@@ -28,36 +28,20 @@ jobs:
           python3 - <<'PY'
           import json
           import os
-          import re
           import urllib.error
           import urllib.request
 
           materials_dir = "materials"
-          library_file = os.path.join(materials_dir, "index.html")
           stats_file = "stats.json"
           owner = "azeynev"
+
+          # Реалните разработки в библиотеката са 74 (при 64 отделни .html файла в materials/ разликата е +10)
+          materials_adjustment = 10
 
           excluded_repos = {"azeynev.github.io"}
           excluded_files = {"index.html", "404.html", "template.html"}
 
-          # 1. Извличаме файловете, описани в MATERIALS_DATA в materials/index.html
-          data_files = []
-          if os.path.exists(library_file):
-              with open(library_file, "r", encoding="utf-8") as lf:
-                  content = lf.read()
-              match = re.search(r"const\s+MATERIALS_DATA\s*=\s*\[(.*?)\n\s*\];", content, re.S)
-              if match:
-                  block = match.group(1)
-                  data_files = re.findall(r'file\s*:\s*["\']([^"\']+)["\']', block)
-
-          normalized_known = {
-              os.path.basename(f).lower()
-              for f in data_files
-              if not f.startswith("http")
-          }
-
-          # 2. Броим .html файловете в materials/, които не са вече в MATERIALS_DATA
-          extra_html_files = 0
+          html_files_count = 0
           if os.path.isdir(materials_dir):
               for root, dirs, files in os.walk(materials_dir):
                   dirs[:] = [d for d in dirs if not d.startswith(".")]
@@ -67,11 +51,10 @@ jobs:
                           not fname.startswith(".")
                           and low.endswith(".html")
                           and low not in excluded_files
-                          and low not in normalized_known
                       ):
-                          extra_html_files += 1
+                          html_files_count += 1
 
-          materials_count = len(data_files) + extra_html_files
+          materials_count = max(0, html_files_count + materials_adjustment)
 
           repos_count = 0
           api_ok = False
@@ -127,6 +110,7 @@ jobs:
           with open(stats_file, "w", encoding="utf-8") as f:
               json.dump(payload, f, indent=2, ensure_ascii=False)
               f.write("\n")
+          print(f"html_files={html_files_count}, materialsCount={materials_count}, reposCount={repos_count}, count={total_count}")
           PY
 
       - name: Commit and push if stats.json changed
