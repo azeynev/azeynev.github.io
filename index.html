@@ -2144,42 +2144,120 @@
         }
 
        renderCertificates();
+       <script>
         // ==========================================
         // ДИНАМИЧНО ЗАРЕЖДАНЕ НА ПУБЛИКАЦИИ И ДОКЛАДИ
         // ==========================================
+        async function loadResearchData() {
+            try {
+                const response = await fetch('publications.json?v=' + Date.now());
+                if (!response.ok) return;
+                const data = await response.json();
 
-        <script>
-  (async function syncPortfolioStats() {
-    const CERTIFICATES_COUNT = '55+';
-    const FALLBACK_SIMULATIONS_COUNT = 74;
+                const pubs = data.publications || [];
+                const confs = data.conferences || [];
 
-    const certEl = document.getElementById('stat-certs');
-    if (certEl) certEl.textContent = CERTIFICATES_COUNT;
+                // Помощна функция за извличане на година (от поле year, текст или URL)
+                const extractYear = (item) => {
+                    if (item.year) return parseInt(item.year, 10);
+                    const combinedText = `${item.details || ''} ${item.badge || ''} ${item.text || ''} ${item.url || ''}`;
+                    const match = combinedText.match(/\b(199\d|20[0-3]\d)\b/);
+                    if (match) return parseInt(match[1], 10);
+                    const urlYearMatch = (item.url || '').match(/(199\d|20[0-3]\d)(?=\.[a-z]+$)/i);
+                    return urlYearMatch ? parseInt(urlYearMatch[1], 10) : 0;
+                };
 
-    const simEl = document.getElementById('stat-sims');
+                // Автоматично сортиране от най-новата към най-старата година
+                pubs.sort((a, b) => extractYear(b) - extractYear(a));
+                confs.sort((a, b) => extractYear(b) - extractYear(a));
 
-    const applySimCount = (count) => {
-      if (simEl) simEl.textContent = count;
-      document.querySelectorAll('a[href*="materials"]').forEach(link => {
-        link.innerHTML = link.innerHTML.replace(/50\+/g, count);
-      });
-    };
+                const pubListEl = document.getElementById('pub-list');
+                if (pubListEl) {
+                    pubListEl.innerHTML = pubs.map(p => {
+                        const detailsPart = p.details ? `, ${p.details}` : '.';
+                        const linkPart = p.url
+                            ? ` <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 ml-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline no-print"><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> DOI / PDF</a>`
+                            : '';
+                        return `<li data-cat="${p.category || 'de'}" class="pub-item p-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 hover:bg-slate-100 dark:hover:bg-slate-900/70 transition"><strong>${p.authors}</strong>, <em>${p.title}</em>${detailsPart}${linkPart}</li>`;
+                    }).join('');
+                }
 
-    applySimCount(FALLBACK_SIMULATIONS_COUNT);
+                const confListEl = document.getElementById('conf-list');
+                if (confListEl) {
+                    confListEl.innerHTML = confs.map(c =>
+                        `<li class="p-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-900/40">
+                            <i class="fa-solid fa-award text-purple-500 mr-1.5"></i><strong class="text-slate-800 dark:text-slate-100">${c.badge}:</strong> ${c.text}
+                        </li>`
+                    ).join('');
+                }
 
-    try {
-      const res = await fetch('./stats.json?v=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      const count = Number(data?.materialsCount ?? data?.count);
+                const totalPubs = pubs.length;
+                const totalConfs = confs.length;
 
-      if (Number.isFinite(count) && count >= 0) {
-        applySimCount(count);
-      }
-    } catch (e) {
-      // Остава FALLBACK_SIMULATIONS_COUNT при липса на stats.json или офлайн режим
-    }
-  })();
-</script>
+                const statPubsCard = document.getElementById('stat-pubs');
+                if (statPubsCard) statPubsCard.textContent = totalPubs;
+
+                const statConfsCard = document.getElementById('stat-confs');
+                if (statConfsCard) statConfsCard.textContent = totalConfs;
+
+                document.querySelectorAll('a[href="#sec-research"] span:last-child').forEach(el => {
+                    if (/^\d+$/.test(el.textContent.trim())) el.textContent = totalPubs;
+                });
+
+                const pubHeadingBg = document.querySelector('#sec-research h3 .lang-inline-bg');
+                const pubHeadingEn = document.querySelector('#sec-research h3 .lang-inline-en');
+                if (pubHeadingBg) pubHeadingBg.textContent = `Научни публикации в реферирани издания (${totalPubs}):`;
+                if (pubHeadingEn) pubHeadingEn.textContent = `Peer-Reviewed Scientific Publications (${totalPubs}):`;
+
+                const allFilterBg = document.querySelector('#pub-filters button:first-child .lang-inline-bg');
+                const allFilterEn = document.querySelector('#pub-filters button:first-child .lang-inline-en');
+                if (allFilterBg) allFilterBg.textContent = `Всички (${totalPubs})`;
+                if (allFilterEn) allFilterEn.textContent = `All (${totalPubs})`;
+
+                const confBg = document.getElementById('conf-count-heading');
+                const confEn = document.getElementById('conf-count-heading-en');
+                if (confBg) confBg.textContent = totalConfs;
+                if (confEn) confEn.textContent = totalConfs;
+
+            } catch (err) {
+                console.error('Грешка при зареждане на publications.json:', err);
+            }
+        }
+
+        loadResearchData();
+    </script>
+    <script>
+        (async function syncPortfolioStats() {
+            const CERTIFICATES_COUNT = '55+';
+            const FALLBACK_SIMULATIONS_COUNT = 74;
+
+            const certEl = document.getElementById('stat-certs');
+            if (certEl) certEl.textContent = CERTIFICATES_COUNT;
+
+            const simEl = document.getElementById('stat-sims');
+
+            const applySimCount = (count) => {
+                if (simEl) simEl.textContent = count;
+                document.querySelectorAll('a[href*="materials"]').forEach(link => {
+                    link.innerHTML = link.innerHTML.replace(/50\+/g, count);
+                });
+            };
+
+            applySimCount(FALLBACK_SIMULATIONS_COUNT);
+
+            try {
+                const res = await fetch('./stats.json?v=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const count = Number(data?.materialsCount ?? data?.count);
+
+                if (Number.isFinite(count) && count >= 0) {
+                    applySimCount(count);
+                }
+            } catch (e) {
+                // Остава FALLBACK_SIMULATIONS_COUNT при липса на stats.json или офлайн режим
+            }
+        })();
+    </script>
 </body>
 </html>
