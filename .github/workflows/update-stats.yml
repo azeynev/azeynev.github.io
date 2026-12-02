@@ -2,6 +2,8 @@ name: Update stats.json
 
 on:
   push:
+    branches:
+      - main
     paths:
       - 'materials/**'
   schedule:
@@ -20,44 +22,85 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Update stats.json count
-        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $materialsDir = "materials"
-          $statsFile = "stats.json"
-          $owner = "azeynev"
-          $excludedRepos = @("azeynev.github.io", "azeynev", "hybrid-ai-cybershield", "math")
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
 
-          $localFiles = @()
-          if (Test-Path $materialsDir) {
-            $localFiles = Get-ChildItem -Path $materialsDir -File |
-              Where-Object {
-                $_.Name -notin @("README.md", ".gitkeep", "index.html", "404.html", "template.html") -and
-                -not $_.Name.StartsWith(".")
-              }
+          materials_dir = "materials"
+          stats_file = "stats.json"
+          owner = "azeynev"
+
+          # По желание добави или махни имена с малки букви
+          excluded_repos = {"azeynev.github.io"}
+          excluded_files = {"readme.md", ".gitkeep", "index.html", "404.html", "template.html"}
+
+          materials_count = 0
+          if os.path.isdir(materials_dir):
+              for root, dirs, files in os.walk(materials_dir):
+                  dirs[:] = [d for d in dirs if not d.startswith(".")]
+                  for fname in files:
+                      low = fname.lower()
+                      if not fname.startswith(".") and low not in excluded_files:
+                          materials_count += 1
+
+          repos_count = 0
+          headers = {
+              "User-Agent": "azeynev-stats-sync",
+              "Accept": "application/vnd.github+json"
+          }
+          token = os.environ.get("GH_TOKEN")
+          if token:
+              headers["Authorization"] = f"Bearer {token}"
+
+          try:
+              page = 1
+              seen_names = set()
+              while True:
+                  url = f"https://api.github.com/users/{owner}/repos?type=owner&sort=updated&per_page=100&page={page}"
+                  req = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      batch = json.loads(resp.read().decode("utf-8"))
+                  if not isinstance(batch, list) or not batch:
+                      break
+                  for r in batch:
+                      name = (r.get("name") or "").strip()
+                      low_name = name.lower()
+                      if not name or low_name in seen_names:
+                          continue
+                      seen_names.add(low_name)
+                      if not r.get("fork") and low_name not in excluded_repos:
+                          repos_count += 1
+                  if len(batch) < 100:
+                      break
+                  page += 1
+          except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+              print(f"::warning::GitHub API unavailable during workflow run ({exc}); keeping previous repos_count if present.")
+              if os.path.exists(stats_file):
+                  try:
+                      with open(stats_file, "r", encoding="utf-8") as prev_f:
+                          prev_data = json.load(prev_f)
+                          repos_count = int(prev_data.get("reposCount", 0))
+                  except Exception:
+                      repos_count = 0
+
+          total_count = materials_count + repos_count
+          payload = {
+              "count": total_count,
+              "materialsCount": materials_count,
+              "reposCount": repos_count
           }
 
-          $externalReposCount = 0
-          try {
-            $headers = @{ "User-Agent" = "azeynev-stats-sync" }
-            $repos = Invoke-RestMethod -Uri "https://api.github.com/users/$owner/repos?sort=updated&per_page=100" -Headers $headers -TimeoutSec 15
-            if ($repos) {
-              $filteredRepos = $repos | Where-Object {
-                (-not $_.fork) -and ($_.name -notin $excludedRepos)
-              }
-              $externalReposCount = @($filteredRepos).Count
-            }
-          } catch {
-            Write-Warning "GitHub API unavailable during workflow run; counting local materials only."
-          }
-
-          $count = @($localFiles).Count + $externalReposCount
-
-          [PSCustomObject]@{ count = $count } |
-            ConvertTo-Json |
-            Set-Content -Path $statsFile -Encoding UTF8
+          with open(stats_file, "w", encoding="utf-8") as f:
+              json.dump(payload, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          PY
 
       - name: Commit and push if stats.json changed
-        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
