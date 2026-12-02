@@ -35,18 +35,27 @@ jobs:
           stats_file = "stats.json"
           owner = "azeynev"
 
-          # Репазитории и служебни файлове, които да не се броят
-          excluded_repos = {"azeynev.github.io"}
-          excluded_files = {"readme.md", ".gitkeep", "index.html", "404.html", "template.html"}
+          # Допълнителни записи в библиотеката, които не са отделни .html файлове в materials/
+          extra_materials = 0
 
-          materials_count = 0
+          # Репазитории и служебни .html файлове, които да не се броят
+          excluded_repos = {"azeynev.github.io"}
+          excluded_files = {"index.html", "404.html", "template.html"}
+
+          html_files_count = 0
           if os.path.isdir(materials_dir):
               for root, dirs, files in os.walk(materials_dir):
                   dirs[:] = [d for d in dirs if not d.startswith(".")]
                   for fname in files:
                       low = fname.lower()
-                      if not fname.startswith(".") and low not in excluded_files:
-                          materials_count += 1
+                      if (
+                          not fname.startswith(".")
+                          and low.endswith(".html")
+                          and low not in excluded_files
+                      ):
+                          html_files_count += 1
+
+          materials_count = html_files_count + extra_materials
 
           repos_count = 0
           api_ok = False
