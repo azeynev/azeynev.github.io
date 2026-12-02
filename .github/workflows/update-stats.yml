@@ -35,7 +35,7 @@ jobs:
           stats_file = "stats.json"
           owner = "azeynev"
 
-          # По желание добави или махни имена с малки букви
+          # Репазитории и служебни файлове, които да не се броят
           excluded_repos = {"azeynev.github.io"}
           excluded_files = {"readme.md", ".gitkeep", "index.html", "404.html", "template.html"}
 
@@ -49,6 +49,7 @@ jobs:
                           materials_count += 1
 
           repos_count = 0
+          api_ok = False
           headers = {
               "User-Agent": "azeynev-stats-sync",
               "Accept": "application/vnd.github+json"
@@ -78,15 +79,18 @@ jobs:
                   if len(batch) < 100:
                       break
                   page += 1
+              api_ok = True
           except (urllib.error.URLError, TimeoutError, ValueError) as exc:
-              print(f"::warning::GitHub API unavailable during workflow run ({exc}); keeping previous repos_count if present.")
-              if os.path.exists(stats_file):
-                  try:
-                      with open(stats_file, "r", encoding="utf-8") as prev_f:
-                          prev_data = json.load(prev_f)
-                          repos_count = int(prev_data.get("reposCount", 0))
-                  except Exception:
-                      repos_count = 0
+              print(f"::warning::GitHub API unavailable during workflow run ({exc}); keeping previous reposCount.")
+
+          if not api_ok and os.path.exists(stats_file):
+              try:
+                  with open(stats_file, "r", encoding="utf-8") as prev_f:
+                      prev_data = json.load(prev_f)
+                      if isinstance(prev_data.get("reposCount"), int):
+                          repos_count = prev_data["reposCount"]
+              except Exception:
+                  repos_count = 0
 
           total_count = materials_count + repos_count
           payload = {
