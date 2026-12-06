@@ -1,0 +1,3733 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Аудио-визуален диригент на графи — интерактивна студийна визуализация на алгоритми върху графи (BFS, DFS, Dijkstra, Prim, A*, Kruskal) с Web Audio API синтез, стерео Дуел, рисуване върху платното, Replay и експорт в JSON/CSV." />
+  <meta name="keywords" content="аудио-визуален диригент на графи, алгоритми върху графи, визуализация на графи, BFS, DFS, Dijkstra, Prim, A*, Kruskal, Web Audio API, дуел на алгоритми, HTML5 canvas" />
+  <title>Аудио-визуален диригент на графи</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #070a12;
+      --bg-panel: #0e1422;
+      --bg-panel-elevated: #141c2f;
+      --bg-input: #101727;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-violet: #a78bfa;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-emerald: #34d399;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-panel: 0 18px 40px rgba(0, 0, 0, 0.45);
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --transition: 160ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(167, 139, 250, 0.08), transparent 42%),
+        var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, rgba(16, 23, 39, 0.96), rgba(14, 20, 34, 0.94));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(167, 139, 250, 0.18));
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .conductor-deck {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .deck-row-main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .deck-row-secondary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .control-value {
+      font-family: var(--font-mono);
+      color: var(--accent-blue);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    select:focus, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    select:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      border: 2px solid var(--bg-canvas);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      transition: transform 120ms ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      border: 2px solid var(--bg-canvas);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+
+    .transport-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #1c2740;
+      border-color: rgba(148, 163, 184, 0.42);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.28);
+    }
+
+    .btn-play:hover:not(:disabled) {
+      filter: brightness(1.08);
+      border-color: transparent;
+    }
+
+    .btn-play.playing {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-audio.muted {
+      color: var(--accent-rose);
+      border-color: rgba(251, 113, 133, 0.35);
+      background: rgba(251, 113, 133, 0.08);
+    }
+
+    .btn-audio.active {
+      color: var(--accent-emerald);
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .btn-tool.active {
+      color: var(--accent-amber);
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.14);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.18);
+    }
+
+    .btn-replay.active {
+      color: var(--accent-violet);
+      border-color: rgba(167, 139, 250, 0.48);
+      background: rgba(167, 139, 250, 0.16);
+    }
+
+    .studio-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .studio-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-select {
+      width: auto;
+      min-width: 118px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+    }
+
+    .mini-slider-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .mini-slider-wrap input[type="range"] {
+      width: 78px;
+    }
+
+    .duel-summary-card {
+      background: linear-gradient(135deg, rgba(20, 28, 47, 0.96), rgba(14, 20, 34, 0.96));
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .duel-summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .duel-summary-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .duel-winner-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .duel-table-wrap {
+      overflow-x: auto;
+    }
+
+    .duel-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .duel-table th,
+    .duel-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+    }
+
+    .duel-table th {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .toast-banner {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      background: var(--bg-panel-elevated);
+      color: var(--text-primary);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast-banner.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .audio-inline-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .volume-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 135px;
+      flex: 1;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .stage-grid.dual-mode {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1024px) {
+      .stage-grid.dual-mode {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lane-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .lane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lane-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lane-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge-a {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-b {
+      background: rgba(167, 139, 250, 0.14);
+      color: var(--accent-violet);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+    }
+
+    .lane-algo-name {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .lane-complexity {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background: var(--bg-canvas);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .status-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .status-pill.running {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .status-pill.paused {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--accent-amber);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .status-pill.done {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--accent-emerald);
+      border-color: rgba(52, 211, 153, 0.38);
+    }
+
+    .live-stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(7, 10, 18, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 0.78rem;
+    }
+
+    .live-action-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .live-action-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 8px var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    .live-action-dot.compare {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+    }
+
+    .live-action-dot.swap {
+      background: var(--accent-rose);
+      box-shadow: 0 0 8px var(--accent-rose);
+    }
+
+    .live-action-dot.pivot {
+      background: var(--accent-violet);
+      box-shadow: 0 0 8px var(--accent-violet);
+    }
+
+    .live-action-dot.done {
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .sortedness-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .sortedness-track {
+      width: 84px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+
+    .sortedness-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 120ms ease-out;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.06), transparent 65%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(7, 10, 18, 0.95) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .stage-grid.dual-mode .canvas-frame {
+      height: 300px;
+    }
+
+    canvas.viz-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .metric-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .pseudocode-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      overflow-x: auto;
+    }
+
+    .pseudocode-line {
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: pre;
+      border-left: 3px solid transparent;
+      transition: background 110ms ease, color 110ms ease;
+    }
+
+    .pseudocode-line.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+      border-left-color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="2.5"></circle>
+            <circle cx="18" cy="7" r="2.5"></circle>
+            <circle cx="12" cy="18" r="2.5"></circle>
+            <path d="M8.3 7.3L15.6 6.7"></path>
+            <path d="M7.4 8.2L10.7 15.8"></path>
+            <path d="M16.6 9.2L13.3 15.8"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Аудио-визуален диригент на графи</h1>
+          <p class="brand-sub">Синхронизирана визуализация на алгоритми върху графи и хармоничен Web Audio синтез в реално време</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="mode-switch" role="group" aria-label="Режим на работа">
+          <button type="button" class="mode-btn active" id="btnModeSingle" data-mode="single">Единичен режим</button>
+          <button type="button" class="mode-btn" id="btnModeDual" data-mode="dual">Дуел на алгоритми</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="conductor-deck" aria-label="Контроли на диригента за графи">
+      <div class="deck-row-main">
+        <div class="control-group" id="groupAlgoA">
+          <label class="control-label" for="selectAlgoA">
+            <span id="labelAlgoA">Алгоритъм</span>
+          </label>
+          <select id="selectAlgoA"></select>
+        </div>
+
+        <div class="control-group hidden" id="groupAlgoB">
+          <label class="control-label" for="selectAlgoB">
+            <span>Алгоритъм B (десен канал)</span>
+          </label>
+          <select id="selectAlgoB"></select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="selectPreset">
+            <span>Топология на графа</span>
+          </label>
+          <select id="selectPreset"></select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="selectStartNode">
+            <span>Начален връх (Start)</span>
+          </label>
+          <select id="selectStartNode"></select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="sliderSize">
+            <span>Брой върхове</span>
+            <span class="control-value" id="valSize">14</span>
+          </label>
+          <input type="range" id="sliderSize" min="6" max="24" step="1" value="14" />
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="sliderSpeed">
+            <span>Темпо (стъпки / сек)</span>
+            <span class="control-value" id="valSpeed">8 ст./с</span>
+          </label>
+          <input type="range" id="sliderSpeed" min="1" max="30" step="1" value="8" />
+        </div>
+      </div>
+
+      <div class="deck-row-secondary">
+        <div class="transport-actions">
+          <button type="button" class="btn btn-play" id="btnPlayPause" title="Пусни или паузирай изпълнението (Интервал)">
+            <span id="playPauseIcon">▶</span>
+            <span id="playPauseLabel">Пусни</span>
+          </button>
+          <button type="button" class="btn" id="btnStep" title="Изпълни една стъпка напред (Стрелка надясно)">
+            <span>⏭</span>
+            <span>Стъпка напред</span>
+          </button>
+          <button type="button" class="btn" id="btnShuffle" title="Генерирай нов граф с напълно разбъркани тегла и позиции">
+            <span>🔀</span>
+            <span>Разбъркай / Нов граф</span>
+          </button>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="selectScale">
+            <span>Музикална гама</span>
+          </label>
+          <select id="selectScale"></select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="selectInstrument">
+            <span>Тембър на инструмента</span>
+          </label>
+          <select id="selectInstrument"></select>
+        </div>
+
+        <div class="audio-inline-controls">
+          <button type="button" class="btn btn-audio active" id="btnMute" title="Включи или изключи звука">
+            <span id="muteIcon">🔊</span>
+            <span id="muteLabel">Звук: Вкл.</span>
+          </button>
+          <div class="volume-box">
+            <label class="control-label" for="sliderVolume" style="margin:0;">
+              <span class="control-value" id="valVolume">35%</span>
+            </label>
+            <input type="range" id="sliderVolume" min="0" max="100" step="1" value="35" aria-label="Сила на звука" />
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-subbar" aria-label="Разширени студийни инструменти за графи">
+        <div class="studio-group">
+          <button type="button" class="btn btn-tool" id="btnGraphEdit" title="Режим за редактиране на графа: влачете върхове, добавяйте нови или свързвайте ребра">
+            <span>✏️</span>
+            <span id="graphEditLabel">Редакция на граф: Изкл.</span>
+          </button>
+
+          <select id="selectEditAction" class="mini-select" title="Действие при редактиране върху платното" aria-label="Действие при редактиране върху платното">
+            <option value="move">Влачене на върхове</option>
+            <option value="add_node">+ Нов връх</option>
+            <option value="connect_edge">⇄ Свържи два върха</option>
+          </select>
+
+          <div class="mini-slider-wrap" title="Ниво на пространствена реверберация (Reverb)">
+            <span>Reverb</span>
+            <input type="range" id="sliderReverb" min="0" max="100" step="1" value="32" aria-label="Ниво на реверберация" />
+            <span class="control-value" id="valReverb">32%</span>
+          </div>
+
+          <div class="mini-slider-wrap" title="Срез на динамичния нискочестотен филтър">
+            <span>Филтър</span>
+            <select id="selectFilterMode" class="mini-select" style="min-width:112px;padding:4px 7px;font-size:0.76rem;" aria-label="Режим на филтъра">
+              <option value="dynamic">Динамичен</option>
+              <option value="bright">Отворен</option>
+              <option value="warm">Топъл (LP)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="studio-group">
+          <button type="button" class="btn btn-replay" id="btnReplayToggle" title="Включи или изключи възпроизвеждането на записаните стъпки">
+            <span>📼</span>
+            <span id="replayLabel">Запис (0 ст.) · Replay</span>
+          </button>
+          <button type="button" class="btn" id="btnClearRecording" title="Изчисти записаните стъпки">
+            <span>🗑</span>
+            <span>Изчисти запис</span>
+          </button>
+          <button type="button" class="btn" id="btnExportJson" title="Изтегли статистиката и графа в JSON">
+            <span>⬇ JSON</span>
+          </button>
+          <button type="button" class="btn" id="btnExportCsv" title="Изтегли статистиката от дуел/изпълнение в CSV">
+            <span>⬇ CSV</span>
+          </button>
+          <button type="button" class="btn" id="btnCopyStats" title="Копирай таблицата със статистика в клипборда">
+            <span>📋 Копирай</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage-grid" id="stageGrid">
+      <article class="lane-card" id="laneCardA">
+        <div class="lane-header">
+          <div class="lane-title-wrap">
+            <span class="lane-badge badge-a" id="badgeA">Писта А · Ляв канал</span>
+            <h2 class="lane-algo-name" id="titleAlgoA">Обхождане в ширина (BFS)</h2>
+            <span class="lane-complexity" id="complexityAlgoA">Време: O(V + E) · Памет: O(V)</span>
+          </div>
+          <span class="status-pill" id="statusA">Готов</span>
+        </div>
+
+        <div class="live-stage-bar" id="liveBarA">
+          <span class="live-action-text">
+            <span class="live-action-dot" id="liveDotA"></span>
+            <span id="liveActionA">Очаква стартиране на алгоритъма върху графа</span>
+          </span>
+          <span class="sortedness-wrap">
+            <span>Покритие: <strong id="sortedPctA">0%</strong></span>
+            <span class="sortedness-track"><span class="sortedness-fill" id="sortedBarA"></span></span>
+          </span>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas class="viz-canvas" id="canvasA" aria-label="Визуализация на граф А"></canvas>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="metric-box">
+            <div class="metric-label">Изследвани ребра</div>
+            <div class="metric-val" id="metricCompA">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Избрани / Релаксации</div>
+            <div class="metric-val" id="metricSwapA">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Стъпки</div>
+            <div class="metric-val" id="metricStepA">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Време</div>
+            <div class="metric-val" id="metricTimeA">0.0s</div>
+          </div>
+        </div>
+
+        <div class="pseudocode-box" id="codeBoxA" aria-label="Псевдокод на алгоритъм А"></div>
+      </article>
+
+      <article class="lane-card hidden" id="laneCardB">
+        <div class="lane-header">
+          <div class="lane-title-wrap">
+            <span class="lane-badge badge-b" id="badgeB">Писта Б · Десен канал</span>
+            <h2 class="lane-algo-name" id="titleAlgoB">Дейкстра (Dijkstra Shortest Path)</h2>
+            <span class="lane-complexity" id="complexityAlgoB">Време: O((V + E) log V)</span>
+          </div>
+          <span class="status-pill" id="statusB">Готов</span>
+        </div>
+
+        <div class="live-stage-bar" id="liveBarB">
+          <span class="live-action-text">
+            <span class="live-action-dot" id="liveDotB"></span>
+            <span id="liveActionB">Очаква стартиране на алгоритъма върху графа</span>
+          </span>
+          <span class="sortedness-wrap">
+            <span>Покритие: <strong id="sortedPctB">0%</strong></span>
+            <span class="sortedness-track"><span class="sortedness-fill" id="sortedBarB"></span></span>
+          </span>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas class="viz-canvas" id="canvasB" aria-label="Визуализация на граф Б"></canvas>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="metric-box">
+            <div class="metric-label">Изследвани ребра</div>
+            <div class="metric-val" id="metricCompB">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Избрани / Релаксации</div>
+            <div class="metric-val" id="metricSwapB">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Стъпки</div>
+            <div class="metric-val" id="metricStepB">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Време</div>
+            <div class="metric-val" id="metricTimeB">0.0s</div>
+          </div>
+        </div>
+
+        <div class="pseudocode-box" id="codeBoxB" aria-label="Псевдокод на алгоритъм Б"></div>
+      </article>
+    </section>
+
+    <section class="duel-summary-card hidden" id="duelSummaryCard" aria-label="Статистика от дуел на алгоритми за графи">
+      <div class="duel-summary-header">
+        <h3 class="duel-summary-title">
+          <span>⚔️ Сравнителна телеметрия на дуела върху графа</span>
+        </h3>
+        <span class="duel-winner-pill" id="duelWinnerBadge">В очакване на старт</span>
+      </div>
+      <div class="duel-table-wrap">
+        <table class="duel-table" id="duelStatsTable">
+          <thead>
+            <tr>
+              <th>Писта / Канал</th>
+              <th>Алгоритъм</th>
+              <th>Статус</th>
+              <th>Изследвани ребра</th>
+              <th>Избрани / Релаксации</th>
+              <th>Стъпки</th>
+              <th>Време</th>
+            </tr>
+          </thead>
+          <tbody id="duelStatsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="legend-bar">
+      <div class="legend-items">
+        <span class="legend-item">
+          <span class="swatch" style="background: #38bdf8;"></span>
+          <span>Непосетен връх</span>
+        </span>
+        <span class="legend-item">
+          <span class="swatch" style="background: #fbbf24;"></span>
+          <span>Текущ връх / Проверявано ребро</span>
+        </span>
+        <span class="legend-item">
+          <span class="swatch" style="background: #a78bfa;"></span>
+          <span>В опашка / Стек / Кандидат</span>
+        </span>
+        <span class="legend-item">
+          <span class="swatch" style="background: #fb7185;"></span>
+          <span>Релаксация / Активно ребро</span>
+        </span>
+        <span class="legend-item">
+          <span class="swatch" style="background: #34d399;"></span>
+          <span>Посетен / Част от дърво или път</span>
+        </span>
+      </div>
+      <div class="hint-text">Бързи клавиши: <strong>Интервал</strong> = Пусни/Пауза · <strong>→</strong> = Стъпка</div>
+    </footer>
+  </div>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ALGORITHMS = {
+        bfs: {
+          id: "bfs",
+          name: "Обхождане в ширина (BFS)",
+          complexity: "Време: O(V + E) · Памет: O(V)",
+          pseudocode: [
+            "постави стартовия връх в опашка (queue) и маркирай като посетен",
+            "докато опашката не е празна:",
+            "  извади първия връх u от опашката",
+            "  за всеки съсед v на u:",
+            "    провери ребро (u, v); ако v не е посетен:",
+            "      маркирай v и го добави в опашката"
+          ]
+        },
+        dfs: {
+          id: "dfs",
+          name: "Обхождане в дълбочина (DFS)",
+          complexity: "Време: O(V + E) · Памет: O(V)",
+          pseudocode: [
+            "постави стартовия връх в стек (stack)",
+            "докато стекът не е празен:",
+            "  извади горния връх u от стека",
+            "  ако u не е посетен, маркирай u като посетен",
+            "  провери съседите v на u и добави непосетените в стека",
+            "  запиши реброто на обхождане"
+          ]
+        },
+        dijkstra: {
+          id: "dijkstra",
+          name: "Дейкстра — най-кратки пътища (Dijkstra)",
+          complexity: "Време: O((V + E) log V)",
+          pseudocode: [
+            "задай dist[start] = 0, а за останалите върхове dist = ∞",
+            "избери непосетен връх u с най-малко dist[u]",
+            "маркирай u като финализиран",
+            "за всеки съсед v на u провери ребро (u, v) с тегло w",
+            "ако dist[u] + w < dist[v]: релаксирай dist[v]",
+            "обнови родителя parent[v] = u и пулсирай пътя"
+          ]
+        },
+        prim: {
+          id: "prim",
+          name: "Прим — минимално обхващащо дърво (Prim MST)",
+          complexity: "Време: O((V + E) log V)",
+          pseudocode: [
+            "започни MST от стартовия връх start",
+            "разгледай ребрата между дървото и непосетените върхове",
+            "сравни теглата w(u, v) на ребрата-кандидати",
+            "избери ребро с минимално тегло w до непосетен връх v",
+            "добави v и реброто (u, v) към минималното дърво",
+            "повтори, докато всички достижими върхове са включени"
+          ]
+        },
+        astar: {
+          id: "astar",
+          name: "A* търсене към целеви връх (A* Search)",
+          complexity: "Време: O(E) с евристика h(n)",
+          pseudocode: [
+            "задай цел goal = последния връх и g[start] = 0, f[start] = h(start)",
+            "избери от отворения списък връх u с най-ниско f(u) = g(u) + h(u)",
+            "ако u == goal: възстанови най-добрия открит път",
+            "разгледай съсед v с тегло на ребро w",
+            "ако нов път през u подобрява g[v]: актуализируй g[v] и f[v]",
+            "продължи до достигане на целта или изчерпване на списъка"
+          ]
+        },
+        kruskal: {
+          id: "kruskal",
+          name: "Крускал — минимално дърво по ребра (Kruskal)",
+          complexity: "Време: O(E log E) · Disjoint Set (DSU)",
+          pseudocode: [
+            "сортирай всички ребра в графа по нарастващо тегло w",
+            "инициализирай отделно множество за всеки връх",
+            "вземи следващото най-леко ребро (u, v)",
+            "провери дали find(u) != find(v) (няма цикъл)",
+            "ако са в различни компоненти: обедини множествата (union)",
+            "добави реброто (u, v) към минималното дърво"
+          ]
+        }
+      };
+
+      const PRESETS = [
+        { id: "random", label: "Случаен граф (Random)" },
+        { id: "grid", label: "Мрежа / Решетка (Grid)" },
+        { id: "ring", label: "Пръстен с хорди (Ring + Chords)" },
+        { id: "tree", label: "Йерархично дърво (Tree)" },
+        { id: "dense", label: "Плътен претеглен (Dense Weighted)" }
+      ];
+
+      const SCALES = {
+        pentatonic_major: {
+          id: "pentatonic_major",
+          label: "Пентатонична мажорна (Pentatonic Major)",
+          semitones: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36]
+        },
+        major: {
+          id: "major",
+          label: "Мажорна (Major)",
+          semitones: [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24, 26, 28, 29, 31, 33, 35, 36]
+        },
+        minor: {
+          id: "minor",
+          label: "Натурална минорна (Minor)",
+          semitones: [0, 2, 3, 5, 7, 8, 10, 12, 14, 15, 17, 19, 20, 22, 24, 26, 27, 29, 31, 32, 34, 36]
+        },
+        chromatic: {
+          id: "chromatic",
+          label: "Хроматична (Chromatic)",
+          semitones: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]
+        }
+      };
+
+      const INSTRUMENTS = [
+        { id: "synth_pluck", label: "Синтезатор (Synth Pluck)" },
+        { id: "marimba", label: "Маримба (Marimba)" },
+        { id: "soft_sine", label: "Мек синус (Soft Sine)" }
+      ];
+
+      function fisherYatesShuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function edgeKey(u, v) {
+        return u < v ? `${u}-${v}` : `${v}-${u}`;
+      }
+
+      function generateGraphTopology(presetId, nodeCount) {
+        const n = Math.max(4, Math.min(30, Number(nodeCount) || 14));
+        const nodes = [];
+        const edges = [];
+        const edgeMap = new Map();
+
+        const jitter = (amount) => (Math.random() * 2 - 1) * amount;
+
+        if (presetId === "grid") {
+          const cols = Math.ceil(Math.sqrt(n));
+          const rows = Math.ceil(n / cols);
+          for (let i = 0; i < n; i++) {
+            const c = i % cols;
+            const r = Math.floor(i / cols);
+            const nx = cols > 1 ? 0.14 + (c / (cols - 1)) * 0.72 : 0.5;
+            const ny = rows > 1 ? 0.16 + (r / (rows - 1)) * 0.68 : 0.5;
+            nodes.push({
+              id: i,
+              label: `V${i}`,
+              x: Math.max(0.08, Math.min(0.92, nx + jitter(0.025))),
+              y: Math.max(0.1, Math.min(0.9, ny + jitter(0.025)))
+            });
+          }
+          for (let i = 0; i < n; i++) {
+            const c = i % cols;
+            const r = Math.floor(i / cols);
+            if (c + 1 < cols && i + 1 < n) {
+              addEdge(i, i + 1, randomWeight(2, 12));
+            }
+            if (r + 1 < rows && i + cols < n) {
+              addEdge(i, i + cols, randomWeight(2, 12));
+            }
+            if (c + 1 < cols && r + 1 < rows && i + cols + 1 < n && Math.random() < 0.35) {
+              addEdge(i, i + cols + 1, randomWeight(4, 16));
+            }
+          }
+        } else if (presetId === "ring") {
+          const shuffledAngles = fisherYatesShuffle(
+            Array.from({ length: n }, (_, idx) => (idx / n) * Math.PI * 2 - Math.PI / 2)
+          );
+          for (let i = 0; i < n; i++) {
+            const angle = shuffledAngles[i];
+            const rx = 0.34 + (Math.random() - 0.5) * 0.04;
+            const ry = 0.34 + (Math.random() - 0.5) * 0.04;
+            nodes.push({
+              id: i,
+              label: `V${i}`,
+              x: Math.max(0.1, Math.min(0.9, 0.5 + Math.cos(angle) * rx)),
+              y: Math.max(0.12, Math.min(0.88, 0.5 + Math.sin(angle) * ry))
+            });
+          }
+          for (let i = 0; i < n; i++) {
+            addEdge(i, (i + 1) % n, randomWeight(2, 11));
+            if (n >= 6) {
+              const chordTarget = (i + Math.max(2, Math.floor(n / 3))) % n;
+              addEdge(i, chordTarget, randomWeight(3, 15));
+            }
+          }
+        } else if (presetId === "tree") {
+          const levels = Math.max(2, Math.ceil(Math.log2(n + 1)));
+          for (let i = 0; i < n; i++) {
+            const lvl = Math.min(levels - 1, Math.floor(Math.log2(i + 1)));
+            const lvlStart = Math.pow(2, lvl) - 1;
+            const lvlEnd = Math.min(n - 1, Math.pow(2, lvl + 1) - 2);
+            const countInLvl = Math.max(1, lvlEnd - lvlStart + 1);
+            const posInLvl = i - lvlStart;
+            const x = countInLvl > 1 ? 0.14 + (posInLvl / (countInLvl - 1)) * 0.72 : 0.5;
+            const y = levels > 1 ? 0.15 + (lvl / (levels - 1)) * 0.7 : 0.5;
+            nodes.push({
+              id: i,
+              label: `V${i}`,
+              x: Math.max(0.08, Math.min(0.92, x + jitter(0.025))),
+              y: Math.max(0.1, Math.min(0.9, y + jitter(0.02)))
+            });
+            if (i > 0) {
+              const parent = Math.floor((i - 1) / 2);
+              addEdge(parent, i, randomWeight(2, 14));
+            }
+          }
+          for (let i = 1; i < n; i++) {
+            if (Math.random() < 0.22) {
+              const extraTarget = (i + 2) % n;
+              if (extraTarget !== i) {
+                addEdge(i, extraTarget, randomWeight(5, 18));
+              }
+            }
+          }
+        } else if (presetId === "dense") {
+          for (let i = 0; i < n; i++) {
+            const angle = (i / n) * Math.PI * 2;
+            const radius = 0.22 + (i % 3) * 0.085;
+            nodes.push({
+              id: i,
+              label: `V${i}`,
+              x: Math.max(0.1, Math.min(0.9, 0.5 + Math.cos(angle) * radius + jitter(0.04))),
+              y: Math.max(0.12, Math.min(0.88, 0.5 + Math.sin(angle) * radius + jitter(0.04)))
+            });
+          }
+          for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+              const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+              if (dist < 0.46 || j === i + 1) {
+                addEdge(i, j, Math.max(2, Math.min(20, Math.round(dist * 24 + randomWeight(1, 5)))));
+              }
+            }
+          }
+        } else {
+          const cols = Math.ceil(Math.sqrt(n * 1.2));
+          const rows = Math.ceil(n / cols);
+          const cellPositions = [];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              cellPositions.push({
+                x: cols > 1 ? 0.14 + (c / (cols - 1)) * 0.72 : 0.5,
+                y: rows > 1 ? 0.16 + (r / (rows - 1)) * 0.68 : 0.5
+              });
+            }
+          }
+          const shuffledCells = fisherYatesShuffle(cellPositions);
+          for (let i = 0; i < n; i++) {
+            const cell = shuffledCells[i % shuffledCells.length];
+            nodes.push({
+              id: i,
+              label: `V${i}`,
+              x: Math.max(0.08, Math.min(0.92, cell.x + jitter(0.055))),
+              y: Math.max(0.1, Math.min(0.9, cell.y + jitter(0.055)))
+            });
+          }
+
+          const order = fisherYatesShuffle(Array.from({ length: n }, (_, idx) => idx));
+          for (let i = 1; i < order.length; i++) {
+            const attachTo = order[Math.floor(Math.random() * i)];
+            addEdge(attachTo, order[i], randomWeight(2, 15));
+          }
+
+          const extraEdges = Math.floor(n * 0.85);
+          for (let e = 0; e < extraEdges; e++) {
+            const u = Math.floor(Math.random() * n);
+            const v = Math.floor(Math.random() * n);
+            if (u !== v) {
+              addEdge(u, v, randomWeight(2, 18));
+            }
+          }
+        }
+
+        function randomWeight(minW, maxW) {
+          return Math.floor(minW + Math.random() * (maxW - minW + 1));
+        }
+
+        function addEdge(u, v, weight) {
+          if (u === v || u < 0 || v < 0 || u >= n || v >= n) return;
+          const key = edgeKey(u, v);
+          if (edgeMap.has(key)) return;
+          const edgeObj = {
+            id: edges.length,
+            u: Math.min(u, v),
+            v: Math.max(u, v),
+            weight: Number(weight) || 5
+          };
+          edgeMap.set(key, edgeObj);
+          edges.push(edgeObj);
+        }
+
+        return { nodes, edges };
+      }
+
+      function cloneGraph(graph) {
+        return {
+          nodes: graph.nodes.map((nd) => ({ ...nd })),
+          edges: graph.edges.map((ed) => ({ ...ed }))
+        };
+      }
+
+      function buildAdjacency(graph) {
+        const adj = Array.from({ length: graph.nodes.length }, () => []);
+        graph.edges.forEach((edge, idx) => {
+          adj[edge.u].push({ to: edge.v, weight: edge.weight, edgeIdx: idx });
+          adj[edge.v].push({ to: edge.u, weight: edge.weight, edgeIdx: idx });
+        });
+        return adj;
+      }
+
+      function* bfsGraphSteps(graph, startNode, pan) {
+        const n = graph.nodes.length;
+        if (n === 0) return;
+        const start = Math.max(0, Math.min(n - 1, Number(startNode) || 0));
+        const adj = buildAdjacency(graph);
+        const visited = new Set([start]);
+        const queue = [start];
+        const treeEdges = new Set();
+
+        yield {
+          currentNode: start,
+          frontierNodes: [...queue],
+          visitedNodes: Array.from(visited),
+          activeEdge: null,
+          treeEdges: [],
+          nodeMetrics: {},
+          actionLabel: `BFS старт от връх V${start} (опашка: [V${start}])`,
+          actionKind: "pivot",
+          codeLine: 0,
+          sound: { type: "compare", value: 30 + (start / Math.max(1, n)) * 65, pan }
+        };
+
+        while (queue.length > 0) {
+          const u = queue.shift();
+          yield {
+            currentNode: u,
+            frontierNodes: [...queue],
+            visitedNodes: Array.from(visited),
+            activeEdge: null,
+            treeEdges: Array.from(treeEdges),
+            nodeMetrics: {},
+            actionLabel: `BFS изважда V${u} от опашката`,
+            actionKind: "compare",
+            codeLine: 2,
+            sound: { type: "compare", value: 25 + (u / Math.max(1, n)) * 70, pan }
+          };
+
+          for (const neighbor of adj[u]) {
+            const v = neighbor.to;
+            const eKey = edgeKey(u, v);
+
+            yield {
+              currentNode: u,
+              frontierNodes: [...queue],
+              visitedNodes: Array.from(visited),
+              activeEdge: [u, v],
+              treeEdges: Array.from(treeEdges),
+              nodeMetrics: {},
+              actionLabel: `BFS проверява ребро (V${u} — V${v}, тегло ${neighbor.weight})`,
+              actionKind: "compare",
+              codeLine: 4,
+              sound: { type: "compare", value: 20 + (neighbor.weight / 20) * 75, pan }
+            };
+
+            if (!visited.has(v)) {
+              visited.add(v);
+              queue.push(v);
+              treeEdges.add(eKey);
+
+              yield {
+                currentNode: v,
+                frontierNodes: [...queue],
+                visitedNodes: Array.from(visited),
+                activeEdge: [u, v],
+                treeEdges: Array.from(treeEdges),
+                nodeMetrics: {},
+                actionLabel: `BFS открива нов връх V${v} през (V${u} — V${v})`,
+                actionKind: "swap",
+                codeLine: 5,
+                sound: { type: "swap", value: 35 + (visited.size / n) * 65, pan }
+              };
+            }
+          }
+        }
+
+        yield {
+          currentNode: null,
+          frontierNodes: [],
+          visitedNodes: Array.from(visited),
+          activeEdge: null,
+          treeEdges: Array.from(treeEdges),
+          nodeMetrics: {},
+          actionLabel: `BFS завърши — посетени върхове: ${visited.size}/${n}`,
+          actionKind: "done",
+          codeLine: 5,
+          sound: { type: "complete", value: 85, pan }
+        };
+      }
+
+      function* dfsGraphSteps(graph, startNode, pan) {
+        const n = graph.nodes.length;
+        if (n === 0) return;
+        const start = Math.max(0, Math.min(n - 1, Number(startNode) || 0));
+        const adj = buildAdjacency(graph);
+        const visited = new Set();
+        const stack = [start];
+        const treeEdges = new Set();
+        const parentOf = new Map();
+
+        yield {
+          currentNode: start,
+          frontierNodes: [...stack],
+          visitedNodes: [],
+          activeEdge: null,
+          treeEdges: [],
+          nodeMetrics: {},
+          actionLabel: `DFS старт от връх V${start} (стек: [V${start}])`,
+          actionKind: "pivot",
+          codeLine: 0,
+          sound: { type: "compare", value: 30 + (start / Math.max(1, n)) * 65, pan }
+        };
+
+        while (stack.length > 0) {
+          const u = stack.pop();
+          if (visited.has(u)) {
+            yield {
+              currentNode: u,
+              frontierNodes: [...stack],
+              visitedNodes: Array.from(visited),
+              activeEdge: null,
+              treeEdges: Array.from(treeEdges),
+              nodeMetrics: {},
+              actionLabel: `DFS пропуска вече посетен връх V${u}`,
+              actionKind: "compare",
+              codeLine: 3,
+              sound: null
+            };
+            continue;
+          }
+
+          visited.add(u);
+          if (parentOf.has(u)) {
+            treeEdges.add(edgeKey(parentOf.get(u), u));
+          }
+
+          yield {
+            currentNode: u,
+            frontierNodes: [...stack],
+            visitedNodes: Array.from(visited),
+            activeEdge: parentOf.has(u) ? [parentOf.get(u), u] : null,
+            treeEdges: Array.from(treeEdges),
+            nodeMetrics: {},
+            actionLabel: `DFS посещава в дълбочина връх V${u}`,
+            actionKind: "swap",
+            codeLine: 3,
+            sound: { type: "swap", value: 30 + (visited.size / n) * 70, pan }
+          };
+
+          const neighbors = [...adj[u]].reverse();
+          for (const neighbor of neighbors) {
+            const v = neighbor.to;
+            yield {
+              currentNode: u,
+              frontierNodes: [...stack],
+              visitedNodes: Array.from(visited),
+              activeEdge: [u, v],
+              treeEdges: Array.from(treeEdges),
+              nodeMetrics: {},
+              actionLabel: `DFS разглежда съсед V${v} от V${u}`,
+              actionKind: "compare",
+              codeLine: 4,
+              sound: { type: "compare", value: 25 + (v / Math.max(1, n)) * 70, pan }
+            };
+
+            if (!visited.has(v)) {
+              stack.push(v);
+              parentOf.set(v, u);
+            }
+          }
+        }
+
+        yield {
+          currentNode: null,
+          frontierNodes: [],
+          visitedNodes: Array.from(visited),
+          activeEdge: null,
+          treeEdges: Array.from(treeEdges),
+          nodeMetrics: {},
+          actionLabel: `DFS завърши — посетени върхове: ${visited.size}/${n}`,
+          actionKind: "done",
+          codeLine: 5,
+          sound: { type: "complete", value: 88, pan }
+        };
+      }
+
+      function* dijkstraGraphSteps(graph, startNode, pan) {
+        const n = graph.nodes.length;
+        if (n === 0) return;
+        const start = Math.max(0, Math.min(n - 1, Number(startNode) || 0));
+        const adj = buildAdjacency(graph);
+        const dist = new Array(n).fill(Infinity);
+        const parent = new Array(n).fill(null);
+        const finalized = new Set();
+        const pathEdges = new Set();
+        dist[start] = 0;
+
+        const formatMetrics = () => {
+          const out = {};
+          for (let i = 0; i < n; i++) {
+            out[i] = dist[i] === Infinity ? "∞" : `d=${dist[i]}`;
+          }
+          return out;
+        };
+
+        yield {
+          currentNode: start,
+          frontierNodes: [start],
+          visitedNodes: [],
+          activeEdge: null,
+          treeEdges: [],
+          nodeMetrics: formatMetrics(),
+          actionLabel: `Dijkstra старт от V${start} (dist[V${start}] = 0)`,
+          actionKind: "pivot",
+          codeLine: 0,
+          sound: { type: "compare", value: 35, pan }
+        };
+
+        while (finalized.size < n) {
+          let u = -1;
+          let bestDist = Infinity;
+          for (let i = 0; i < n; i++) {
+            if (!finalized.has(i) && dist[i] < bestDist) {
+              bestDist = dist[i];
+              u = i;
+            }
+          }
+
+          if (u === -1 || bestDist === Infinity) {
+            break;
+          }
+
+          finalized.add(u);
+          if (parent[u] !== null) {
+            pathEdges.add(edgeKey(parent[u], u));
+          }
+
+          yield {
+            currentNode: u,
+            frontierNodes: [],
+            visitedNodes: Array.from(finalized),
+            activeEdge: parent[u] !== null ? [parent[u], u] : null,
+            treeEdges: Array.from(pathEdges),
+            nodeMetrics: formatMetrics(),
+            actionLabel: `Dijkstra избира най-близкия връх V${u} с dist=${dist[u]}`,
+            actionKind: "pivot",
+            codeLine: 2,
+            sound: { type: "compare", value: Math.min(98, 25 + dist[u] * 3.2), pan }
+          };
+
+          for (const edge of adj[u]) {
+            const v = edge.to;
+            if (finalized.has(v)) continue;
+
+            const candidate = dist[u] + edge.weight;
+            yield {
+              currentNode: u,
+              frontierNodes: [v],
+              visitedNodes: Array.from(finalized),
+              activeEdge: [u, v],
+              treeEdges: Array.from(pathEdges),
+              nodeMetrics: formatMetrics(),
+              actionLabel: `Проверява ребро (V${u} → V${v}, w=${edge.weight}): ${dist[u]} + ${edge.weight} = ${candidate} спрямо ${dist[v] === Infinity ? "∞" : dist[v]}`,
+              actionKind: "compare",
+              codeLine: 3,
+              sound: { type: "compare", value: Math.min(96, 20 + edge.weight * 4), pan }
+            };
+
+            if (candidate < dist[v]) {
+              dist[v] = candidate;
+              parent[v] = u;
+
+              yield {
+                currentNode: v,
+                frontierNodes: [v],
+                visitedNodes: Array.from(finalized),
+                activeEdge: [u, v],
+                treeEdges: Array.from(pathEdges),
+                nodeMetrics: formatMetrics(),
+                actionLabel: `Релаксира dist[V${v}] → ${candidate} през V${u}`,
+                actionKind: "swap",
+                codeLine: 4,
+                sound: { type: "swap", value: Math.min(100, 30 + candidate * 3), pan }
+              };
+            }
+          }
+        }
+
+        yield {
+          currentNode: null,
+          frontierNodes: [],
+          visitedNodes: Array.from(finalized),
+          activeEdge: null,
+          treeEdges: Array.from(pathEdges),
+          nodeMetrics: formatMetrics(),
+          actionLabel: `Dijkstra завърши — намерени пътища до ${finalized.size} върха`,
+          actionKind: "done",
+          codeLine: 5,
+          sound: { type: "complete", value: 90, pan }
+        };
+      }
+
+      function* primMstSteps(graph, startNode, pan) {
+        const n = graph.nodes.length;
+        if (n === 0) return;
+        const start = Math.max(0, Math.min(n - 1, Number(startNode) || 0));
+        const adj = buildAdjacency(graph);
+        const inMst = new Set([start]);
+        const mstEdges = new Set();
+        let totalWeight = 0;
+
+        yield {
+          currentNode: start,
+          frontierNodes: [],
+          visitedNodes: Array.from(inMst),
+          activeEdge: null,
+          treeEdges: [],
+          nodeMetrics: { [start]: "MST" },
+          actionLabel: `Prim MST започва от връх V${start}`,
+          actionKind: "pivot",
+          codeLine: 0,
+          sound: { type: "compare", value: 35, pan }
+        };
+
+        while (inMst.size < n) {
+          let bestEdge = null;
+
+          for (const u of inMst) {
+            for (const edge of adj[u]) {
+              if (!inMst.has(edge.to)) {
+                yield {
+                  currentNode: u,
+                  frontierNodes: [edge.to],
+                  visitedNodes: Array.from(inMst),
+                  activeEdge: [u, edge.to],
+                  treeEdges: Array.from(mstEdges),
+                  nodeMetrics: {},
+                  actionLabel: `Prim оценява ребро (V${u} — V${edge.to}) с тегло ${edge.weight}`,
+                  actionKind: "compare",
+                  codeLine: 2,
+                  sound: { type: "compare", value: Math.min(96, 22 + edge.weight * 4), pan }
+                };
+
+                if (!bestEdge || edge.weight < bestEdge.weight) {
+                  bestEdge = { from: u, to: edge.to, weight: edge.weight };
+                }
+              }
+            }
+          }
+
+          if (!bestEdge) break;
+
+          inMst.add(bestEdge.to);
+          mstEdges.add(edgeKey(bestEdge.from, bestEdge.to));
+          totalWeight += bestEdge.weight;
+
+          yield {
+            currentNode: bestEdge.to,
+            frontierNodes: [],
+            visitedNodes: Array.from(inMst),
+            activeEdge: [bestEdge.from, bestEdge.to],
+            treeEdges: Array.from(mstEdges),
+            nodeMetrics: { [bestEdge.to]: `w=${bestEdge.weight}` },
+            actionLabel: `Prim добавя ребро (V${bestEdge.from} — V${bestEdge.to}, w=${bestEdge.weight}) · Общо тегло: ${totalWeight}`,
+            actionKind: "swap",
+            codeLine: 4,
+            sound: { type: "swap", value: Math.min(100, 28 + bestEdge.weight * 3.8), pan }
+          };
+        }
+
+        yield {
+          currentNode: null,
+          frontierNodes: [],
+          visitedNodes: Array.from(inMst),
+          activeEdge: null,
+          treeEdges: Array.from(mstEdges),
+          nodeMetrics: {},
+          actionLabel: `Prim MST завърши — ${mstEdges.size} ребра, общо тегло ${totalWeight}`,
+          actionKind: "done",
+          codeLine: 5,
+          sound: { type: "complete", value: 92, pan }
+        };
+      }
+
+      function* astarGraphSteps(graph, startNode, pan) {
+        const n = graph.nodes.length;
+        if (n === 0) return;
+        const start = Math.max(0, Math.min(n - 1, Number(startNode) || 0));
+        let goal = n - 1;
+        if (goal === start && n > 1) {
+          goal = 0;
+        }
+        const adj = buildAdjacency(graph);
+        const heuristic = (aIdx, bIdx) => {
+          const na = graph.nodes[aIdx];
+          const nb = graph.nodes[bIdx];
+          if (!na || !nb) return 0;
+          return Number((Math.hypot(na.x - nb.x, na.y - nb.y) * 18).toFixed(1));
+        };
+
+        const gScore = new Array(n).fill(Infinity);
+        const fScore = new Array(n).fill(Infinity);
+        const parent = new Array(n).fill(null);
+        const closed = new Set();
+        const open = new Set([start]);
+        gScore[start] = 0;
+        fScore[start] = heuristic(start, goal);
+
+        const formatMetrics = () => {
+          const out = {};
+          for (let i = 0; i < n; i++) {
+            if (fScore[i] !== Infinity) {
+              out[i] = i === goal ? `ЦЕЛ f=${fScore[i].toFixed(0)}` : `f=${fScore[i].toFixed(0)}`;
+            }
+          }
+          return out;
+        };
+
+        const buildPathEdges = (endNode) => {
+          const set = new Set();
+          let curr = endNode;
+          const guard = new Set();
+          while (curr !== null && curr !== undefined && parent[curr] !== null && !guard.has(curr)) {
+            guard.add(curr);
+            set.add(edgeKey(parent[curr], curr));
+            curr = parent[curr];
+          }
+          return Array.from(set);
+        };
+
+        yield {
+          currentNode: start,
+          frontierNodes: Array.from(open),
+          visitedNodes: [],
+          activeEdge: null,
+          treeEdges: [],
+          nodeMetrics: formatMetrics(),
+          actionLabel: `A* старт от V${start} към цел V${goal} (h=${heuristic(start, goal)})`,
+          actionKind: "pivot",
+          codeLine: 0,
+          sound: { type: "compare", value: 35, pan }
+        };
+
+        while (open.size > 0) {
+          let current = null;
+          let bestF = Infinity;
+          for (const cand of open) {
+            if (fScore[cand] < bestF) {
+              bestF = fScore[cand];
+              current = cand;
+            }
+          }
+
+          if (current === null) break;
+
+          if (current === goal) {
+            closed.add(current);
+            const finalPath = buildPathEdges(goal);
+            yield {
+              currentNode: goal,
+              frontierNodes: [],
+              visitedNodes: Array.from(closed),
+              activeEdge: null,
+              treeEdges: finalPath,
+              nodeMetrics: formatMetrics(),
+              actionLabel: `A* достигна целта V${goal}! Път с g=${gScore[goal].toFixed(1)}`,
+              actionKind: "done",
+              codeLine: 2,
+              sound: { type: "complete", value: 94, pan }
+            };
+            return;
+          }
+
+          open.delete(current);
+          closed.add(current);
+
+          yield {
+            currentNode: current,
+            frontierNodes: Array.from(open),
+            visitedNodes: Array.from(closed),
+            activeEdge: null,
+            treeEdges: buildPathEdges(current),
+            nodeMetrics: formatMetrics(),
+            actionLabel: `A* разширява V${current} (g=${gScore[current].toFixed(1)}, f=${fScore[current].toFixed(1)})`,
+            actionKind: "pivot",
+            codeLine: 1,
+            sound: { type: "compare", value: Math.min(96, 28 + fScore[current] * 1.8), pan }
+          };
+
+          for (const edge of adj[current]) {
+            const v = edge.to;
+            if (closed.has(v)) continue;
+
+            const tentativeG = gScore[current] + edge.weight;
+            yield {
+              currentNode: current,
+              frontierNodes: Array.from(open),
+              visitedNodes: Array.from(closed),
+              activeEdge: [current, v],
+              treeEdges: buildPathEdges(current),
+              nodeMetrics: formatMetrics(),
+              actionLabel: `A* проверява съсед V${v} през (V${current} — V${v}, w=${edge.weight})`,
+              actionKind: "compare",
+              codeLine: 3,
+              sound: { type: "compare", value: Math.min(95, 22 + edge.weight * 4), pan }
+            };
+
+            if (tentativeG < gScore[v]) {
+              parent[v] = current;
+              gScore[v] = tentativeG;
+              fScore[v] = tentativeG + heuristic(v, goal);
+              open.add(v);
+
+              yield {
+                currentNode: v,
+                frontierNodes: Array.from(open),
+                visitedNodes: Array.from(closed),
+                activeEdge: [current, v],
+                treeEdges: buildPathEdges(v),
+                nodeMetrics: formatMetrics(),
+                actionLabel: `A* обновява V${v}: g=${gScore[v].toFixed(1)}, f=${fScore[v].toFixed(1)}`,
+                actionKind: "swap",
+                codeLine: 4,
+                sound: { type: "swap", value: Math.min(100, 30 + fScore[v] * 1.6), pan }
+              };
+            }
+          }
+        }
+
+        yield {
+          currentNode: null,
+          frontierNodes: [],
+          visitedNodes: Array.from(closed),
+          activeEdge: null,
+          treeEdges: buildPathEdges(goal),
+          nodeMetrics: formatMetrics(),
+          actionLabel: `A* приключи — посетени върхове: ${closed.size}/${n}`,
+          actionKind: "done",
+          codeLine: 5,
+          sound: { type: "complete", value: 86, pan }
+        };
+      }
+
+      function* kruskalMstSteps(graph, startNode, pan) {
+        const n = graph.nodes.length;
+        if (n === 0) return;
+        const parent = Array.from({ length: n }, (_, idx) => idx);
+        const rank = new Array(n).fill(0);
+
+        const find = (x) => {
+          while (parent[x] !== x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+          }
+          return x;
+        };
+
+        const union = (a, b) => {
+          const ra = find(a);
+          const rb = find(b);
+          if (ra === rb) return false;
+          if (rank[ra] < rank[rb]) {
+            parent[ra] = rb;
+          } else if (rank[ra] > rank[rb]) {
+            parent[rb] = ra;
+          } else {
+            parent[rb] = ra;
+            rank[ra] += 1;
+          }
+          return true;
+        };
+
+        const sortedEdges = [...graph.edges].sort((a, b) => a.weight - b.weight);
+        const mstEdges = new Set();
+        const connectedNodes = new Set([Math.max(0, Math.min(n - 1, Number(startNode) || 0))]);
+        let totalWeight = 0;
+
+        yield {
+          currentNode: null,
+          frontierNodes: [],
+          visitedNodes: Array.from(connectedNodes),
+          activeEdge: null,
+          treeEdges: [],
+          nodeMetrics: {},
+          actionLabel: `Kruskal сортира ${sortedEdges.length} ребра по нарастващо тегло`,
+          actionKind: "pivot",
+          codeLine: 0,
+          sound: { type: "compare", value: 35, pan }
+        };
+
+        for (const edge of sortedEdges) {
+          yield {
+            currentNode: edge.u,
+            frontierNodes: [edge.v],
+            visitedNodes: Array.from(connectedNodes),
+            activeEdge: [edge.u, edge.v],
+            treeEdges: Array.from(mstEdges),
+            nodeMetrics: {},
+            actionLabel: `Kruskal проверява ребро (V${edge.u} — V${edge.v}, тегло ${edge.weight})`,
+            actionKind: "compare",
+            codeLine: 2,
+            sound: { type: "compare", value: Math.min(96, 22 + edge.weight * 4), pan }
+          };
+
+          if (union(edge.u, edge.v)) {
+            mstEdges.add(edgeKey(edge.u, edge.v));
+            connectedNodes.add(edge.u);
+            connectedNodes.add(edge.v);
+            totalWeight += edge.weight;
+
+            yield {
+              currentNode: edge.v,
+              frontierNodes: [],
+              visitedNodes: Array.from(connectedNodes),
+              activeEdge: [edge.u, edge.v],
+              treeEdges: Array.from(mstEdges),
+              nodeMetrics: { [edge.u]: `w=${edge.weight}`, [edge.v]: `w=${edge.weight}` },
+              actionLabel: `Kruskal приема (V${edge.u} — V${edge.v}, w=${edge.weight}) · Общо тегло: ${totalWeight}`,
+              actionKind: "swap",
+              codeLine: 4,
+              sound: { type: "swap", value: Math.min(100, 30 + edge.weight * 3.8), pan }
+            };
+
+            if (mstEdges.size >= n - 1) break;
+          }
+        }
+
+        yield {
+          currentNode: null,
+          frontierNodes: [],
+          visitedNodes: Array.from(connectedNodes),
+          activeEdge: null,
+          treeEdges: Array.from(mstEdges),
+          nodeMetrics: {},
+          actionLabel: `Kruskal MST завърши — ${mstEdges.size} ребра, общо тегло ${totalWeight}`,
+          actionKind: "done",
+          codeLine: 5,
+          sound: { type: "complete", value: 92, pan }
+        };
+      }
+
+      function createGraphAlgorithmGenerator(algoId, graph, startNode, pan) {
+        switch (algoId) {
+          case "dfs":
+            return dfsGraphSteps(graph, startNode, pan);
+          case "dijkstra":
+            return dijkstraGraphSteps(graph, startNode, pan);
+          case "prim":
+            return primMstSteps(graph, startNode, pan);
+          case "astar":
+            return astarGraphSteps(graph, startNode, pan);
+          case "kruskal":
+            return kruskalMstSteps(graph, startNode, pan);
+          case "bfs":
+          default:
+            return bfsGraphSteps(graph, startNode, pan);
+        }
+      }
+
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.dryGain = null;
+          this.wetGain = null;
+          this.convolver = null;
+          this.filterNode = null;
+          this.muted = false;
+          this.volume = 0.35;
+          this.reverbAmount = 0.32;
+          this.filterMode = "dynamic";
+          this.scaleId = "pentatonic_major";
+          this.instrumentId = "synth_pluck";
+        }
+
+        buildImpulseBuffer(ctx, seconds = 1.6, decay = 2.4) {
+          const rate = ctx.sampleRate;
+          const length = Math.max(1, Math.floor(rate * seconds));
+          const impulse = ctx.createBuffer(2, length, rate);
+          for (let ch = 0; ch < 2; ch++) {
+            const channelData = impulse.getChannelData(ch);
+            for (let i = 0; i < length; i++) {
+              const env = Math.pow(1 - i / length, decay);
+              channelData[i] = (Math.random() * 2 - 1) * env * 0.45;
+            }
+          }
+          return impulse;
+        }
+
+        ensureContext() {
+          if (this.muted) return null;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              this.ctx = new AudioCtx();
+
+              this.masterGain = this.ctx.createGain();
+              this.masterGain.gain.value = this.volume;
+
+              this.filterNode = this.ctx.createBiquadFilter();
+              this.filterNode.type = "lowpass";
+              this.filterNode.frequency.value = 2400;
+              this.filterNode.Q.value = 1.8;
+
+              this.dryGain = this.ctx.createGain();
+              this.dryGain.gain.value = 0.88;
+
+              this.wetGain = this.ctx.createGain();
+              this.wetGain.gain.value = this.reverbAmount * 0.65;
+
+              this.convolver = this.ctx.createConvolver();
+              this.convolver.buffer = this.buildImpulseBuffer(this.ctx, 1.5, 2.2);
+
+              this.filterNode.connect(this.dryGain);
+              this.dryGain.connect(this.masterGain);
+
+              this.filterNode.connect(this.convolver);
+              this.convolver.connect(this.wetGain);
+              this.wetGain.connect(this.masterGain);
+
+              this.masterGain.connect(this.ctx.destination);
+            }
+            if (this.ctx.state === "suspended") {
+              this.ctx.resume().catch(() => {});
+            }
+            return this.ctx;
+          } catch (_err) {
+            return null;
+          }
+        }
+
+        setMuted(muted) {
+          this.muted = Boolean(muted);
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.015);
+          }
+        }
+
+        setVolume(normVol) {
+          this.volume = Math.max(0, Math.min(1, Number(normVol) || 0));
+          if (this.masterGain && this.ctx && !this.muted) {
+            this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.015);
+          }
+        }
+
+        setReverb(normReverb) {
+          this.reverbAmount = Math.max(0, Math.min(1, Number(normReverb) || 0));
+          if (this.wetGain && this.ctx) {
+            this.wetGain.gain.setTargetAtTime(this.reverbAmount * 0.72, this.ctx.currentTime, 0.025);
+          }
+        }
+
+        setFilterMode(mode) {
+          this.filterMode = mode || "dynamic";
+        }
+
+        updateFilterCutoff(ctx, baseFreq, isSwap, pan) {
+          if (!this.filterNode || !ctx) return;
+          const now = ctx.currentTime;
+          if (this.filterMode === "bright") {
+            this.filterNode.frequency.setTargetAtTime(5200, now, 0.02);
+            this.filterNode.Q.setTargetAtTime(1.1, now, 0.02);
+            return;
+          }
+          if (this.filterMode === "warm") {
+            this.filterNode.frequency.setTargetAtTime(1150, now, 0.02);
+            this.filterNode.Q.setTargetAtTime(2.4, now, 0.02);
+            return;
+          }
+          const panBias = (Number(pan) || 0) * 420;
+          const dynamicFreq = Math.max(
+            550,
+            Math.min(5600, baseFreq * 2.3 + (isSwap ? 1100 : 280) + panBias)
+          );
+          this.filterNode.frequency.setTargetAtTime(dynamicFreq, now, 0.02);
+          this.filterNode.Q.setTargetAtTime(isSwap ? 2.6 : 1.5, now, 0.02);
+        }
+
+        valueToFrequency(value, minVal = 10, maxVal = 100, octaveShift = 0) {
+          const scale = SCALES[this.scaleId] || SCALES.pentatonic_major;
+          const span = Math.max(1, maxVal - minVal);
+          const ratio = Math.max(0, Math.min(1, (value - minVal) / span));
+          const index = Math.min(
+            scale.semitones.length - 1,
+            Math.floor(ratio * scale.semitones.length)
+          );
+          const semitone = scale.semitones[index] + octaveShift * 12;
+          const baseFreq = 261.63;
+          return baseFreq * Math.pow(2, semitone / 12);
+        }
+
+        playCompletionChord(pan = 0, isDuel = false) {
+          if (this.muted) return;
+          const ctx = this.ensureContext();
+          if (!ctx || !this.filterNode) return;
+
+          try {
+            const now = ctx.currentTime;
+            const intervals = isDuel ? [0, 4, 7, 12, 14] : [0, 4, 7, 12];
+            const rootFreq = pan < -0.1 ? 261.63 : pan > 0.1 ? 329.63 : 261.63;
+
+            intervals.forEach((semi, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = this.instrumentId === "soft_sine" ? "sine" : "triangle";
+              const freq = rootFreq * Math.pow(2, semi / 12);
+              const startAt = now + idx * 0.045;
+              const dur = 0.55;
+
+              osc.frequency.setValueAtTime(freq, startAt);
+              gain.gain.setValueAtTime(0.0001, startAt);
+              gain.gain.exponentialRampToValueAtTime(0.14, startAt + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+
+              if (typeof ctx.createStereoPanner === "function") {
+                const panner = ctx.createStereoPanner();
+                const spreadPan = Math.max(-0.95, Math.min(0.95, pan + (idx - 1.5) * 0.14));
+                panner.pan.setValueAtTime(spreadPan, startAt);
+                osc.connect(gain);
+                gain.connect(panner);
+                panner.connect(this.filterNode);
+              } else {
+                osc.connect(gain);
+                gain.connect(this.filterNode);
+              }
+
+              osc.start(startAt);
+              osc.stop(startAt + dur + 0.04);
+            });
+          } catch (_err) {}
+        }
+
+        playEvent(soundEvent, minVal = 10, maxVal = 100, options = {}) {
+          if (!soundEvent || this.muted) return;
+          if (soundEvent.type === "complete") {
+            this.playCompletionChord(soundEvent.pan || 0, Boolean(options.isDuel));
+            return;
+          }
+
+          const ctx = this.ensureContext();
+          if (!ctx || !this.filterNode) return;
+
+          try {
+            const now = ctx.currentTime;
+            const octaveShift = Number(options.octaveShift) || 0;
+            const freq = this.valueToFrequency(soundEvent.value, minVal, maxVal, octaveShift);
+            const isSwap = soundEvent.type === "swap";
+
+            this.updateFilterCutoff(ctx, freq, isSwap, soundEvent.pan);
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            if (options.forceInstrument) {
+              osc.type = options.forceInstrument;
+            } else if (this.instrumentId === "marimba") {
+              osc.type = isSwap ? "triangle" : "sine";
+            } else if (this.instrumentId === "soft_sine") {
+              osc.type = "sine";
+            } else {
+              osc.type = isSwap ? "sawtooth" : "triangle";
+            }
+
+            const pitchMultiplier = isSwap ? 1.02 : 1.0;
+            osc.frequency.setValueAtTime(freq * pitchMultiplier, now);
+
+            const duration = isSwap ? 0.095 : 0.065;
+            const peakGain = isSwap ? 0.2 : 0.12;
+
+            gain.gain.setValueAtTime(0.0001, now);
+            if (this.instrumentId === "marimba") {
+              gain.gain.exponentialRampToValueAtTime(peakGain * 1.15, now + 0.006);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            } else if (this.instrumentId === "soft_sine") {
+              gain.gain.linearRampToValueAtTime(peakGain * 0.85, now + 0.018);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 1.25);
+            } else {
+              gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.008);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            }
+
+            const panVal = Math.max(-0.95, Math.min(0.95, Number(soundEvent.pan) || 0));
+            if (typeof ctx.createStereoPanner === "function") {
+              const panner = ctx.createStereoPanner();
+              panner.pan.setValueAtTime(panVal, now);
+              osc.connect(gain);
+              gain.connect(panner);
+              panner.connect(this.filterNode);
+            } else {
+              osc.connect(gain);
+              gain.connect(this.filterNode);
+            }
+
+            osc.start(now);
+            osc.stop(now + duration + 0.03);
+          } catch (_err) {}
+        }
+      }
+
+      const soundEngine = new SoundEngine();
+
+      const appState = {
+        mode: "single",
+        preset: "random",
+        startNode: 0,
+        size: 14,
+        speed: 8,
+        isPlaying: false,
+        graphEditMode: false,
+        editAction: "move",
+        connectSourceNode: null,
+        replayMode: false,
+        baseGraph: { nodes: [], edges: [] },
+        recordedSession: {
+          initialGraph: { nodes: [], edges: [] },
+          events: []
+        },
+        replayCursor: 0,
+        replayElapsedMs: 0,
+        duelFinishOrder: []
+      };
+
+      function showToast(message) {
+        const banner = document.getElementById("toastBanner");
+        if (!banner) return;
+        banner.textContent = message;
+        banner.classList.add("visible");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          banner.classList.remove("visible");
+        }, 2500);
+      }
+
+      function createGraphLaneState(id, algoId, canvasEl, codeBoxEl, domRefs, defaultPan) {
+        return {
+          id,
+          algoId,
+          defaultPan,
+          canvas: canvasEl,
+          codeBox: codeBoxEl,
+          dom: domRefs,
+          graph: { nodes: [], edges: [] },
+          nodePulse: [],
+          generator: null,
+          currentNode: null,
+          frontierNodes: [],
+          visitedNodes: [],
+          activeEdge: null,
+          treeEdges: [],
+          nodeMetrics: {},
+          actionLabel: "Очаква стартиране на алгоритъма върху графа",
+          actionKind: "idle",
+          codeLine: -1,
+          comparisons: 0,
+          swaps: 0,
+          steps: 0,
+          elapsedMs: 0,
+          status: "ready"
+        };
+      }
+
+      const laneA = createGraphLaneState(
+        "A",
+        "bfs",
+        document.getElementById("canvasA"),
+        document.getElementById("codeBoxA"),
+        {
+          title: document.getElementById("titleAlgoA"),
+          complexity: document.getElementById("complexityAlgoA"),
+          status: document.getElementById("statusA"),
+          comp: document.getElementById("metricCompA"),
+          swap: document.getElementById("metricSwapA"),
+          step: document.getElementById("metricStepA"),
+          time: document.getElementById("metricTimeA"),
+          liveDot: document.getElementById("liveDotA"),
+          liveAction: document.getElementById("liveActionA"),
+          sortedPct: document.getElementById("sortedPctA"),
+          sortedBar: document.getElementById("sortedBarA")
+        },
+        0
+      );
+
+      const laneB = createGraphLaneState(
+        "B",
+        "dijkstra",
+        document.getElementById("canvasB"),
+        document.getElementById("codeBoxB"),
+        {
+          title: document.getElementById("titleAlgoB"),
+          complexity: document.getElementById("complexityAlgoB"),
+          status: document.getElementById("statusB"),
+          comp: document.getElementById("metricCompB"),
+          swap: document.getElementById("metricSwapB"),
+          step: document.getElementById("metricStepB"),
+          time: document.getElementById("metricTimeB"),
+          liveDot: document.getElementById("liveDotB"),
+          liveAction: document.getElementById("liveActionB"),
+          sortedPct: document.getElementById("sortedPctB"),
+          sortedBar: document.getElementById("sortedBarB")
+        },
+        0.72
+      );
+
+      const ui = {
+        btnModeSingle: document.getElementById("btnModeSingle"),
+        btnModeDual: document.getElementById("btnModeDual"),
+        groupAlgoA: document.getElementById("groupAlgoA"),
+        groupAlgoB: document.getElementById("groupAlgoB"),
+        labelAlgoA: document.getElementById("labelAlgoA"),
+        badgeA: document.getElementById("badgeA"),
+        selectAlgoA: document.getElementById("selectAlgoA"),
+        selectAlgoB: document.getElementById("selectAlgoB"),
+        selectPreset: document.getElementById("selectPreset"),
+        selectStartNode: document.getElementById("selectStartNode"),
+        sliderSize: document.getElementById("sliderSize"),
+        valSize: document.getElementById("valSize"),
+        sliderSpeed: document.getElementById("sliderSpeed"),
+        valSpeed: document.getElementById("valSpeed"),
+        btnPlayPause: document.getElementById("btnPlayPause"),
+        playPauseIcon: document.getElementById("playPauseIcon"),
+        playPauseLabel: document.getElementById("playPauseLabel"),
+        btnStep: document.getElementById("btnStep"),
+        btnShuffle: document.getElementById("btnShuffle"),
+        selectScale: document.getElementById("selectScale"),
+        selectInstrument: document.getElementById("selectInstrument"),
+        btnMute: document.getElementById("btnMute"),
+        muteIcon: document.getElementById("muteIcon"),
+        muteLabel: document.getElementById("muteLabel"),
+        sliderVolume: document.getElementById("sliderVolume"),
+        valVolume: document.getElementById("valVolume"),
+        btnGraphEdit: document.getElementById("btnGraphEdit"),
+        graphEditLabel: document.getElementById("graphEditLabel"),
+        selectEditAction: document.getElementById("selectEditAction"),
+        sliderReverb: document.getElementById("sliderReverb"),
+        valReverb: document.getElementById("valReverb"),
+        selectFilterMode: document.getElementById("selectFilterMode"),
+        btnReplayToggle: document.getElementById("btnReplayToggle"),
+        replayLabel: document.getElementById("replayLabel"),
+        btnClearRecording: document.getElementById("btnClearRecording"),
+        btnExportJson: document.getElementById("btnExportJson"),
+        btnExportCsv: document.getElementById("btnExportCsv"),
+        btnCopyStats: document.getElementById("btnCopyStats"),
+        stageGrid: document.getElementById("stageGrid"),
+        laneCardB: document.getElementById("laneCardB"),
+        duelSummaryCard: document.getElementById("duelSummaryCard"),
+        duelWinnerBadge: document.getElementById("duelWinnerBadge"),
+        duelStatsBody: document.getElementById("duelStatsBody")
+      };
+
+      function getActiveLanes() {
+        return appState.mode === "dual" ? [laneA, laneB] : [laneA];
+      }
+
+      function populateStartNodeSelect() {
+        const count = appState.baseGraph.nodes.length;
+        if (appState.startNode >= count) {
+          appState.startNode = 0;
+        }
+        ui.selectStartNode.innerHTML = Array.from({ length: count }, (_, idx) => {
+          return `<option value="${idx}">Връх V${idx}</option>`;
+        }).join("");
+        ui.selectStartNode.value = String(appState.startNode);
+      }
+
+      function updateReplayBadge() {
+        if (!ui.replayLabel || !ui.btnReplayToggle) return;
+        const count = appState.recordedSession.events.length;
+        ui.btnReplayToggle.classList.toggle("active", appState.replayMode);
+        if (appState.replayMode) {
+          ui.replayLabel.textContent = `Replay (${appState.replayCursor}/${count})`;
+        } else {
+          ui.replayLabel.textContent = `Запис (${count} ст.) · Replay`;
+        }
+      }
+
+      function clearRecording() {
+        appState.recordedSession.initialGraph = cloneGraph(appState.baseGraph);
+        appState.recordedSession.events = [];
+        appState.replayCursor = 0;
+        appState.replayElapsedMs = 0;
+        if (appState.replayMode) {
+          appState.replayMode = false;
+        }
+        updateReplayBadge();
+        showToast("Записът на стъпки е изчистен.");
+      }
+
+      function recordStepSnapshot(lane, frame) {
+        if (appState.replayMode) return;
+        if (appState.recordedSession.events.length === 0) {
+          appState.recordedSession.initialGraph = cloneGraph(appState.baseGraph);
+        }
+        if (appState.recordedSession.events.length >= 6000) return;
+
+        appState.recordedSession.events.push({
+          offsetMs: Math.round(lane.elapsedMs),
+          laneId: lane.id,
+          algoId: lane.algoId,
+          frame: {
+            currentNode: frame.currentNode !== undefined ? frame.currentNode : null,
+            frontierNodes: [...(frame.frontierNodes || [])],
+            visitedNodes: [...(frame.visitedNodes || [])],
+            activeEdge: Array.isArray(frame.activeEdge) ? [...frame.activeEdge] : null,
+            treeEdges: [...(frame.treeEdges || [])],
+            nodeMetrics: { ...(frame.nodeMetrics || {}) },
+            actionLabel: frame.actionLabel || "",
+            actionKind: frame.actionKind || "compare",
+            codeLine: typeof frame.codeLine === "number" ? frame.codeLine : -1,
+            sound: frame.sound ? { ...frame.sound } : null
+          },
+          comparisons: lane.comparisons,
+          swaps: lane.swaps,
+          steps: lane.steps,
+          elapsedMs: Math.round(lane.elapsedMs),
+          status: lane.status
+        });
+        updateReplayBadge();
+      }
+
+      function applyReplaySnapshot(snap, allowAudio = true) {
+        const targetLane = snap.laneId === "B" && appState.mode === "dual" ? laneB : laneA;
+        if (snap.algoId && ALGORITHMS[snap.algoId] && targetLane.algoId !== snap.algoId) {
+          targetLane.algoId = snap.algoId;
+          if (targetLane.id === "A") ui.selectAlgoA.value = snap.algoId;
+          if (targetLane.id === "B") ui.selectAlgoB.value = snap.algoId;
+          renderPseudocode(targetLane);
+        }
+        const frame = snap.frame;
+        targetLane.currentNode = frame.currentNode !== undefined ? frame.currentNode : null;
+        targetLane.frontierNodes = frame.frontierNodes || [];
+        targetLane.visitedNodes = frame.visitedNodes || [];
+        targetLane.activeEdge = frame.activeEdge || null;
+        targetLane.treeEdges = frame.treeEdges || [];
+        targetLane.nodeMetrics = frame.nodeMetrics || {};
+        targetLane.actionLabel = `[Replay] ${frame.actionLabel || ""}`;
+        targetLane.actionKind = frame.actionKind || "compare";
+        targetLane.codeLine = typeof frame.codeLine === "number" ? frame.codeLine : -1;
+        targetLane.comparisons = snap.comparisons || 0;
+        targetLane.swaps = snap.swaps || 0;
+        targetLane.steps = snap.steps || 0;
+        targetLane.elapsedMs = snap.elapsedMs || 0;
+        targetLane.status = snap.status || (appState.isPlaying ? "running" : "paused");
+
+        if (typeof targetLane.currentNode === "number" && targetLane.nodePulse[targetLane.currentNode] !== undefined) {
+          targetLane.nodePulse[targetLane.currentNode] = 1;
+        }
+
+        if (allowAudio && frame.sound) {
+          soundEngine.playEvent(frame.sound, 10, 100, {
+            isDuel: appState.mode === "dual",
+            octaveShift: targetLane.id === "B" && appState.mode === "dual" ? 0.5 : 0
+          });
+        }
+        renderPseudocode(targetLane);
+        updateLaneTelemetry(targetLane);
+      }
+
+      function buildDuelComparisonReport() {
+        const lanes = getActiveLanes();
+        const rows = lanes.map((l) => {
+          const algo = ALGORITHMS[l.algoId] || ALGORITHMS.bfs;
+          const finishIdx = appState.duelFinishOrder.indexOf(l.id);
+          return {
+            laneId: l.id,
+            channel: appState.mode === "dual" ? (l.id === "A" ? "Ляв канал (-0.85)" : "Десен канал (+0.85)") : "Моно/Център",
+            algorithmId: l.algoId,
+            algorithmName: algo.name,
+            complexity: algo.complexity,
+            status: l.status,
+            finishPlace: finishIdx >= 0 ? finishIdx + 1 : null,
+            comparisons: l.comparisons,
+            swaps: l.swaps,
+            steps: l.steps,
+            elapsedSeconds: Number((l.elapsedMs / 1000).toFixed(2))
+          };
+        });
+
+        let winnerText = "Изпълнение в ход";
+        if (appState.mode === "dual") {
+          if (appState.duelFinishOrder.length >= 2) {
+            const firstId = appState.duelFinishOrder[0];
+            const winRow = rows.find((r) => r.laneId === firstId);
+            const otherRow = rows.find((r) => r.laneId !== firstId);
+            if (winRow && otherRow) {
+              if (winRow.steps === otherRow.steps && winRow.comparisons === otherRow.comparisons) {
+                winnerText = "Равенство по стъпки и ребра";
+              } else {
+                winnerText = `Първи завърши: Писта ${winRow.laneId} (${winRow.steps} ст., ${winRow.comparisons} ребра)`;
+              }
+            }
+          } else if (appState.duelFinishOrder.length === 1) {
+            const firstId = appState.duelFinishOrder[0];
+            const winRow = rows.find((r) => r.laneId === firstId);
+            winnerText = `Води финала: Писта ${winRow ? winRow.laneId : firstId}`;
+          }
+        } else {
+          const r0 = rows[0];
+          winnerText = r0 && r0.status === "done"
+            ? `Завърши за ${r0.steps} стъпки (${r0.comparisons} проверени ребра)`
+            : "Единичен режим";
+        }
+
+        return {
+          exportedAt: new Date().toISOString(),
+          mode: appState.mode,
+          preset: appState.preset,
+          startNode: appState.startNode,
+          nodeCount: appState.baseGraph.nodes.length,
+          edgeCount: appState.baseGraph.edges.length,
+          winnerSummary: winnerText,
+          lanes: rows,
+          recordedStepsCount: appState.recordedSession.events.length
+        };
+      }
+
+      function updateDuelSummaryUI() {
+        const isDual = appState.mode === "dual";
+        if (!ui.duelSummaryCard || !ui.duelStatsBody || !ui.duelWinnerBadge) return;
+        ui.duelSummaryCard.classList.toggle("hidden", !isDual);
+        if (!isDual) return;
+
+        const report = buildDuelComparisonReport();
+        ui.duelWinnerBadge.textContent = report.winnerSummary;
+
+        const statusLabelMap = {
+          ready: "Готов",
+          running: "Изпълнява се",
+          paused: "Пауза",
+          done: "Готово"
+        };
+
+        ui.duelStatsBody.innerHTML = report.lanes
+          .map((r) => {
+            const crown = r.finishPlace === 1 ? " 🏆" : "";
+            return `<tr>
+              <td>Писта ${r.laneId} (${r.channel})${crown}</td>
+              <td>${r.algorithmName}</td>
+              <td>${statusLabelMap[r.status] || r.status}</td>
+              <td>${r.comparisons}</td>
+              <td>${r.swaps}</td>
+              <td>${r.steps}</td>
+              <td>${r.elapsedSeconds.toFixed(1)}s</td>
+            </tr>`;
+          })
+          .join("");
+      }
+
+      function triggerFileDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportStatisticsJson() {
+        const report = buildDuelComparisonReport();
+        const payload = {
+          ...report,
+          graph: appState.recordedSession.initialGraph.nodes.length
+            ? appState.recordedSession.initialGraph
+            : appState.baseGraph,
+          steps: appState.recordedSession.events
+        };
+        triggerFileDownload(
+          `graph-conductor-${appState.mode}-${Date.now()}.json`,
+          JSON.stringify(payload, null, 2),
+          "application/json;charset=utf-8"
+        );
+        showToast("Експортиран е JSON файл със статистика и граф.");
+      }
+
+      function exportStatisticsCsv() {
+        const report = buildDuelComparisonReport();
+        const header = ["Писта", "Канал", "Алгоритъм", "Статус", "Място", "Изследвани_Ребра", "Избрани_Релаксации", "Стъпки", "Време_сек"];
+        const lines = [header.join(",")];
+        for (const r of report.lanes) {
+          const escapedAlgo = `"${String(r.algorithmName).replace(/"/g, '""')}"`;
+          const escapedChan = `"${String(r.channel).replace(/"/g, '""')}"`;
+          lines.push([
+            r.laneId,
+            escapedChan,
+            escapedAlgo,
+            r.status,
+            r.finishPlace || "",
+            r.comparisons,
+            r.swaps,
+            r.steps,
+            r.elapsedSeconds
+          ].join(","));
+        }
+        triggerFileDownload(
+          `graph-conductor-stats-${Date.now()}.csv`,
+          lines.join("\n"),
+          "text/csv;charset=utf-8"
+        );
+        showToast("Експортирана е CSV таблица със статистика.");
+      }
+
+      function copyStatisticsToClipboard() {
+        const report = buildDuelComparisonReport();
+        const lines = [
+          `Режим: ${report.mode === "dual" ? "Дуел върху граф" : "Единичен"} | Резюме: ${report.winnerSummary}`,
+          ...report.lanes.map(
+            (r) =>
+              `Писта ${r.laneId} (${r.algorithmName}): ребра=${r.comparisons}, избрани/релаксации=${r.swaps}, стъпки=${r.steps}, време=${r.elapsedSeconds}s`
+          )
+        ];
+        const text = lines.join("\n");
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(
+            () => showToast("Статистиката е копирана в клипборда."),
+            () => fallbackCopyText(text)
+          );
+        } else {
+          fallbackCopyText(text);
+        }
+      }
+
+      function fallbackCopyText(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Статистиката е копирана в клипборда.");
+        } catch (_err) {
+          showToast("Неуспешно копиране.");
+        }
+        ta.remove();
+      }
+
+      function populateSelects() {
+        const algoEntries = Object.values(ALGORITHMS);
+        ui.selectAlgoA.innerHTML = algoEntries
+          .map((a) => `<option value="${a.id}">${a.name}</option>`)
+          .join("");
+        ui.selectAlgoB.innerHTML = algoEntries
+          .map((a) => `<option value="${a.id}">${a.name}</option>`)
+          .join("");
+        ui.selectAlgoA.value = laneA.algoId;
+        ui.selectAlgoB.value = laneB.algoId;
+
+        ui.selectPreset.innerHTML = PRESETS
+          .map((p) => `<option value="${p.id}">${p.label}</option>`)
+          .join("");
+        ui.selectPreset.value = appState.preset;
+
+        ui.selectScale.innerHTML = Object.values(SCALES)
+          .map((s) => `<option value="${s.id}">${s.label}</option>`)
+          .join("");
+        ui.selectScale.value = soundEngine.scaleId;
+
+        ui.selectInstrument.innerHTML = INSTRUMENTS
+          .map((inst) => `<option value="${inst.id}">${inst.label}</option>`)
+          .join("");
+        ui.selectInstrument.value = soundEngine.instrumentId;
+      }
+
+      function renderPseudocode(lane) {
+        const algo = ALGORITHMS[lane.algoId] || ALGORITHMS.bfs;
+        lane.dom.title.textContent = algo.name;
+        lane.dom.complexity.textContent = algo.complexity;
+
+        lane.codeBox.innerHTML = algo.pseudocode
+          .map((line, idx) => {
+            const activeClass = lane.codeLine === idx ? " active" : "";
+            return `<div class="pseudocode-line${activeClass}">${line.replace(/</g, "&lt;")}</div>`;
+          })
+          .join("");
+      }
+
+      function resetLaneToGraph(lane, sourceGraph, keepRunningState = false) {
+        const pan = appState.mode === "dual" ? (lane.id === "A" ? -0.85 : 0.85) : 0;
+        lane.graph = cloneGraph(sourceGraph);
+        lane.nodePulse = new Array(lane.graph.nodes.length).fill(0);
+        lane.generator = createGraphAlgorithmGenerator(lane.algoId, lane.graph, appState.startNode, pan);
+        lane.currentNode = null;
+        lane.frontierNodes = [];
+        lane.visitedNodes = [];
+        lane.activeEdge = null;
+        lane.treeEdges = [];
+        lane.nodeMetrics = {};
+        lane.actionLabel = `Готов от връх V${appState.startNode} — натиснете Пусни или Стъпка напред`;
+        lane.actionKind = "idle";
+        lane.codeLine = -1;
+        lane.comparisons = 0;
+        lane.swaps = 0;
+        lane.steps = 0;
+        lane.elapsedMs = 0;
+        lane.status = keepRunningState && appState.isPlaying ? "running" : "ready";
+        renderPseudocode(lane);
+        updateLaneTelemetry(lane);
+      }
+
+      function updateLaneStatusBadge(lane) {
+        if (!lane || !lane.dom || !lane.dom.status) return;
+        const statusEl = lane.dom.status;
+        statusEl.className = "status-pill";
+        if (lane.status === "running") {
+          statusEl.classList.add("running");
+          statusEl.textContent = "Изпълнява се";
+        } else if (lane.status === "paused") {
+          statusEl.classList.add("paused");
+          statusEl.textContent = "Пауза";
+        } else if (lane.status === "done") {
+          statusEl.classList.add("done");
+          statusEl.textContent = "Готово";
+        } else {
+          statusEl.textContent = "Готов";
+        }
+      }
+
+      function setPlaying(playing) {
+        appState.isPlaying = Boolean(playing);
+        if (ui.playPauseIcon && ui.playPauseLabel && ui.btnPlayPause) {
+          ui.playPauseIcon.textContent = appState.isPlaying ? "⏸" : "▶";
+          ui.playPauseLabel.textContent = appState.isPlaying ? "Пауза" : "Пусни";
+          ui.btnPlayPause.classList.toggle("playing", appState.isPlaying);
+        }
+        const activeLanes = getActiveLanes();
+        activeLanes.forEach((lane) => {
+          if (lane.status !== "done") {
+            lane.status = appState.isPlaying ? "running" : (lane.steps > 0 ? "paused" : "ready");
+            updateLaneStatusBadge(lane);
+          }
+        });
+      }
+
+      function setMode(nextMode) {
+        appState.mode = nextMode === "dual" ? "dual" : "single";
+        const isDual = appState.mode === "dual";
+
+        ui.btnModeSingle.classList.toggle("active", !isDual);
+        ui.btnModeDual.classList.toggle("active", isDual);
+        ui.groupAlgoB.classList.toggle("hidden", !isDual);
+        ui.laneCardB.classList.toggle("hidden", !isDual);
+        ui.stageGrid.classList.toggle("dual-mode", isDual);
+
+        ui.labelAlgoA.textContent = isDual ? "Алгоритъм A (ляв канал)" : "Алгоритъм";
+        ui.badgeA.textContent = isDual ? "Писта А · Ляв канал" : "Единичен режим";
+
+        if (appState.isPlaying) setPlaying(false);
+        appState.duelFinishOrder = [];
+        resetLaneToGraph(laneA, appState.baseGraph, false);
+        resetLaneToGraph(laneB, appState.baseGraph, false);
+        updateDuelSummaryUI();
+        resizeCanvases();
+        drawAllCanvases();
+      }
+
+      function regenerateGraph(keepPlaying = false) {
+        if (!keepPlaying && appState.isPlaying) {
+          setPlaying(false);
+        }
+        appState.replayMode = false;
+        appState.replayCursor = 0;
+        appState.replayElapsedMs = 0;
+        appState.duelFinishOrder = [];
+        appState.connectSourceNode = null;
+        appState.baseGraph = generateGraphTopology(appState.preset, appState.size);
+        populateStartNodeSelect();
+        appState.recordedSession.initialGraph = cloneGraph(appState.baseGraph);
+        appState.recordedSession.events = [];
+        updateReplayBadge();
+        resetLaneToGraph(laneA, appState.baseGraph, keepPlaying);
+        resetLaneToGraph(laneB, appState.baseGraph, keepPlaying);
+        updateDuelSummaryUI();
+        drawAllCanvases();
+      }
+
+      function computeCoverageRatio(lane) {
+        const n = lane.graph.nodes.length;
+        if (n === 0) return 0;
+        if (lane.status === "done") return 1;
+        const visitedSet = new Set(lane.visitedNodes || []);
+        return Math.max(0, Math.min(1, visitedSet.size / n));
+      }
+
+      function updateLaneTelemetry(lane) {
+        lane.dom.comp.textContent = String(lane.comparisons);
+        lane.dom.swap.textContent = String(lane.swaps);
+        lane.dom.step.textContent = String(lane.steps);
+        lane.dom.time.textContent = `${(lane.elapsedMs / 1000).toFixed(1)}s`;
+        updateLaneStatusBadge(lane);
+
+        if (lane.dom.liveAction) {
+          lane.dom.liveAction.textContent = lane.actionLabel || "";
+        }
+        if (lane.dom.liveDot) {
+          lane.dom.liveDot.className = "live-action-dot";
+          if (lane.actionKind && lane.actionKind !== "idle") {
+            lane.dom.liveDot.classList.add(lane.actionKind);
+          }
+        }
+        const pct = Math.round(computeCoverageRatio(lane) * 100);
+        if (lane.dom.sortedPct) {
+          lane.dom.sortedPct.textContent = `${pct}%`;
+        }
+        if (lane.dom.sortedBar) {
+          lane.dom.sortedBar.style.width = `${pct}%`;
+        }
+        if (appState.mode === "dual") {
+          updateDuelSummaryUI();
+        }
+      }
+
+      function stepSingleLane(lane, allowAudio = true) {
+        if (!lane.generator || lane.status === "done") {
+          lane.status = "done";
+          lane.actionLabel = "Алгоритъмът върху графа е завършен";
+          lane.actionKind = "done";
+          if (!appState.duelFinishOrder.includes(lane.id)) {
+            appState.duelFinishOrder.push(lane.id);
+          }
+          updateLaneStatusBadge(lane);
+          updateDuelSummaryUI();
+          return false;
+        }
+
+        const next = lane.generator.next();
+        if (next.done || !next.value) {
+          lane.currentNode = null;
+          lane.frontierNodes = [];
+          lane.activeEdge = null;
+          lane.actionLabel = "Алгоритъмът върху графа е завършен";
+          lane.actionKind = "done";
+          lane.status = "done";
+          if (!appState.duelFinishOrder.includes(lane.id)) {
+            appState.duelFinishOrder.push(lane.id);
+          }
+          updateLaneTelemetry(lane);
+          return false;
+        }
+
+        const frame = next.value;
+        lane.currentNode = frame.currentNode !== undefined ? frame.currentNode : null;
+        lane.frontierNodes = frame.frontierNodes || [];
+        lane.visitedNodes = frame.visitedNodes || [];
+        lane.activeEdge = Array.isArray(frame.activeEdge) ? [...frame.activeEdge] : null;
+        lane.treeEdges = frame.treeEdges || [];
+        lane.nodeMetrics = frame.nodeMetrics || {};
+        lane.actionLabel = frame.actionLabel || "";
+        lane.actionKind = frame.actionKind || "compare";
+        lane.codeLine = typeof frame.codeLine === "number" ? frame.codeLine : -1;
+        lane.steps += 1;
+
+        if (lane.activeEdge || lane.actionKind === "compare") {
+          lane.comparisons += 1;
+        }
+        if (lane.actionKind === "swap") {
+          lane.swaps += 1;
+        }
+
+        if (typeof lane.currentNode === "number" && lane.nodePulse[lane.currentNode] !== undefined) {
+          lane.nodePulse[lane.currentNode] = 1;
+        }
+
+        if (frame.sound && frame.sound.type === "complete") {
+          lane.status = "done";
+          lane.actionKind = "done";
+          if (!appState.duelFinishOrder.includes(lane.id)) {
+            appState.duelFinishOrder.push(lane.id);
+          }
+        } else if (appState.isPlaying) {
+          lane.status = "running";
+        } else {
+          lane.status = "paused";
+        }
+
+        recordStepSnapshot(lane, frame);
+
+        if (allowAudio && frame.sound) {
+          const isDuel = appState.mode === "dual";
+          const panForEvent = isDuel ? (lane.id === "A" ? -0.85 : 0.85) : frame.sound.pan || 0;
+          const octaveShift = isDuel && lane.id === "B" ? 0.5 : 0;
+          const forceInstrument = isDuel
+            ? lane.id === "A"
+              ? "triangle"
+              : "sawtooth"
+            : null;
+          soundEngine.playEvent(
+            { ...frame.sound, pan: panForEvent },
+            10,
+            100,
+            { isDuel, octaveShift, forceInstrument }
+          );
+        }
+
+        renderPseudocode(lane);
+        updateLaneTelemetry(lane);
+        return lane.status !== "done";
+      }
+
+      function performManualStep() {
+        setPlaying(false);
+        if (appState.replayMode) {
+          const events = appState.recordedSession.events;
+          if (appState.replayCursor < events.length) {
+            const snap = events[appState.replayCursor++];
+            applyReplaySnapshot(snap, true);
+            updateReplayBadge();
+          } else {
+            appState.replayCursor = 0;
+            updateReplayBadge();
+            showToast("Край на записа — натиснете отново за Replay отначало.");
+          }
+          drawAllCanvases();
+          return;
+        }
+        const lanes = getActiveLanes();
+        let anyProgressed = false;
+        for (const lane of lanes) {
+          if (lane.status !== "done") {
+            stepSingleLane(lane, true);
+            anyProgressed = true;
+          }
+        }
+        if (!anyProgressed) {
+          appState.duelFinishOrder = [];
+          resetLaneToGraph(laneA, appState.baseGraph, false);
+          resetLaneToGraph(laneB, appState.baseGraph, false);
+          updateDuelSummaryUI();
+        }
+        drawAllCanvases();
+      }
+
+      function getCanvasPixelCoords(lane, clientX, clientY) {
+        const rect = lane.canvas.getBoundingClientRect();
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top,
+          width: Math.max(200, rect.width),
+          height: Math.max(160, rect.height)
+        };
+      }
+
+      function nodeToPixel(node, width, height) {
+        const padX = 36;
+        const padY = 34;
+        return {
+          px: padX + node.x * Math.max(40, width - padX * 2),
+          py: padY + node.y * Math.max(40, height - padY * 2)
+        };
+      }
+
+      function findNodeAtPixel(lane, px, py, width, height) {
+        const hitRadius = 22;
+        for (let i = lane.graph.nodes.length - 1; i >= 0; i--) {
+          const pos = nodeToPixel(lane.graph.nodes[i], width, height);
+          if (Math.hypot(pos.px - px, pos.py - py) <= hitRadius) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      function syncGraphAcrossLanes(sourceGraph, reinitGenerators = true) {
+        appState.baseGraph = cloneGraph(sourceGraph);
+        populateStartNodeSelect();
+        appState.duelFinishOrder = [];
+        const wasPlaying = appState.isPlaying;
+        if (reinitGenerators) {
+          resetLaneToGraph(laneA, appState.baseGraph, wasPlaying);
+          resetLaneToGraph(laneB, appState.baseGraph, wasPlaying);
+        } else {
+          laneA.graph = cloneGraph(appState.baseGraph);
+          laneB.graph = cloneGraph(appState.baseGraph);
+        }
+        updateDuelSummaryUI();
+        drawAllCanvases();
+      }
+
+      function attachGraphEditHandlers(lane) {
+        if (!lane || !lane.canvas) return;
+        let draggingNodeIdx = -1;
+
+        const onPointerDown = (e) => {
+          if (!appState.graphEditMode) return;
+          const pt = getCanvasPixelCoords(lane, e.clientX, e.clientY);
+          const hitIdx = findNodeAtPixel(lane, pt.x, pt.y, pt.width, pt.height);
+
+          if (appState.editAction === "add_node") {
+            if (lane.baseGraphCount >= 28 || appState.baseGraph.nodes.length >= 28) {
+              showToast("Достигнат е максималният брой върхове (28).");
+              return;
+            }
+            const padX = 36;
+            const padY = 34;
+            const nx = Math.max(0.08, Math.min(0.92, (pt.x - padX) / Math.max(40, pt.width - padX * 2)));
+            const ny = Math.max(0.1, Math.min(0.9, (pt.y - padY) / Math.max(40, pt.height - padY * 2)));
+            const newId = appState.baseGraph.nodes.length;
+            appState.baseGraph.nodes.push({ id: newId, label: `V${newId}`, x: nx, y: ny });
+            if (newId > 0) {
+              const nearest = Math.min(newId - 1, appState.startNode);
+              const w = Math.floor(2 + Math.random() * 12);
+              appState.baseGraph.edges.push({
+                id: appState.baseGraph.edges.length,
+                u: Math.min(nearest, newId),
+                v: Math.max(nearest, newId),
+                weight: w
+              });
+            }
+            appState.size = appState.baseGraph.nodes.length;
+            ui.sliderSize.value = String(appState.size);
+            ui.valSize.textContent = String(appState.size);
+            syncGraphAcrossLanes(appState.baseGraph, true);
+            soundEngine.playEvent({ type: "swap", value: 65, pan: 0 }, 10, 100);
+            showToast(`Добавен е връх V${newId}`);
+            return;
+          }
+
+          if (appState.editAction === "connect_edge") {
+            if (hitIdx === -1) {
+              appState.connectSourceNode = null;
+              return;
+            }
+            if (appState.connectSourceNode === null) {
+              appState.connectSourceNode = hitIdx;
+              showToast(`Избран връх V${hitIdx} — кликнете върху втори връх за свързване.`);
+            } else if (appState.connectSourceNode !== hitIdx) {
+              const u = Math.min(appState.connectSourceNode, hitIdx);
+              const v = Math.max(appState.connectSourceNode, hitIdx);
+              const key = edgeKey(u, v);
+              const exists = appState.baseGraph.edges.some((ed) => edgeKey(ed.u, ed.v) === key);
+              if (!exists) {
+                const w = Math.floor(2 + Math.random() * 15);
+                appState.baseGraph.edges.push({
+                  id: appState.baseGraph.edges.length,
+                  u,
+                  v,
+                  weight: w
+                });
+                syncGraphAcrossLanes(appState.baseGraph, true);
+                soundEngine.playEvent({ type: "swap", value: 72, pan: 0 }, 10, 100);
+                showToast(`Свързани са V${u} и V${v} (тегло ${w})`);
+              } else {
+                showToast(`Реброто между V${u} и V${v} вече съществува.`);
+              }
+              appState.connectSourceNode = null;
+            }
+            return;
+          }
+
+          if (hitIdx !== -1) {
+            draggingNodeIdx = hitIdx;
+            try {
+              lane.canvas.setPointerCapture?.(e.pointerId);
+            } catch (_err) {}
+          }
+        };
+
+        const onPointerMove = (e) => {
+          if (!appState.graphEditMode || draggingNodeIdx === -1) return;
+          const pt = getCanvasPixelCoords(lane, e.clientX, e.clientY);
+          const padX = 36;
+          const padY = 34;
+          const nx = Math.max(0.06, Math.min(0.94, (pt.x - padX) / Math.max(40, pt.width - padX * 2)));
+          const ny = Math.max(0.08, Math.min(0.92, (pt.y - padY) / Math.max(40, pt.height - padY * 2)));
+          appState.baseGraph.nodes[draggingNodeIdx].x = nx;
+          appState.baseGraph.nodes[draggingNodeIdx].y = ny;
+          laneA.graph.nodes[draggingNodeIdx].x = nx;
+          laneA.graph.nodes[draggingNodeIdx].y = ny;
+          if (laneB.graph.nodes[draggingNodeIdx]) {
+            laneB.graph.nodes[draggingNodeIdx].x = nx;
+            laneB.graph.nodes[draggingNodeIdx].y = ny;
+          }
+          drawAllCanvases();
+        };
+
+        const finishDrag = (e) => {
+          if (draggingNodeIdx === -1) return;
+          draggingNodeIdx = -1;
+          try {
+            lane.canvas.releasePointerCapture?.(e.pointerId);
+          } catch (_err) {}
+          syncGraphAcrossLanes(appState.baseGraph, false);
+        };
+
+        lane.canvas.addEventListener("pointerdown", onPointerDown);
+        lane.canvas.addEventListener("pointermove", onPointerMove);
+        lane.canvas.addEventListener("pointerup", finishDrag);
+        lane.canvas.addEventListener("pointercancel", finishDrag);
+      }
+
+      function resizeCanvasToContainer(canvas) {
+        if (!canvas || !canvas.parentElement) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(200, Math.floor(rect.width));
+        const height = Math.max(160, Math.floor(rect.height));
+
+        if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+        }
+      }
+
+      function resizeCanvases() {
+        resizeCanvasToContainer(laneA.canvas);
+        if (appState.mode === "dual") {
+          resizeCanvasToContainer(laneB.canvas);
+        }
+      }
+
+      function updateLanePulse(lane, dtMs) {
+        if (!lane.nodePulse || lane.nodePulse.length !== lane.graph.nodes.length) {
+          lane.nodePulse = new Array(lane.graph.nodes.length).fill(0);
+        }
+        const decay = (dtMs / 1000) * 2.8;
+        for (let i = 0; i < lane.nodePulse.length; i++) {
+          if (lane.nodePulse[i] > 0) {
+            lane.nodePulse[i] = Math.max(0, lane.nodePulse[i] - decay);
+          }
+        }
+      }
+
+      function drawGraphLaneCanvas(lane) {
+        const canvas = lane.canvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = canvas.width / dpr;
+        const height = canvas.height / dpr;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const nodes = lane.graph.nodes || [];
+        const edges = lane.graph.edges || [];
+        if (nodes.length === 0) {
+          ctx.restore();
+          return;
+        }
+
+        const coords = nodes.map((nd) => nodeToPixel(nd, width, height));
+        const visitedSet = new Set(lane.visitedNodes || []);
+        const frontierSet = new Set(lane.frontierNodes || []);
+        const treeEdgeSet = new Set(lane.treeEdges || []);
+        const activeEdgeKey =
+          Array.isArray(lane.activeEdge) && lane.activeEdge.length === 2
+            ? edgeKey(lane.activeEdge[0], lane.activeEdge[1])
+            : null;
+
+        for (const edge of edges) {
+          const p1 = coords[edge.u];
+          const p2 = coords[edge.v];
+          if (!p1 || !p2) continue;
+
+          const eKey = edgeKey(edge.u, edge.v);
+          const isActive = activeEdgeKey === eKey;
+          const isTree = treeEdgeSet.has(eKey);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(p1.px, p1.py);
+          ctx.lineTo(p2.px, p2.py);
+
+          if (isActive) {
+            ctx.strokeStyle = lane.actionKind === "swap" ? "#fb7185" : "#fbbf24";
+            ctx.lineWidth = 3.6;
+            ctx.shadowColor = lane.actionKind === "swap" ? "rgba(251,113,133,0.65)" : "rgba(251,191,36,0.55)";
+            ctx.shadowBlur = 10;
+          } else if (isTree) {
+            ctx.strokeStyle = "#34d399";
+            ctx.lineWidth = 3;
+            ctx.shadowColor = "rgba(52,211,153,0.35)";
+            ctx.shadowBlur = 8;
+          } else {
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+            ctx.lineWidth = 1.6;
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          const midX = (p1.px + p2.px) / 2;
+          const midY = (p1.py + p2.py) / 2;
+          ctx.save();
+          ctx.font = "600 10px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const labelW = 20;
+          const labelH = 14;
+          ctx.fillStyle = isActive ? "#1e1b4b" : "#0b1120";
+          ctx.fillRect(midX - labelW / 2, midY - labelH / 2, labelW, labelH);
+          ctx.fillStyle = isActive ? "#fde68a" : isTree ? "#6ee7b7" : "#94a3b8";
+          ctx.fillText(String(edge.weight), midX, midY + 0.5);
+          ctx.restore();
+        }
+
+        const baseRadius = nodes.length > 20 ? 13 : 16;
+
+        for (let i = 0; i < nodes.length; i++) {
+          const { px, py } = coords[i];
+          const pulse = lane.nodePulse && lane.nodePulse[i] ? lane.nodePulse[i] : 0;
+          const r = baseRadius + pulse * 4.5;
+
+          const isCurrent = lane.currentNode === i;
+          const isFrontier = frontierSet.has(i);
+          const isVisited = visitedSet.has(i) || lane.status === "done";
+          const isStart = i === appState.startNode;
+
+          let fill = "#0284c7";
+          let stroke = "#7dd3fc";
+          let glow = null;
+
+          if (isCurrent) {
+            fill = lane.actionKind === "swap" ? "#e11d48" : "#d97706";
+            stroke = lane.actionKind === "swap" ? "#fda4af" : "#fde68a";
+            glow = lane.actionKind === "swap" ? "rgba(251,113,133,0.65)" : "rgba(251,191,36,0.65)";
+          } else if (isFrontier) {
+            fill = "#7c3aed";
+            stroke = "#ddd6fe";
+            glow = "rgba(167,139,250,0.5)";
+          } else if (isVisited) {
+            fill = "#059669";
+            stroke = "#6ee7b7";
+            glow = "rgba(52,211,153,0.32)";
+          }
+
+          if (appState.connectSourceNode === i) {
+            stroke = "#fbbf24";
+            glow = "rgba(251,191,36,0.75)";
+          }
+
+          ctx.save();
+          if (glow) {
+            ctx.shadowColor = glow;
+            ctx.shadowBlur = 14 + pulse * 8;
+          }
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.lineWidth = isStart ? 3 : 2;
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.font = "700 10px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(nodes[i].label, px, py + 0.5);
+
+          if (isStart) {
+            ctx.font = "700 9px 'JetBrains Mono', monospace";
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillText("START", px, py - r - 8);
+          }
+
+          const metricTxt = lane.nodeMetrics && lane.nodeMetrics[i];
+          if (metricTxt) {
+            ctx.font = "600 9px 'JetBrains Mono', monospace";
+            ctx.fillStyle = "#e2e8f0";
+            ctx.fillText(metricTxt, px, py + r + 10);
+          }
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawAllCanvases() {
+        drawGraphLaneCanvas(laneA);
+        if (appState.mode === "dual") {
+          drawGraphLaneCanvas(laneB);
+        }
+      }
+
+      let lastFrameTime = performance.now();
+      let accumulatorMs = 0;
+
+      function advanceActiveLanesByStepInterval(stepIntervalMs) {
+        const activeLanes = getActiveLanes();
+        let anyActive = false;
+
+        activeLanes.forEach((lane, idx) => {
+          if (lane.status !== "done") {
+            lane.elapsedMs += stepIntervalMs;
+            const playSound = appState.mode === "single" || idx === 0 || activeLanes[0].status === "done";
+            const stillRunning = stepSingleLane(lane, playSound);
+            if (stillRunning) {
+              anyActive = true;
+            }
+          }
+        });
+
+        if (!anyActive) {
+          setPlaying(false);
+        }
+        return anyActive;
+      }
+
+      function animationLoop(now) {
+        const dtMs = Math.min(100, Math.max(0, now - lastFrameTime));
+        lastFrameTime = now;
+
+        if (appState.isPlaying) {
+          if (appState.replayMode) {
+            const events = appState.recordedSession.events;
+            if (!events.length) {
+              setPlaying(false);
+              showToast("Няма записани стъпки за възпроизвеждане.");
+            } else {
+              appState.replayElapsedMs += dtMs * Math.max(0.4, appState.speed / 8);
+              let appliedAny = false;
+              while (
+                appState.replayCursor < events.length &&
+                events[appState.replayCursor].offsetMs <= appState.replayElapsedMs
+              ) {
+                const snap = events[appState.replayCursor++];
+                applyReplaySnapshot(snap, true);
+                appliedAny = true;
+              }
+              if (appliedAny) {
+                updateReplayBadge();
+              }
+              if (appState.replayCursor >= events.length) {
+                setPlaying(false);
+                updateReplayBadge();
+                showToast("Възпроизвеждането на записа завърши.");
+              }
+            }
+          } else {
+            const stepIntervalMs = 1000 / Math.max(1, appState.speed);
+            accumulatorMs += dtMs;
+
+            let stepsExecuted = 0;
+            const maxStepsPerFrame = 8;
+
+            while (accumulatorMs >= stepIntervalMs && stepsExecuted < maxStepsPerFrame) {
+              accumulatorMs -= stepIntervalMs;
+              stepsExecuted += 1;
+
+              const anyActive = advanceActiveLanesByStepInterval(stepIntervalMs);
+              if (!anyActive) {
+                break;
+              }
+            }
+          }
+        } else {
+          accumulatorMs = 0;
+        }
+
+        updateLanePulse(laneA, dtMs);
+        if (appState.mode === "dual") {
+          updateLanePulse(laneB, dtMs);
+        }
+
+        drawAllCanvases();
+        requestAnimationFrame(animationLoop);
+      }
+
+      function startPlaybackImmediate() {
+        const lanes = getActiveLanes();
+        const allDone = lanes.every((l) => l.status === "done");
+
+        if (appState.replayMode) {
+          if (appState.replayCursor >= appState.recordedSession.events.length) {
+            appState.replayCursor = 0;
+            appState.replayElapsedMs = 0;
+            const seedGraph = appState.recordedSession.initialGraph.nodes.length
+              ? appState.recordedSession.initialGraph
+              : appState.baseGraph;
+            resetLaneToGraph(laneA, seedGraph, false);
+            resetLaneToGraph(laneB, seedGraph, false);
+          }
+        } else if (allDone) {
+          resetLaneToGraph(laneA, appState.baseGraph, false);
+          resetLaneToGraph(laneB, appState.baseGraph, false);
+        }
+
+        soundEngine.ensureContext();
+        setPlaying(true);
+
+        if (appState.replayMode) {
+          const events = appState.recordedSession.events;
+          if (appState.replayCursor < events.length) {
+            const snap = events[appState.replayCursor++];
+            applyReplaySnapshot(snap, true);
+            updateReplayBadge();
+          }
+        } else {
+          const stepIntervalMs = 1000 / Math.max(1, appState.speed);
+          accumulatorMs = 0;
+          advanceActiveLanesByStepInterval(stepIntervalMs);
+        }
+
+        drawAllCanvases();
+      }
+
+      function bindEvents() {
+        ui.btnModeSingle.addEventListener("click", () => setMode("single"));
+        ui.btnModeDual.addEventListener("click", () => setMode("dual"));
+
+        ui.selectAlgoA.addEventListener("change", () => {
+          laneA.algoId = ui.selectAlgoA.value;
+          resetLaneToGraph(laneA, appState.baseGraph, false);
+          if (appState.isPlaying) setPlaying(false);
+          drawAllCanvases();
+        });
+
+        ui.selectAlgoB.addEventListener("change", () => {
+          laneB.algoId = ui.selectAlgoB.value;
+          resetLaneToGraph(laneB, appState.baseGraph, false);
+          if (appState.isPlaying) setPlaying(false);
+          drawAllCanvases();
+        });
+
+        ui.selectPreset.addEventListener("change", () => {
+          appState.preset = ui.selectPreset.value;
+          regenerateGraph(false);
+        });
+
+        ui.selectStartNode.addEventListener("change", () => {
+          appState.startNode = Number(ui.selectStartNode.value) || 0;
+          appState.duelFinishOrder = [];
+          if (appState.isPlaying) setPlaying(false);
+          resetLaneToGraph(laneA, appState.baseGraph, false);
+          resetLaneToGraph(laneB, appState.baseGraph, false);
+          updateDuelSummaryUI();
+          drawAllCanvases();
+        });
+
+        ui.sliderSize.addEventListener("input", () => {
+          appState.size = Number(ui.sliderSize.value);
+          ui.valSize.textContent = String(appState.size);
+          regenerateGraph(false);
+        });
+
+        ui.sliderSpeed.addEventListener("input", () => {
+          appState.speed = Number(ui.sliderSpeed.value);
+          ui.valSpeed.textContent = `${appState.speed} ст./с`;
+        });
+
+        ui.btnPlayPause.addEventListener("click", () => {
+          if (appState.isPlaying) {
+            setPlaying(false);
+            drawAllCanvases();
+            return;
+          }
+          startPlaybackImmediate();
+        });
+
+        ui.btnGraphEdit?.addEventListener("click", () => {
+          appState.graphEditMode = !appState.graphEditMode;
+          appState.connectSourceNode = null;
+          ui.btnGraphEdit.classList.toggle("active", appState.graphEditMode);
+          if (ui.graphEditLabel) {
+            ui.graphEditLabel.textContent = appState.graphEditMode
+              ? "Редакция на граф: Вкл."
+              : "Редакция на граф: Изкл.";
+          }
+          const cursorStyle = appState.graphEditMode ? "grab" : "";
+          laneA.canvas.style.cursor = cursorStyle;
+          laneB.canvas.style.cursor = cursorStyle;
+          showToast(
+            appState.graphEditMode
+              ? "Редакцията на графа е включена: влачете върхове, добавяйте нови или свързвайте ребра."
+              : "Редакцията на графа е изключена."
+          );
+        });
+
+        ui.selectEditAction?.addEventListener("change", () => {
+          appState.editAction = ui.selectEditAction.value;
+          appState.connectSourceNode = null;
+        });
+
+        ui.sliderReverb?.addEventListener("input", () => {
+          const pct = Number(ui.sliderReverb.value);
+          if (ui.valReverb) ui.valReverb.textContent = `${pct}%`;
+          soundEngine.setReverb(pct / 100);
+        });
+
+        ui.selectFilterMode?.addEventListener("change", () => {
+          soundEngine.setFilterMode(ui.selectFilterMode.value);
+        });
+
+        ui.btnReplayToggle?.addEventListener("click", () => {
+          if (appState.recordedSession.events.length === 0) {
+            showToast("Първо пуснете или направете стъпки, за да се запише изпълнение.");
+            return;
+          }
+          if (appState.isPlaying) setPlaying(false);
+          appState.replayMode = !appState.replayMode;
+          appState.replayCursor = 0;
+          appState.replayElapsedMs = 0;
+          const seedGraph = appState.recordedSession.initialGraph.nodes.length
+            ? appState.recordedSession.initialGraph
+            : appState.baseGraph;
+          resetLaneToGraph(laneA, seedGraph, false);
+          resetLaneToGraph(laneB, seedGraph, false);
+          updateReplayBadge();
+          drawAllCanvases();
+          showToast(
+            appState.replayMode
+              ? "Активиран е Replay режим — натиснете Пусни или Стъпка напред."
+              : "Върнахте се към живо изпълнение."
+          );
+        });
+
+        ui.btnClearRecording?.addEventListener("click", clearRecording);
+        ui.btnExportJson?.addEventListener("click", exportStatisticsJson);
+        ui.btnExportCsv?.addEventListener("click", exportStatisticsCsv);
+        ui.btnCopyStats?.addEventListener("click", copyStatisticsToClipboard);
+
+        ui.btnStep.addEventListener("click", () => {
+          soundEngine.ensureContext();
+          performManualStep();
+        });
+
+        ui.btnShuffle.addEventListener("click", () => {
+          regenerateGraph(false);
+          showToast("Генериран е нов разбъркан граф с нови тегла.");
+        });
+
+        ui.selectScale.addEventListener("change", () => {
+          soundEngine.scaleId = ui.selectScale.value;
+        });
+
+        ui.selectInstrument.addEventListener("change", () => {
+          soundEngine.instrumentId = ui.selectInstrument.value;
+        });
+
+        ui.btnMute.addEventListener("click", () => {
+          const nextMuted = !soundEngine.muted;
+          soundEngine.setMuted(nextMuted);
+          ui.btnMute.classList.toggle("muted", nextMuted);
+          ui.btnMute.classList.toggle("active", !nextMuted);
+          ui.muteIcon.textContent = nextMuted ? "🔇" : "🔊";
+          ui.muteLabel.textContent = nextMuted ? "Звук: Изкл." : "Звук: Вкл.";
+          if (!nextMuted) {
+            soundEngine.ensureContext();
+            soundEngine.playEvent({ type: "compare", value: 65, pan: 0 }, 10, 100);
+          }
+        });
+
+        ui.sliderVolume.addEventListener("input", () => {
+          const pct = Number(ui.sliderVolume.value);
+          ui.valVolume.textContent = `${pct}%`;
+          soundEngine.setVolume(pct / 100);
+          if (pct > 0 && soundEngine.muted) {
+            soundEngine.setMuted(false);
+            ui.btnMute.classList.remove("muted");
+            ui.btnMute.classList.add("active");
+            ui.muteIcon.textContent = "🔊";
+            ui.muteLabel.textContent = "Звук: Вкл.";
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          const tag = document.activeElement ? document.activeElement.tagName : "";
+          if (tag === "SELECT" || tag === "INPUT") return;
+
+          if (e.code === "Space") {
+            e.preventDefault();
+            ui.btnPlayPause.click();
+          } else if (e.code === "ArrowRight") {
+            e.preventDefault();
+            performManualStep();
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          resizeCanvases();
+          drawAllCanvases();
+        });
+      }
+
+      populateSelects();
+      bindEvents();
+      attachGraphEditHandlers(laneA);
+      attachGraphEditHandlers(laneB);
+      appState.baseGraph = generateGraphTopology(appState.preset, appState.size);
+      populateStartNodeSelect();
+      appState.recordedSession.initialGraph = cloneGraph(appState.baseGraph);
+      resetLaneToGraph(laneA, appState.baseGraph, false);
+      resetLaneToGraph(laneB, appState.baseGraph, false);
+      updateReplayBadge();
+      updateDuelSummaryUI();
+      resizeCanvases();
+      drawAllCanvases();
+      requestAnimationFrame(animationLoop);
+    })();
+  </script>
+</body>
+</html>
