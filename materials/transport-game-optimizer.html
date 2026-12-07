@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Образователен визуален стенд за транспортна задача (мрежови потоци, NWCM/Least Cost, MODI потенциали и проверка на цикъл върху оптималното решение) и матрични игри 2×2. Готов статичен файл за GitHub Pages и Netlify." />
+  <meta name="keywords" content="транспортна задача, MODI, потенциали, мрежови потоци, теория на игрите, 2x2, смесени стратегии, GitHub Pages, Netlify" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Транспортна задача и теория на игрите — Образователен визуален стенд" />
+  <meta property="og:description" content="Интерактивна визуализация на потоци в мрежа, потенциали и смесени стратегии 2×2 за статичен хостинг." />
+  <meta property="og:type" content="website" />
+  <title>Транспортна задача и теория на игрите — Образователен визуален стенд</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --accent-2: #0f766e;
+      --accent-2-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    header.app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.52rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .disclaimer-strip {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--warn-soft);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      font-size: 0.85rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 10px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h2 { margin: 0 0 10px; font-size: 1.15rem; font-weight: 700; }
+    .card h3 { margin: 14px 0 8px; font-size: 1rem; font-weight: 700; color: var(--text); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    label.inline-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    select, input[type="number"] {
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 6px 9px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="number"].invalid-input {
+      border-color: var(--err);
+      background: var(--err-soft);
+      color: var(--err);
+    }
+
+    input[type="number"].cost-input {
+      width: 66px;
+      text-align: center;
+      font-family: var(--mono);
+      font-weight: 600;
+      padding: 4px 5px;
+    }
+
+    input[type="number"].supply-input {
+      width: 72px;
+      text-align: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      padding: 4px 6px;
+    }
+
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+
+    button.btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    button.btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.btn-primary:hover:not(:disabled) { background: #1e40af; border-color: #1e40af; }
+    button.btn-solve { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+    button.btn-solve:hover:not(:disabled) { background: #115e59; border-color: #115e59; }
+
+    .status-banner {
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .status-banner.solved { background: var(--success-soft); border-color: #86efac; color: #14532d; }
+    .status-banner.stepping { background: var(--accent-soft); border-color: #93c5fd; color: #1e3a8a; }
+    .status-banner.error { background: var(--err-soft); border-color: #fca5a5; color: var(--err); }
+
+    .validation-msg {
+      margin: 6px 0 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--err-soft);
+      border: 1px solid #fca5a5;
+      color: var(--err);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .validation-msg.visible { display: block; }
+
+    .table-wrap { overflow-x: auto; margin: 10px 0; }
+
+    table.tp-table, table.game-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.tp-table th, table.tp-table td,
+    table.game-table th, table.game-table td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.tp-table th, table.game-table th { background: var(--surface-alt); font-weight: 700; }
+
+    .cell-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 7px;
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .cell-box.current { background: var(--warn-soft); box-shadow: inset 0 0 0 2px var(--warn); }
+    .cell-box.active-flow { background: var(--accent-2-soft); box-shadow: inset 0 0 0 1.5px var(--accent-2); }
+
+    .flow-pill {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #0f172a;
+      min-width: 36px;
+    }
+
+    .flow-pill.has-flow { background: var(--accent-2); color: #fff; }
+    .cost-mini-row { display: flex; align-items: center; gap: 4px; font-size: 0.76rem; color: var(--muted); }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+    .kpi .kpi-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; font-weight: 700; }
+    .kpi .kpi-val { font-family: var(--mono); font-size: 1.18rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+
+    pre.formula-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      margin: 8px 0 0;
+      color: var(--text);
+    }
+
+    .svg-box { border: 1px solid var(--border); border-radius: 10px; background: #fbfdff; padding: 8px; overflow: hidden; }
+    .svg-box svg { width: 100%; height: auto; display: block; }
+
+    .tooltip-bar {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: var(--text);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.ok { background: var(--success-soft); color: var(--success); }
+
+    .edu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .edu-item { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .edu-item h4 { margin: 0 0 6px; font-size: 0.96rem; color: var(--accent); }
+    .edu-item p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+    .math-expr { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-style: italic; font-size: 0.98rem; color: #0f172a; padding: 0 2px; }
+    .slider-readout { font-family: var(--mono); font-weight: 700; color: var(--accent); min-width: 52px; display: inline-block; }
+
+    footer.app-footer {
+      margin-top: 8px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    @keyframes pulseEdge {
+      0%, 100% { stroke-opacity: 0.65; }
+      50% { stroke-opacity: 1; }
+    }
+    .anim-pulse { animation: pulseEdge 1.35s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-pulse {
+        animation: none !important;
+        stroke-opacity: 1 !important;
+      }
+      .tab-btn,
+      button.btn,
+      .cell-box {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <h1>Транспортна задача и теория на игрите — Образователен визуален стенд</h1>
+          <p class="subtitle">Нагледно представяне на мрежови потоци, начални разпределения, потенциали и смесени стратегии (2×2)</p>
+        </div>
+      </div>
+
+      <div class="disclaimer-strip" role="note">
+        <strong>Важно — образователен стенд, а не оптимизационен солвър:</strong> Приложението е предназначено за учебни и визуални цели. Бутонът <strong>„Цикъл на подобрение“</strong> анализира <em>оптималното</em> базисно решение (проверява намалените цени $\bar{c}_{ij} = c_{ij} - u_i - v_j$ и евентуален затворен редуващ се цикъл по положителните базисни клетки; при изродени базиси с по-малко от $m + n - 1$ положителни потока цикълът може да не се затвори без изкуствена нулева базова клетка).
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Основни модули">
+        <button type="button" class="tab-btn active" id="tabBtnTransport" role="tab" aria-selected="true" data-tab="transport">
+          1. Транспортна задача
+        </button>
+        <button type="button" class="tab-btn" id="tabBtnGame" role="tab" aria-selected="false" data-tab="game">
+          2. Теория на игрите (2×2)
+        </button>
+      </nav>
+    </header>
+
+    <section id="panelTransport" class="panel active" role="tabpanel" aria-labelledby="tabBtnTransport">
+      <div id="tpStatusBanner" class="status-banner" role="status" aria-live="polite">
+        Готов за въвеждане, стъпково разпределение или изчисляване на базовия оптимум с бутона „Реши“.
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h2>Параметри и матрица на транспортната задача</h2>
+            <p class="muted">Въведете крайни неотрицателни предложения <span class="math-expr">a<sub>i</sub> ≥ 0</span> и търсене <span class="math-expr">b<sub>j</sub> ≥ 0</span> и крайни единични разходи <span class="math-expr">c<sub>ij</sub></span>. При небалансиран баланс системата добавя фиктивен доставчик или потребител с нулев разход.</p>
+
+            <div class="controls-row">
+              <label class="inline-label">
+                Доставчици (m):
+                <select id="tpSuppliersCount">
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                </select>
+              </label>
+
+              <label class="inline-label">
+                Потребители (n):
+                <select id="tpConsumersCount">
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4" selected>4</option>
+                </select>
+              </label>
+
+              <label class="inline-label">
+                Сценарий:
+                <select id="tpPreset">
+                  <option value="balanced" selected>Балансиран пример</option>
+                  <option value="surplus">Излишък на предлагане</option>
+                  <option value="deficit">Дефицит на предлагане</option>
+                  <option value="random">Произволни стойности</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="controls-row">
+              <label class="inline-label">
+                Метод за стъпки:
+                <select id="tpMethod">
+                  <option value="nwcm" selected>Северозападен ъгъл (NWCM)</option>
+                  <option value="least_cost">Минимален елемент (Least Cost)</option>
+                </select>
+              </label>
+
+              <button type="button" class="btn" id="tpPrevBtn">← Предишна</button>
+              <button type="button" class="btn btn-primary" id="tpNextBtn">Следваща →</button>
+              <button type="button" class="btn btn-solve" id="tpSolveBtn">Реши</button>
+              <button type="button" class="btn" id="tpResetBtn">Нулирай</button>
+              <button type="button" class="btn" id="tpAnimateBtn">Анимация: Изкл.</button>
+              <button type="button" class="btn" id="tpCycleBtn">Цикъл на подобрение</button>
+            </div>
+
+            <div id="tpValidationBox" class="validation-msg" role="alert"></div>
+            <div id="tpBalanceInfo" class="controls-row"></div>
+
+            <div class="table-wrap">
+              <table class="tp-table" id="tpMatrixTable"></table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Математическа формулировка (ЛП) и потенциали</h2>
+            <div class="kpi-row">
+              <div class="kpi">
+                <div class="kpi-label">Текущ разход Z</div>
+                <div class="kpi-val" id="tpCurrentCost">0.00</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Оптимален разход Z*</div>
+                <div class="kpi-val" id="tpOptimalCost">0.00</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Стъпка</div>
+                <div class="kpi-val" id="tpStepCounter">0 / 0</div>
+              </div>
+            </div>
+            <pre class="formula-box" id="tpLpFormulation"></pre>
+            <div class="table-wrap" id="tpPotentialsBox"></div>
+            <div id="tpCycleInfoBox" class="tooltip-bar" style="margin-top:8px;">
+              Анализ на оптималното решение: натиснете „Цикъл на подобрение“, за да проверите намалените цени c̄_ij = c_ij − u_i − v_j върху оптималното решение.
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Мрежов граф на потоците</h2>
+            <p class="muted">Дебелината на ребрата съответства на потока <span class="math-expr">x<sub>ij</sub></span>. Посочете връх или ребро за подробна информация.</p>
+            <div class="svg-box">
+              <svg id="tpNetworkSvg" viewBox="0 0 640 430" role="img" aria-label="Мрежов граф на транспортната задача"></svg>
+            </div>
+            <div class="tooltip-bar" id="tpTooltipBar">Посочете доставчик, потребител или ребро в графа.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panelGame" class="panel" role="tabpanel" aria-labelledby="tabBtnGame">
+      <div id="gameStatusBanner" class="status-banner" role="status" aria-live="polite">
+        Матричната игра 2×2 е готова. Натиснете „Реши“ за смесено равновесие и стойност на играта или плъзгайте p.
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h2>Матрица на печалбите и стратегии (2×2)</h2>
+            <p class="muted">Играч А избира ред 1 с вероятност <span class="math-expr">p ∈ [0, 1]</span> (и ред 2 с <span class="math-expr">1 − p</span>). Играч Б избира колона 1 с вероятност <span class="math-expr">q ∈ [0, 1]</span> (и колона 2 с <span class="math-expr">1 − q</span>). Въведете крайни числа за печалбите.</p>
+
+            <div class="controls-row">
+              <label class="inline-label">
+                Готов пример:
+                <select id="gamePreset">
+                  <option value="market" selected>Конкуренция на пазара</option>
+                  <option value="price_war">Ценова война / Координация</option>
+                  <option value="saddle">Седлова точка (Чиста стратегия)</option>
+                  <option value="random">Произволни стойности</option>
+                </select>
+              </label>
+
+              <button type="button" class="btn btn-solve" id="gameSolveBtn">Реши</button>
+              <button type="button" class="btn" id="gameResetBtn">Нулирай</button>
+              <button type="button" class="btn" id="gameAnimateBtn">Анимация: Изкл.</button>
+            </div>
+
+            <div id="gameValidationBox" class="validation-msg" role="alert"></div>
+
+            <div class="table-wrap">
+              <table class="game-table" id="gameMatrixTable"></table>
+            </div>
+
+            <h3>Интерактивен избор на стратегия p на Играч А</h3>
+            <div class="controls-row">
+              <label class="inline-label" style="flex:1; min-width:240px;">
+                <span>p (ред 1):</span>
+                <input type="range" id="gamePSlider" min="0" max="1" step="0.01" value="0.5" style="flex:1;" />
+                <span id="gamePReadout" class="slider-readout">0.50</span>
+              </label>
+              <span class="muted" id="gameQReadout">Оптимално q* (кол. 1): 0.50</span>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi">
+                <div class="kpi-label">Стойност на играта v*</div>
+                <div class="kpi-val" id="gameValueStar">0.00</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Оптимално p*</div>
+                <div class="kpi-val" id="gamePStar">0.50</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Оптимално q*</div>
+                <div class="kpi-val" id="gameQStar">0.50</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Очаквана печалба E(p, q*)</div>
+                <div class="kpi-val" id="gameExpectedVal">0.00</div>
+              </div>
+            </div>
+
+            <pre class="formula-box" id="gameLpBox"></pre>
+            <h3>Очаквани печалби на двамата играчи (при текущо p и оптимално q*)</h3>
+            <div class="table-wrap">
+              <table class="game-table" id="gamePayoffSummaryTable"></table>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Графика на очакваната печалба спрямо p ∈ [0, 1]</h2>
+            <p class="muted">Линиите показват печалбата на Играч А при чисти стратегии на Играч Б (Колона 1 и Колона 2). Долната обвивка <span class="math-expr">min<sub>j</sub> E(p, j)</span> дава гарантираната печалба, чийто максимум е <span class="math-expr">v*</span>.</p>
+            <div class="svg-box">
+              <svg id="gamePayoffSvg" viewBox="0 0 640 410" role="img" aria-label="Графика на смесените стратегии в игра 2x2"></svg>
+            </div>
+            <div class="tooltip-bar" id="gameTooltipBar">Преместете плъзгача за p или натиснете „Реши“ за точката на равновесие.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Връзка между транспортната задача, линейното оптимиране и теорията на игрите">
+      <h2>Връзка между транспортната задача, линейното оптимиране и теорията на игрите</h2>
+      <div class="edu-grid">
+        <div class="edu-item">
+          <h4>1. Мрежов поток и линейно оптимиране</h4>
+          <p>Транспортната задача минимизира <span class="math-expr">∑ c<sub>ij</sub> x<sub>ij</sub></span> при ограничения за предлагане и търсене. При цели параметри съществува целочислен оптимум.</p>
+        </div>
+        <div class="edu-item">
+          <h4>2. Двойствени потенциали (MODI)</h4>
+          <p>На всеки доставчик <span class="math-expr">u<sub>i</sub></span> и потребител <span class="math-expr">v<sub>j</sub></span> съответстват двойствени променливи. Оптималността се проверява чрез намалените цени <span class="math-expr">c̄<sub>ij</sub> = c<sub>ij</sub> − u<sub>i</sub> − v<sub>j</sub></span>.</p>
+        </div>
+        <div class="edu-item">
+          <h4>3. Теория на игрите като ЛП</h4>
+          <p>Смесената минимаксна стратегия на Играч А се задава чрез <span class="math-expr">max v</span> при <span class="math-expr">∑<sub>i</sub> p<sub>i</sub> a<sub>ij</sub> ≥ v</span>, <span class="math-expr">∑<sub>i</sub> p<sub>i</sub> = 1</span>, <span class="math-expr">p<sub>i</sub> ≥ 0</span>.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      Самостоятелен статичен HTML файл — готов за директно качване на GitHub Pages (<code>index.html</code>) или Netlify.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      window.addEventListener("error", function (ev) {
+        const banner = document.getElementById("tpStatusBanner");
+        if (banner) {
+          banner.className = "status-banner error";
+          banner.textContent = "Грешка при изпълнение: " + (ev.message || "неизвестна грешка");
+        }
+      });
+
+      const PRESETS = {
+        balanced: {
+          m: 3,
+          n: 4,
+          supply: [20, 30, 25],
+          demand: [15, 25, 20, 15],
+          costs: [
+            [8, 6, 10, 9],
+            [9, 12, 13, 7],
+            [14, 9, 16, 5]
+          ]
+        },
+        surplus: {
+          m: 3,
+          n: 3,
+          supply: [35, 25, 20],
+          demand: [20, 25, 20],
+          costs: [
+            [6, 8, 5],
+            [11, 7, 9],
+            [4, 10, 8]
+          ]
+        },
+        deficit: {
+          m: 3,
+          n: 3,
+          supply: [15, 20, 15],
+          demand: [20, 22, 23],
+          costs: [
+            [7, 5, 12],
+            [8, 9, 6],
+            [10, 4, 8]
+          ]
+        }
+      };
+
+      const GAME_PRESETS = {
+        market: { a11: 4, a12: 1, a21: 0, a22: 3 },
+        price_war: { a11: 5, a12: -2, a21: -1, a22: 2 },
+        saddle: { a11: 6, a12: 4, a21: 3, a22: 1 }
+      };
+
+      const state = {
+        activeTab: "transport",
+        tp: {
+          m: 3,
+          n: 4,
+          supply: [20, 30, 25],
+          demand: [15, 25, 20, 15],
+          costs: [
+            [8, 6, 10, 9],
+            [9, 12, 13, 7],
+            [14, 9, 16, 5]
+          ],
+          method: "nwcm",
+          steps: [],
+          stepIndex: 0,
+          solvedMode: false,
+          animating: false,
+          animTimer: null,
+          validationErrors: []
+        },
+        game: {
+          a11: 4, a12: 1,
+          a21: 0, a22: 3,
+          p: 0.5,
+          solved: false,
+          animating: false,
+          animFrame: null,
+          validationErrors: []
+        }
+      };
+
+      function prefersReducedMotion() {
+        return typeof window !== "undefined" &&
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
+      function resetTpCycleInfoBox() {
+        const box = document.getElementById("tpCycleInfoBox");
+        if (box) {
+          box.textContent = "Анализ на оптималното решение: натиснете „Цикъл на подобрение“, за да проверите намалените цени c̄_ij = c_ij − u_i − v_j върху оптималното решение.";
+        }
+      }
+
+      function parseFinite(val, fallback) {
+        if (typeof val === "number") return Number.isFinite(val) ? val : fallback;
+        const trimmed = String(val ?? "").trim();
+        if (trimmed === "") return NaN;
+        const num = Number(trimmed);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      function validateTransportInputs() {
+        const tp = state.tp;
+        const errors = [];
+        const invalidSupply = new Set();
+        const invalidDemand = new Set();
+        const invalidCosts = new Set();
+
+        for (let i = 0; i < tp.m; i++) {
+          const s = Number(tp.supply[i]);
+          if (!Number.isFinite(s) || s < 0) {
+            errors.push(`Предлагането a_${i + 1} трябва да е крайно число ≥ 0.`);
+            invalidSupply.add(i);
+          }
+        }
+
+        for (let j = 0; j < tp.n; j++) {
+          const d = Number(tp.demand[j]);
+          if (!Number.isFinite(d) || d < 0) {
+            errors.push(`Търсенето b_${j + 1} трябва да е крайно число ≥ 0.`);
+            invalidDemand.add(j);
+          }
+        }
+
+        for (let i = 0; i < tp.m; i++) {
+          for (let j = 0; j < tp.n; j++) {
+            const c = Number(tp.costs[i][j]);
+            if (!Number.isFinite(c)) {
+              errors.push(`Разходът c_${i + 1}${j + 1} трябва да е крайно число.`);
+              invalidCosts.add(`${i},${j}`);
+            }
+          }
+        }
+
+        const totalS = tp.supply.slice(0, tp.m).reduce((acc, v) => acc + (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : 0), 0);
+        const totalD = tp.demand.slice(0, tp.n).reduce((acc, v) => acc + (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : 0), 0);
+        if (errors.length === 0 && totalS === 0 && totalD === 0) {
+          errors.push("Общото предлагане и общото търсене са 0 — въведете положителни стойности.");
+        }
+
+        tp.validationErrors = errors;
+        return { valid: errors.length === 0, errors, invalidSupply, invalidDemand, invalidCosts };
+      }
+
+      function validateGameInputs() {
+        const g = state.game;
+        const errors = [];
+        const invalidKeys = new Set();
+
+        [["a11", "a₁₁"], ["a12", "a₁₂"], ["a21", "a₂₁"], ["a22", "a₂₂"]].forEach(([k, label]) => {
+          const val = Number(g[k]);
+          if (!Number.isFinite(val)) {
+            errors.push(`Печалбата ${label} трябва да е крайно число.`);
+            invalidKeys.add(k);
+          }
+        });
+
+        const pVal = Number(g.p);
+        if (!Number.isFinite(pVal) || pVal < 0 || pVal > 1) {
+          errors.push("Вероятността p трябва да е в интервала [0, 1].");
+        }
+
+        g.validationErrors = errors;
+        return { valid: errors.length === 0, errors, invalidKeys };
+      }
+
+      function normalizeTpDimensions() {
+        const tp = state.tp;
+        while (tp.supply.length < tp.m) tp.supply.push(20);
+        if (tp.supply.length > tp.m) tp.supply.length = tp.m;
+
+        while (tp.demand.length < tp.n) tp.demand.push(15);
+        if (tp.demand.length > tp.n) tp.demand.length = tp.n;
+
+        while (tp.costs.length < tp.m) {
+          tp.costs.push(Array.from({ length: tp.n }, () => 8));
+        }
+        if (tp.costs.length > tp.m) tp.costs.length = tp.m;
+
+        for (let i = 0; i < tp.m; i++) {
+          while (tp.costs[i].length < tp.n) tp.costs[i].push(8);
+          if (tp.costs[i].length > tp.n) tp.costs[i].length = tp.n;
+        }
+      }
+
+      function applyTpPreset(presetName) {
+        const tp = state.tp;
+        if (presetName === "random") {
+          const m = tp.m;
+          const n = tp.n;
+          const base = Array.from({ length: m }, () => 12 + Math.floor(Math.random() * 19));
+          const total = base.reduce((a, b) => a + b, 0);
+          const rawDem = Array.from({ length: n }, () => 1 + Math.random());
+          const sumDem = rawDem.reduce((a, b) => a + b, 0);
+          const demand = rawDem.map((x, idx) =>
+            idx === n - 1
+              ? Math.max(5, total - rawDem.slice(0, -1).reduce((acc, v) => acc + Math.round((v / sumDem) * total), 0))
+              : Math.max(5, Math.round((x / sumDem) * total))
+          );
+          const diff = total - demand.reduce((a, b) => a + b, 0);
+          demand[0] = Math.max(1, demand[0] + diff);
+
+          tp.supply = base;
+          tp.demand = demand;
+          tp.costs = Array.from({ length: m }, () =>
+            Array.from({ length: n }, () => 3 + Math.floor(Math.random() * 14))
+          );
+        } else {
+          const p = PRESETS[presetName] || PRESETS.balanced;
+          tp.m = p.m;
+          tp.n = p.n;
+          tp.supply = p.supply.slice();
+          tp.demand = p.demand.slice();
+          tp.costs = p.costs.map((row) => row.slice());
+          document.getElementById("tpSuppliersCount").value = String(tp.m);
+          document.getElementById("tpConsumersCount").value = String(tp.n);
+        }
+        normalizeTpDimensions();
+        stopTpAnimation();
+        tp.solvedMode = false;
+        tp.stepIndex = 0;
+        buildTpSteps();
+        renderTpAll();
+      }
+
+      function buildTpSteps() {
+        const tp = state.tp;
+        normalizeTpDimensions();
+        const check = validateTransportInputs();
+        if (!check.valid) {
+          tp.steps = [{
+            flow: Array.from({ length: tp.m }, () => Array(tp.n).fill(0)),
+            currentCell: null,
+            description: "Коригирайте невалидните входни стойности."
+          }];
+          tp.stepIndex = 0;
+          return;
+        }
+
+        const sumS = tp.supply.reduce((a, b) => a + Number(b), 0);
+        const sumD = tp.demand.reduce((a, b) => a + Number(b), 0);
+
+        const effSupply = tp.supply.map((v) => Number(v));
+        const effDemand = tp.demand.map((v) => Number(v));
+        const effCosts = tp.costs.map((row) => row.map((v) => Number(v)));
+
+        let dummyType = null;
+        if (sumS > sumD) {
+          dummyType = "consumer";
+          effDemand.push(sumS - sumD);
+          for (let i = 0; i < effCosts.length; i++) effCosts[i].push(0);
+        } else if (sumD > sumS) {
+          dummyType = "supplier";
+          effSupply.push(sumD - sumS);
+          effCosts.push(Array.from({ length: effDemand.length }, () => 0));
+        }
+
+        const R = effSupply.length;
+        const C = effDemand.length;
+        const remS = effSupply.slice();
+        const remD = effDemand.slice();
+        const flow = Array.from({ length: R }, () => Array(C).fill(0));
+        const steps = [];
+
+        steps.push({
+          flow: flow.map((r) => r.slice()),
+          currentCell: null,
+          description: "Начално състояние: всички потоци са 0. Използвайте „Следваща →“ или „Реши“.",
+          dummyType
+        });
+
+        let guard = 0;
+        while (guard++ < 300) {
+          let chosenR = -1;
+          let chosenC = -1;
+
+          if (tp.method === "least_cost") {
+            let bestCost = Infinity;
+            for (let i = 0; i < R; i++) {
+              if (remS[i] <= 1e-9) continue;
+              for (let j = 0; j < C; j++) {
+                if (remD[j] <= 1e-9) continue;
+                if (effCosts[i][j] < bestCost) {
+                  bestCost = effCosts[i][j];
+                  chosenR = i;
+                  chosenC = j;
+                }
+              }
+            }
+          } else {
+            for (let i = 0; i < R; i++) {
+              if (remS[i] > 1e-9) {
+                chosenR = i;
+                break;
+              }
+            }
+            for (let j = 0; j < C; j++) {
+              if (remD[j] > 1e-9) {
+                chosenC = j;
+                break;
+              }
+            }
+          }
+
+          if (chosenR === -1 || chosenC === -1) break;
+
+          const alloc = Math.min(remS[chosenR], remD[chosenC]);
+          flow[chosenR][chosenC] = alloc;
+          remS[chosenR] -= alloc;
+          remD[chosenC] -= alloc;
+
+          const rLabel = chosenR < tp.m ? `S${chosenR + 1}` : "Фиктивен доставчик";
+          const cLabel = chosenC < tp.n ? `D${chosenC + 1}` : "Фиктивен потребител";
+
+          steps.push({
+            flow: flow.map((r) => r.slice()),
+            currentCell: [chosenR, chosenC],
+            description: `Разпределя се поток ${alloc} по маршрута ${rLabel} → ${cLabel} (разход c = ${effCosts[chosenR][chosenC]}).`,
+            dummyType
+          });
+        }
+
+        tp.steps = steps;
+        if (tp.stepIndex >= steps.length) tp.stepIndex = steps.length - 1;
+        if (tp.stepIndex < 0) tp.stepIndex = 0;
+      }
+
+      function findCycle(R, C, basisSet, startI, startJ) {
+        function dfs(currR, currC, needHoriz, path, usedCells) {
+          if (needHoriz) {
+            for (let j = 0; j < C; j++) {
+              if (j === currC) continue;
+              if (path.length >= 4 && currR === startI && j === startJ) {
+                return path;
+              }
+              const key = `${currR},${j}`;
+              if (basisSet.has(key) && !usedCells.has(key)) {
+                usedCells.add(key);
+                const found = dfs(currR, j, false, path.concat([[currR, j]]), usedCells);
+                if (found) return found;
+                usedCells.delete(key);
+              }
+            }
+          } else {
+            for (let i = 0; i < R; i++) {
+              if (i === currR) continue;
+              if (path.length >= 4 && i === startI && currC === startJ) {
+                return path;
+              }
+              const key = `${i},${currC}`;
+              if (basisSet.has(key) && !usedCells.has(key)) {
+                usedCells.add(key);
+                const found = dfs(i, currC, true, path.concat([[i, currC]]), usedCells);
+                if (found) return found;
+                usedCells.delete(key);
+              }
+            }
+          }
+          return null;
+        }
+
+        const used = new Set();
+        const hFirst = dfs(startI, startJ, true, [[startI, startJ]], used);
+        if (hFirst) return hFirst;
+        return dfs(startI, startJ, false, [[startI, startJ]], new Set());
+      }
+
+      function computeOptimalTransportation() {
+        const tp = state.tp;
+        normalizeTpDimensions();
+
+        const sumS = tp.supply.reduce((a, b) => a + Number(b), 0);
+        const sumD = tp.demand.reduce((a, b) => a + Number(b), 0);
+        const sArr = tp.supply.map((v) => Number(v));
+        const dArr = tp.demand.map((v) => Number(v));
+        const cArr = tp.costs.map((row) => row.map((v) => Number(v)));
+
+        if (sumS > sumD) {
+          dArr.push(sumS - sumD);
+          for (let i = 0; i < cArr.length; i++) cArr[i].push(0);
+        } else if (sumD > sumS) {
+          sArr.push(sumD - sumS);
+          cArr.push(Array.from({ length: dArr.length }, () => 0));
+        }
+
+        const R = sArr.length;
+        const C = dArr.length;
+        const remS = sArr.slice();
+        const remD = dArr.slice();
+        const x = Array.from({ length: R }, () => Array(C).fill(0));
+
+        while (true) {
+          let bi = -1, bj = -1, minC = Infinity;
+          for (let i = 0; i < R; i++) {
+            if (remS[i] <= 1e-9) continue;
+            for (let j = 0; j < C; j++) {
+              if (remD[j] <= 1e-9) continue;
+              if (cArr[i][j] < minC) {
+                minC = cArr[i][j];
+                bi = i;
+                bj = j;
+              }
+            }
+          }
+          if (bi === -1 || bj === -1) break;
+          const q = Math.min(remS[bi], remD[bj]);
+          x[bi][bj] = q;
+          remS[bi] -= q;
+          remD[bj] -= q;
+        }
+
+        for (let iter = 0; iter < 80; iter++) {
+          const u = Array(R).fill(null);
+          const v = Array(C).fill(null);
+          u[0] = 0;
+
+          let changed = true;
+          while (changed) {
+            changed = false;
+            for (let i = 0; i < R; i++) {
+              for (let j = 0; j < C; j++) {
+                if (x[i][j] > 1e-7) {
+                  if (u[i] !== null && v[j] === null) {
+                    v[j] = cArr[i][j] - u[i];
+                    changed = true;
+                  } else if (v[j] !== null && u[i] === null) {
+                    u[i] = cArr[i][j] - v[j];
+                    changed = true;
+                  }
+                }
+              }
+            }
+          }
+
+          for (let i = 0; i < R; i++) if (u[i] === null) u[i] = 0;
+          for (let j = 0; j < C; j++) if (v[j] === null) v[j] = 0;
+
+          let enterI = -1, enterJ = -1, mostNeg = -1e-7;
+          for (let i = 0; i < R; i++) {
+            for (let j = 0; j < C; j++) {
+              const reduced = cArr[i][j] - u[i] - v[j];
+              if (reduced < mostNeg) {
+                mostNeg = reduced;
+                enterI = i;
+                enterJ = j;
+              }
+            }
+          }
+
+          if (enterI === -1 || enterJ === -1) break;
+
+          const basisSet = new Set();
+          for (let i = 0; i < R; i++) {
+            for (let j = 0; j < C; j++) {
+              if (x[i][j] > 1e-7) basisSet.add(`${i},${j}`);
+            }
+          }
+
+          const cycle = findCycle(R, C, basisSet, enterI, enterJ);
+          if (!cycle || cycle.length < 4) break;
+
+          let minTheta = Infinity;
+          for (let k = 1; k < cycle.length; k += 2) {
+            const [ci, cj] = cycle[k];
+            if (x[ci][cj] < minTheta) minTheta = x[ci][cj];
+          }
+          if (!isFinite(minTheta) || minTheta <= 1e-9) break;
+
+          for (let k = 0; k < cycle.length; k++) {
+            const [ci, cj] = cycle[k];
+            if (k % 2 === 0) {
+              x[ci][cj] += minTheta;
+            } else {
+              x[ci][cj] = Math.max(0, x[ci][cj] - minTheta);
+            }
+          }
+        }
+
+        const uFinal = Array(R).fill(null);
+        const vFinal = Array(C).fill(null);
+        uFinal[0] = 0;
+        let prog = true;
+        while (prog) {
+          prog = false;
+          for (let i = 0; i < R; i++) {
+            for (let j = 0; j < C; j++) {
+              if (x[i][j] > 1e-7) {
+                if (uFinal[i] !== null && vFinal[j] === null) {
+                  vFinal[j] = cArr[i][j] - uFinal[i];
+                  prog = true;
+                } else if (vFinal[j] !== null && uFinal[i] === null) {
+                  uFinal[i] = cArr[i][j] - vFinal[j];
+                  prog = true;
+                }
+              }
+            }
+          }
+        }
+        for (let i = 0; i < R; i++) if (uFinal[i] === null) uFinal[i] = 0;
+        for (let j = 0; j < C; j++) if (vFinal[j] === null) vFinal[j] = 0;
+
+        let optCost = 0;
+        for (let i = 0; i < R; i++) {
+          for (let j = 0; j < C; j++) {
+            optCost += x[i][j] * cArr[i][j];
+          }
+        }
+
+        return { flow: x, cost: optCost, u: uFinal, v: vFinal, R, C, cArr };
+      }
+
+      function inspectOptimalModiCycle() {
+        const check = validateTransportInputs();
+        if (!check.valid) {
+          return { optimal: false, message: "Невалидни входове: коригирайте стойностите, преди да проверявате цикъла." };
+        }
+
+        const opt = computeOptimalTransportation();
+        const { flow: x, u, v, R, C, cArr } = opt;
+
+        let minReduced = Infinity;
+        let bestI = -1, bestJ = -1;
+        for (let i = 0; i < R; i++) {
+          for (let j = 0; j < C; j++) {
+            const red = cArr[i][j] - u[i] - v[j];
+            if (red < minReduced) {
+              minReduced = red;
+              bestI = i;
+              bestJ = j;
+            }
+          }
+        }
+
+        if (bestI === -1 || minReduced >= -1e-7) {
+          return {
+            optimal: true,
+            message: `Анализ на оптималното решение (Z* = ${opt.cost.toFixed(2)}): за всички клетки c̄_ij = c_ij − u_i − v_j ≥ 0 (най-малката е ${minReduced.toFixed(2)}). Няма подобряващ цикъл.`
+          };
+        }
+
+        const basisSet = new Set();
+        for (let i = 0; i < R; i++) {
+          for (let j = 0; j < C; j++) {
+            if (x[i][j] > 1e-7) basisSet.add(`${i},${j}`);
+          }
+        }
+
+        const cycle = findCycle(R, C, basisSet, bestI, bestJ);
+        if (!cycle || cycle.length < 4) {
+          return {
+            optimal: false,
+            message: `Анализ на оптималното решение: най-малката намалена цена е c̄(${bestI + 1},${bestJ + 1}) = ${minReduced.toFixed(2)}, но не е затворен цикъл по положителните базисни клетки (възможен изроден базис с по-малко от m+n−1 положителни потока).`
+          };
+        }
+
+        let theta = Infinity;
+        for (let k = 1; k < cycle.length; k += 2) {
+          const [ci, cj] = cycle[k];
+          if (x[ci][cj] < theta) theta = x[ci][cj];
+        }
+        const cycleStr = cycle.map(([ci, cj], idx) => `${idx % 2 === 0 ? "+" : "−"}(S${ci + 1},D${cj + 1})`).join(" → ");
+        return {
+          optimal: false,
+          message: `Анализ на оптималното решение: клетка (S${bestI + 1}, D${bestJ + 1}) с c̄ = ${minReduced.toFixed(2)}, θ = ${theta}. Цикъл: ${cycleStr}.`
+        };
+      }
+
+      function getDisplayedTpFlow() {
+        const tp = state.tp;
+        const check = validateTransportInputs();
+        if (!check.valid) {
+          return {
+            flow: Array.from({ length: tp.m }, () => Array(tp.n).fill(0)),
+            currentCell: null,
+            u: Array(tp.m).fill(0),
+            v: Array(tp.n).fill(0),
+            optCost: 0
+          };
+        }
+
+        const opt = computeOptimalTransportation();
+        if (tp.solvedMode) {
+          return {
+            flow: opt.flow,
+            currentCell: null,
+            u: opt.u,
+            v: opt.v,
+            optCost: opt.cost
+          };
+        }
+        const step = tp.steps[tp.stepIndex] || tp.steps[0];
+        return {
+          flow: step ? step.flow : Array.from({ length: tp.m }, () => Array(tp.n).fill(0)),
+          currentCell: step ? step.currentCell : null,
+          u: opt.u,
+          v: opt.v,
+          optCost: opt.cost
+        };
+      }
+
+      function renderTpAll() {
+        const tp = state.tp;
+        normalizeTpDimensions();
+        const check = validateTransportInputs();
+        const disp = getDisplayedTpFlow();
+
+        const valBox = document.getElementById("tpValidationBox");
+        if (!check.valid) {
+          valBox.className = "validation-msg visible";
+          valBox.textContent = check.errors.join(" ");
+        } else {
+          valBox.className = "validation-msg";
+          valBox.textContent = "";
+        }
+
+        const sumS = tp.supply.reduce((a, b) => a + (Number.isFinite(Number(b)) && Number(b) >= 0 ? Number(b) : 0), 0);
+        const sumD = tp.demand.reduce((a, b) => a + (Number.isFinite(Number(b)) && Number(b) >= 0 ? Number(b) : 0), 0);
+        const balEl = document.getElementById("tpBalanceInfo");
+
+        if (!check.valid) {
+          balEl.innerHTML = `<span class="badge warn">Има невалидни входове — изчисленията са спрени</span>`;
+        } else if (sumS === sumD) {
+          balEl.innerHTML = `<span class="badge ok">Балансирана задача: Предлагане = Търсене = ${sumS}</span>`;
+        } else if (sumS > sumD) {
+          balEl.innerHTML = `<span class="badge warn">Излишък на предлагане (+${sumS - sumD}): фиктивен потребител с търсене ${sumS - sumD}</span>`;
+        } else {
+          balEl.innerHTML = `<span class="badge warn">Дефицит на предлагане (+${sumD - sumS}): фиктивен доставчик с предложение ${sumD - sumS}</span>`;
+        }
+
+        const table = document.getElementById("tpMatrixTable");
+        let html = "<thead><tr><th>Доставчик \\ Потребител</th>";
+        for (let j = 0; j < tp.n; j++) {
+          html += `<th>D${j + 1}<br><span class="muted">Търс.: ${Number.isFinite(Number(tp.demand[j])) ? tp.demand[j] : "?"}</span></th>`;
+        }
+        html += "<th>Предлагане a<sub>i</sub></th></tr></thead><tbody>";
+
+        for (let i = 0; i < tp.m; i++) {
+          html += `<tr><th>S${i + 1}</th>`;
+          for (let j = 0; j < tp.n; j++) {
+            const fVal = disp.flow[i] && disp.flow[i][j] !== undefined ? disp.flow[i][j] : 0;
+            const isCurr = disp.currentCell && disp.currentCell[0] === i && disp.currentCell[1] === j;
+            const boxClass = isCurr ? "cell-box current" : (fVal > 0 ? "cell-box active-flow" : "cell-box");
+            const pillClass = fVal > 0 ? "flow-pill has-flow" : "flow-pill";
+            const cInv = check.invalidCosts.has(`${i},${j}`) ? " invalid-input" : "";
+            html += `<td>
+              <div class="${boxClass}">
+                <span class="${pillClass}">${Math.round(fVal * 100) / 100}</span>
+                <div class="cost-mini-row">
+                  <span>c:</span>
+                  <input type="number" step="any" class="cost-input${cInv}" data-r="${i}" data-c="${j}" value="${tp.costs[i][j]}" />
+                </div>
+              </div>
+            </td>`;
+          }
+          const sInv = check.invalidSupply.has(i) ? " invalid-input" : "";
+          html += `<td><input type="number" step="any" class="supply-input${sInv}" data-s="${i}" value="${tp.supply[i]}" /></td></tr>`;
+        }
+
+        html += "<tr><th>Търсене b<sub>j</sub></th>";
+        for (let j = 0; j < tp.n; j++) {
+          const dInv = check.invalidDemand.has(j) ? " invalid-input" : "";
+          html += `<td><input type="number" step="any" class="supply-input${dInv}" data-d="${j}" value="${tp.demand[j]}" /></td>`;
+        }
+        html += `<td><strong>${sumS} / ${sumD}</strong></td></tr></tbody>`;
+        table.innerHTML = html;
+
+        table.querySelectorAll("input.cost-input").forEach((inp) => {
+          inp.addEventListener("change", (e) => {
+            const r = Number(e.target.dataset.r);
+            const c = Number(e.target.dataset.c);
+            tp.costs[r][c] = parseFinite(e.target.value, NaN);
+            resetTpCycleInfoBox();
+            tp.solvedMode = false;
+            buildTpSteps();
+            renderTpAll();
+          });
+        });
+
+        table.querySelectorAll("input.supply-input[data-s]").forEach((inp) => {
+          inp.addEventListener("change", (e) => {
+            const r = Number(e.target.dataset.s);
+            tp.supply[r] = parseFinite(e.target.value, NaN);
+            resetTpCycleInfoBox();
+            tp.solvedMode = false;
+            buildTpSteps();
+            renderTpAll();
+          });
+        });
+
+        table.querySelectorAll("input.supply-input[data-d]").forEach((inp) => {
+          inp.addEventListener("change", (e) => {
+            const c = Number(e.target.dataset.d);
+            tp.demand[c] = parseFinite(e.target.value, NaN);
+            resetTpCycleInfoBox();
+            tp.solvedMode = false;
+            buildTpSteps();
+            renderTpAll();
+          });
+        });
+
+        let curCost = 0;
+        for (let i = 0; i < tp.m; i++) {
+          for (let j = 0; j < tp.n; j++) {
+            const fVal = disp.flow[i] && disp.flow[i][j] !== undefined ? disp.flow[i][j] : 0;
+            const cVal = Number.isFinite(Number(tp.costs[i][j])) ? Number(tp.costs[i][j]) : 0;
+            curCost += fVal * cVal;
+          }
+        }
+
+        document.getElementById("tpCurrentCost").textContent = check.valid ? curCost.toFixed(2) : "—";
+        document.getElementById("tpOptimalCost").textContent = check.valid ? disp.optCost.toFixed(2) : "—";
+        document.getElementById("tpStepCounter").textContent = !check.valid
+          ? "—"
+          : (tp.solvedMode ? "Оптимум" : `${tp.stepIndex} / ${Math.max(0, tp.steps.length - 1)}`);
+
+        document.getElementById("tpPrevBtn").disabled = !check.valid || tp.solvedMode || tp.stepIndex <= 0;
+        document.getElementById("tpNextBtn").disabled = !check.valid || tp.solvedMode || tp.stepIndex >= tp.steps.length - 1;
+        document.getElementById("tpSolveBtn").disabled = !check.valid;
+        document.getElementById("tpAnimateBtn").disabled = !check.valid;
+        document.getElementById("tpCycleBtn").disabled = !check.valid;
+
+        const banner = document.getElementById("tpStatusBanner");
+        if (!check.valid) {
+          banner.className = "status-banner error";
+          banner.textContent = "Въведени са невалидни стойности. Проверете маркираните полета.";
+        } else if (tp.solvedMode) {
+          banner.className = "status-banner solved";
+          banner.textContent = `Изчислено е базисното оптимално разпределение с разход Z* = ${disp.optCost.toFixed(2)}.`;
+        } else if (tp.stepIndex > 0) {
+          banner.className = "status-banner stepping";
+          banner.textContent = tp.steps[tp.stepIndex].description;
+        } else {
+          banner.className = "status-banner";
+          banner.textContent = tp.steps[0] ? tp.steps[0].description : "Готово.";
+        }
+
+        const terms = [];
+        for (let i = 0; i < tp.m; i++) {
+          for (let j = 0; j < tp.n; j++) {
+            terms.push(`${tp.costs[i][j]}·x_${i + 1}${j + 1}`);
+          }
+        }
+        const sConstr = Array.from({ length: tp.m }, (_, i) => {
+          const rowVars = Array.from({ length: tp.n }, (_, j) => `x_${i + 1}${j + 1}`).join(" + ");
+          return `  ${rowVars} <= ${tp.supply[i]}   (S${i + 1})`;
+        }).join("\n");
+        const dConstr = Array.from({ length: tp.n }, (_, j) => {
+          const colVars = Array.from({ length: tp.m }, (_, i) => `x_${i + 1}${j + 1}`).join(" + ");
+          return `  ${colVars} >= ${tp.demand[j]}   (D${j + 1})`;
+        }).join("\n");
+
+        document.getElementById("tpLpFormulation").textContent =
+          `min Z = ${terms.join(" + ")}\nпри ограничения:\n${sConstr}\n${dConstr}\n  x_ij >= 0`;
+
+        const uReal = disp.u.slice(0, tp.m).map((val, idx) => `u_${idx + 1} = ${val}`).join(",  ");
+        const vReal = disp.v.slice(0, tp.n).map((val, idx) => `v_${idx + 1} = ${val}`).join(",  ");
+        document.getElementById("tpPotentialsBox").innerHTML =
+          `<p class="muted" style="margin:8px 0 0; font-family: var(--mono);">Потенциали (за оптималното решение): ${uReal}<br>${vReal}</p>`;
+
+        renderTpNetworkSvg(disp);
+      }
+
+      function renderTpNetworkSvg(disp) {
+        const tp = state.tp;
+        const svg = document.getElementById("tpNetworkSvg");
+        const tipBar = document.getElementById("tpTooltipBar");
+        const W = 640, H = 430;
+        const leftX = 115, rightX = 525;
+
+        const sPositions = Array.from({ length: tp.m }, (_, i) => ({
+          x: leftX,
+          y: ((i + 1) / (tp.m + 1)) * (H - 50) + 25
+        }));
+
+        const dPositions = Array.from({ length: tp.n }, (_, j) => ({
+          x: rightX,
+          y: ((j + 1) / (tp.n + 1)) * (H - 50) + 25
+        }));
+
+        let maxFlow = 1;
+        for (let i = 0; i < tp.m; i++) {
+          for (let j = 0; j < tp.n; j++) {
+            const f = disp.flow[i] && disp.flow[i][j] ? disp.flow[i][j] : 0;
+            if (f > maxFlow) maxFlow = f;
+          }
+        }
+
+        let parts = [];
+        parts.push(`<defs>
+          <marker id="arrowActive" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#0f766e" />
+          </marker>
+          <marker id="arrowIdle" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
+            <path d="M0,0 L0,5 L6,2.5 z" fill="#cbd5e1" />
+          </marker>
+        </defs>`);
+
+        for (let i = 0; i < tp.m; i++) {
+          for (let j = 0; j < tp.n; j++) {
+            const f = disp.flow[i] && disp.flow[i][j] ? disp.flow[i][j] : 0;
+            const cVal = Number.isFinite(Number(tp.costs[i][j])) ? Number(tp.costs[i][j]) : 0;
+            const isCurr = disp.currentCell && disp.currentCell[0] === i && disp.currentCell[1] === j;
+            const hasFlow = f > 1e-6;
+            const strokeW = hasFlow ? 2 + (f / maxFlow) * 7 : 1.2;
+            const strokeColor = isCurr ? "#b45309" : (hasFlow ? "#0f766e" : "#cbd5e1");
+            const pulseClass = tp.animating && hasFlow && !prefersReducedMotion() ? "anim-pulse" : "";
+
+            const p1 = sPositions[i];
+            const p2 = dPositions[j];
+
+            parts.push(`<line x1="${p1.x + 28}" y1="${p1.y}" x2="${p2.x - 28}" y2="${p2.y}"
+              stroke="${strokeColor}" stroke-width="${strokeW.toFixed(1)}"
+              marker-end="url(#${hasFlow ? "arrowActive" : "arrowIdle"})"
+              class="${pulseClass}" style="cursor:pointer;"
+              data-info="Маршрут S${i + 1} → D${j + 1}: поток x = ${f}, единичен разход c = ${cVal}, разход по ребро = ${(f * cVal).toFixed(2)}" />`);
+
+            if (hasFlow || isCurr) {
+              const mx = (p1.x + p2.x) / 2 + ((i - j) * 14);
+              const my = (p1.y + p2.y) / 2 - 6;
+              parts.push(`<rect x="${mx - 26}" y="${my - 10}" width="52" height="18" rx="5" fill="#ffffff" stroke="${strokeColor}" stroke-width="1" />`);
+              parts.push(`<text x="${mx}" y="${my + 3}" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="${strokeColor}">${f} (c:${cVal})</text>`);
+            }
+          }
+        }
+
+        sPositions.forEach((pos, i) => {
+          parts.push(`<g style="cursor:pointer;" data-info="Доставчик S${i + 1}: предложение a_${i + 1} = ${tp.supply[i]}, потенциал u_${i + 1} = ${disp.u[i] ?? 0}">
+            <circle cx="${pos.x}" cy="${pos.y}" r="26" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" />
+            <text x="${pos.x}" y="${pos.y - 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">S${i + 1}</text>
+            <text x="${pos.x}" y="${pos.y + 13}" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e40af">a=${tp.supply[i]}</text>
+          </g>`);
+        });
+
+        dPositions.forEach((pos, j) => {
+          parts.push(`<g style="cursor:pointer;" data-info="Потребител D${j + 1}: търсене b_${j + 1} = ${tp.demand[j]}, потенциал v_${j + 1} = ${disp.v[j] ?? 0}">
+            <circle cx="${pos.x}" cy="${pos.y}" r="26" fill="#ccfbf1" stroke="#0f766e" stroke-width="2" />
+            <text x="${pos.x}" y="${pos.y - 2}" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">D${j + 1}</text>
+            <text x="${pos.x}" y="${pos.y + 13}" text-anchor="middle" font-size="10" font-family="monospace" fill="#0f766e">b=${tp.demand[j]}</text>
+          </g>`);
+        });
+
+        svg.innerHTML = parts.join("");
+        svg.querySelectorAll("[data-info]").forEach((el) => {
+          el.addEventListener("mouseenter", () => {
+            tipBar.textContent = el.getAttribute("data-info");
+          });
+        });
+      }
+
+      function stopTpAnimation() {
+        const tp = state.tp;
+        tp.animating = false;
+        if (tp.animTimer) {
+          clearInterval(tp.animTimer);
+          tp.animTimer = null;
+        }
+        const btn = document.getElementById("tpAnimateBtn");
+        if (btn) btn.textContent = "Анимация: Изкл.";
+      }
+
+      function toggleTpAnimation() {
+        const tp = state.tp;
+        if (!validateTransportInputs().valid) return;
+        if (prefersReducedMotion()) {
+          stopTpAnimation();
+          tp.solvedMode = true;
+          tp.stepIndex = Math.max(0, tp.steps.length - 1);
+          renderTpAll();
+          return;
+        }
+        if (tp.animating) {
+          stopTpAnimation();
+          renderTpAll();
+          return;
+        }
+        tp.animating = true;
+        tp.solvedMode = false;
+        tp.stepIndex = 0;
+        const btn = document.getElementById("tpAnimateBtn");
+        if (btn) btn.textContent = "Анимация: Вкл.";
+
+        tp.animTimer = setInterval(() => {
+          if (prefersReducedMotion()) {
+            tp.solvedMode = true;
+            stopTpAnimation();
+            renderTpAll();
+            return;
+          }
+          if (tp.stepIndex < tp.steps.length - 1) {
+            tp.stepIndex += 1;
+            renderTpAll();
+          } else {
+            tp.solvedMode = true;
+            stopTpAnimation();
+            renderTpAll();
+          }
+        }, 750);
+        renderTpAll();
+      }
+
+      function solveMatrixGame2x2() {
+        const g = state.game;
+        const a11 = Number(g.a11), a12 = Number(g.a12);
+        const a21 = Number(g.a21), a22 = Number(g.a22);
+
+        const rowMins = [Math.min(a11, a12), Math.min(a21, a22)];
+        const colMaxs = [Math.max(a11, a21), Math.max(a12, a22)];
+        const maximin = Math.max(rowMins[0], rowMins[1]);
+        const minimax = Math.min(colMaxs[0], colMaxs[1]);
+
+        let pStar = 0.5;
+        const denomP = (a11 - a12 - a21 + a22);
+        if (Math.abs(denomP) > 1e-9) {
+          pStar = (a22 - a12) / denomP;
+          pStar = Math.max(0, Math.min(1, pStar));
+        } else {
+          pStar = rowMins[0] >= rowMins[1] ? 1 : 0;
+        }
+
+        let qStar = 0.5;
+        if (Math.abs(denomP) > 1e-9) {
+          qStar = (a22 - a21) / denomP;
+          qStar = Math.max(0, Math.min(1, qStar));
+        } else {
+          qStar = a12 <= a11 ? 1 : 0;
+        }
+
+        const eCol1AtPStar = pStar * a11 + (1 - pStar) * a21;
+        const eCol2AtPStar = pStar * a12 + (1 - pStar) * a22;
+        const vStar = Math.min(eCol1AtPStar, eCol2AtPStar);
+
+        return {
+          pStar,
+          qStar,
+          vStar,
+          hasPureSaddle: Math.abs(maximin - minimax) < 1e-9,
+          maximin,
+          minimax
+        };
+      }
+
+      function applyGamePreset(name) {
+        const g = state.game;
+        if (name === "random") {
+          g.a11 = -4 + Math.floor(Math.random() * 13);
+          g.a12 = -4 + Math.floor(Math.random() * 13);
+          g.a21 = -4 + Math.floor(Math.random() * 13);
+          g.a22 = -4 + Math.floor(Math.random() * 13);
+        } else {
+          const pr = GAME_PRESETS[name] || GAME_PRESETS.market;
+          g.a11 = pr.a11;
+          g.a12 = pr.a12;
+          g.a21 = pr.a21;
+          g.a22 = pr.a22;
+        }
+        g.solved = false;
+        stopGameAnimation();
+        renderGameAll();
+      }
+
+      function renderGameAll() {
+        const g = state.game;
+        const check = validateGameInputs();
+        const valBox = document.getElementById("gameValidationBox");
+        if (!check.valid) {
+          valBox.className = "validation-msg visible";
+          valBox.textContent = check.errors.join(" ");
+        } else {
+          valBox.className = "validation-msg";
+          valBox.textContent = "";
+        }
+
+        const tbl = document.getElementById("gameMatrixTable");
+        tbl.innerHTML = `
+          <thead>
+            <tr>
+              <th>Играч А \\ Играч Б</th>
+              <th>Стратегия Б1 (q)</th>
+              <th>Стратегия Б2 (1−q)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Стратегия А1 (p)</th>
+              <td><input type="number" step="any" id="gInp11" class="cost-input${check.invalidKeys.has("a11") ? " invalid-input" : ""}" value="${g.a11}" /></td>
+              <td><input type="number" step="any" id="gInp12" class="cost-input${check.invalidKeys.has("a12") ? " invalid-input" : ""}" value="${g.a12}" /></td>
+            </tr>
+            <tr>
+              <th>Стратегия А2 (1−p)</th>
+              <td><input type="number" step="any" id="gInp21" class="cost-input${check.invalidKeys.has("a21") ? " invalid-input" : ""}" value="${g.a21}" /></td>
+              <td><input type="number" step="any" id="gInp22" class="cost-input${check.invalidKeys.has("a22") ? " invalid-input" : ""}" value="${g.a22}" /></td>
+            </tr>
+          </tbody>
+        `;
+
+        [["gInp11", "a11"], ["gInp12", "a12"], ["gInp21", "a21"], ["gInp22", "a22"]].forEach(([id, key]) => {
+          document.getElementById(id).addEventListener("change", (e) => {
+            g[key] = parseFinite(e.target.value, NaN);
+            g.solved = false;
+            renderGameAll();
+          });
+        });
+
+        document.getElementById("gameSolveBtn").disabled = !check.valid;
+        document.getElementById("gameAnimateBtn").disabled = !check.valid;
+
+        if (!check.valid) {
+          document.getElementById("gameStatusBanner").className = "status-banner error";
+          document.getElementById("gameStatusBanner").textContent = "Коригирайте невалидните печалби или вероятността p ∈ [0, 1].";
+          return;
+        }
+
+        const sol = solveMatrixGame2x2();
+        const p = Number(g.p);
+        const expGivenQStar = p * (sol.qStar * g.a11 + (1 - sol.qStar) * g.a12) +
+          (1 - p) * (sol.qStar * g.a21 + (1 - sol.qStar) * g.a22);
+
+        document.getElementById("gamePSlider").value = String(p);
+        document.getElementById("gamePReadout").textContent = p.toFixed(2);
+        document.getElementById("gameQReadout").textContent = `Оптимално q* (Б1): ${sol.qStar.toFixed(2)}`;
+
+        document.getElementById("gameValueStar").textContent = sol.vStar.toFixed(2);
+        document.getElementById("gamePStar").textContent = sol.pStar.toFixed(2);
+        document.getElementById("gameQStar").textContent = sol.qStar.toFixed(2);
+        document.getElementById("gameExpectedVal").textContent = expGivenQStar.toFixed(2);
+
+        document.getElementById("gameLpBox").textContent =
+          `max v\nпри:\n  ${g.a11}·p + ${g.a21}·(1 − p) >= v   (срещу Б1)\n  ${g.a12}·p + ${g.a22}·(1 − p) >= v   (срещу Б2)\n  0 <= p <= 1`;
+
+        const banner = document.getElementById("gameStatusBanner");
+        if (g.solved) {
+          banner.className = "status-banner solved";
+          banner.textContent = `Решение: стойност на играта v* = ${sol.vStar.toFixed(2)} при p* = ${sol.pStar.toFixed(2)} и q* = ${sol.qStar.toFixed(2)}.`;
+        } else {
+          banner.className = "status-banner stepping";
+          banner.textContent = `Текущо p = ${p.toFixed(2)} (1−p = ${(1 - p).toFixed(2)}). Очаквана печалба при q* = ${sol.qStar.toFixed(2)} е ${expGivenQStar.toFixed(2)}.`;
+        }
+
+        const expPlayerA_Col1 = p * g.a11 + (1 - p) * g.a21;
+        const expPlayerA_Col2 = p * g.a12 + (1 - p) * g.a22;
+        const expPlayerA_MixedB = p * (sol.qStar * g.a11 + (1 - sol.qStar) * g.a12) +
+          (1 - p) * (sol.qStar * g.a21 + (1 - sol.qStar) * g.a22);
+        const expPlayerB_MixedB = -expPlayerA_MixedB;
+
+        const sumTbl = document.getElementById("gamePayoffSummaryTable");
+        if (sumTbl) {
+          sumTbl.innerHTML = `
+            <thead>
+              <tr>
+                <th>Сценарий</th>
+                <th>Очаквана печалба (Играч А)</th>
+                <th>Очаквана печалба (Играч Б, нулева сума)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>При p = ${p.toFixed(2)} и чиста стратегия Б1</td>
+                <td><strong>${expPlayerA_Col1.toFixed(2)}</strong></td>
+                <td>${(-expPlayerA_Col1).toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td>При p = ${p.toFixed(2)} и чиста стратегия Б2</td>
+                <td><strong>${expPlayerA_Col2.toFixed(2)}</strong></td>
+                <td>${(-expPlayerA_Col2).toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td>При p = ${p.toFixed(2)} и равновесно q* = ${sol.qStar.toFixed(2)}</td>
+                <td><strong>${expPlayerA_MixedB.toFixed(2)}</strong></td>
+                <td>${expPlayerB_MixedB.toFixed(2)}</td>
+              </tr>
+            </tbody>
+          `;
+        }
+
+        renderGamePayoffSvg(sol);
+      }
+
+      function renderGamePayoffSvg(sol) {
+        const g = state.game;
+        const svg = document.getElementById("gamePayoffSvg");
+        const tipBar = document.getElementById("gameTooltipBar");
+
+        const W = 640, H = 410;
+        const padL = 56, padR = 24, padT = 24, padB = 46;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const y0Col1 = Number(g.a21), y1Col1 = Number(g.a11);
+        const y0Col2 = Number(g.a22), y1Col2 = Number(g.a12);
+
+        const allVals = [y0Col1, y1Col1, y0Col2, y1Col2, sol.vStar, 0];
+        let minY = Math.min.apply(null, allVals);
+        let maxY = Math.max.apply(null, allVals);
+        if (Math.abs(maxY - minY) < 1e-6) {
+          minY -= 1;
+          maxY += 1;
+        }
+        const padYVal = (maxY - minY) * 0.14;
+        minY -= padYVal;
+        maxY += padYVal;
+
+        const xOfP = (pVal) => padL + pVal * plotW;
+        const yOfVal = (vVal) => padT + ((maxY - vVal) / (maxY - minY)) * plotH;
+
+        const x0 = xOfP(0), x1 = xOfP(1);
+        const yC1_0 = yOfVal(y0Col1), yC1_1 = yOfVal(y1Col1);
+        const yC2_0 = yOfVal(y0Col2), yC2_1 = yOfVal(y1Col2);
+
+        const pMid = 0.5;
+        const minAt0 = Math.min(y0Col1, y0Col2);
+        const minAtMid = Math.min(0.5 * (y0Col1 + y1Col1), 0.5 * (y0Col2 + y1Col2));
+        const minAt1 = Math.min(y1Col1, y1Col2);
+
+        const pCurr = Number(g.p);
+        const xCurr = xOfP(pCurr);
+        const valCurrC1 = pCurr * y1Col1 + (1 - pCurr) * y0Col1;
+        const valCurrC2 = pCurr * y1Col2 + (1 - pCurr) * y0Col2;
+        const valCurrMin = Math.min(valCurrC1, valCurrC2);
+
+        const xStar = xOfP(sol.pStar);
+        const yStar = yOfVal(sol.vStar);
+
+        const parts = [];
+        parts.push(`<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.5" />`);
+        parts.push(`<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.5" />`);
+
+        [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
+          const px = xOfP(t);
+          parts.push(`<line x1="${px}" y1="${padT + plotH}" x2="${px}" y2="${padT + plotH + 5}" stroke="#64748b" />`);
+          parts.push(`<text x="${px}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" fill="#475569">${t.toFixed(2)}</text>`);
+        });
+        parts.push(`<text x="${padL + plotW / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Вероятност p (избор на стратегия А1)</text>`);
+
+        [minY, 0, maxY].forEach((yv) => {
+          const py = yOfVal(yv);
+          if (py >= padT && py <= padT + plotH) {
+            parts.push(`<line x1="${padL}" y1="${py}" x2="${padL + plotW}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="4 4" />`);
+            parts.push(`<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="10" font-family="monospace" fill="#475569">${yv.toFixed(1)}</text>`);
+          }
+        });
+
+        parts.push(`<line x1="${x0}" y1="${yC1_0}" x2="${x1}" y2="${yC1_1}" stroke="#1d4ed8" stroke-width="2.5" />`);
+        parts.push(`<text x="${x1 - 4}" y="${yC1_1 - 7}" text-anchor="end" font-size="11" font-weight="700" fill="#1d4ed8">При Б1</text>`);
+
+        parts.push(`<line x1="${x0}" y1="${yC2_0}" x2="${x1}" y2="${yC2_1}" stroke="#7c3aed" stroke-width="2.5" />`);
+        parts.push(`<text x="${x1 - 4}" y="${yC2_1 - 7}" text-anchor="end" font-size="11" font-weight="700" fill="#7c3aed">При Б2</text>`);
+
+        parts.push(`<polyline fill="none" stroke="#0f766e" stroke-width="3.2" points="${x0},${yOfVal(minAt0)} ${xOfP(pMid)},${yOfVal(minAtMid)} ${x1},${yOfVal(minAt1)}" />`);
+
+        parts.push(`<line x1="${xCurr}" y1="${padT}" x2="${xCurr}" y2="${padT + plotH}" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5 3" />`);
+        parts.push(`<circle cx="${xCurr}" cy="${yOfVal(valCurrMin)}" r="6" fill="#b45309" stroke="#fff" stroke-width="1.5" />`);
+
+        const rStar = g.solved ? 8.5 : 6.5;
+        parts.push(`<circle cx="${xStar}" cy="${yStar}" r="${rStar}" fill="#15803d" stroke="#ffffff" stroke-width="2" />`);
+        parts.push(`<text x="${xStar + 8}" y="${yStar - 8}" font-size="11" font-weight="700" fill="#15803d">Оптимум (${sol.pStar.toFixed(2)}, ${sol.vStar.toFixed(2)})</text>`);
+
+        svg.innerHTML = parts.join("");
+        tipBar.textContent = `При p = ${pCurr.toFixed(2)}: печалба срещу Б1 е ${valCurrC1.toFixed(2)}, срещу Б2 е ${valCurrC2.toFixed(2)}, гарантирана печалба min = ${valCurrMin.toFixed(2)}.`;
+      }
+
+      function stopGameAnimation() {
+        const g = state.game;
+        g.animating = false;
+        if (g.animFrame) {
+          cancelAnimationFrame(g.animFrame);
+          g.animFrame = null;
+        }
+        const btn = document.getElementById("gameAnimateBtn");
+        if (btn) btn.textContent = "Анимация: Изкл.";
+      }
+
+      function toggleGameAnimation() {
+        const g = state.game;
+        if (!validateGameInputs().valid) return;
+        if (prefersReducedMotion()) {
+          stopGameAnimation();
+          const sol = solveMatrixGame2x2();
+          g.p = sol.pStar;
+          g.solved = true;
+          renderGameAll();
+          return;
+        }
+        if (g.animating) {
+          stopGameAnimation();
+          renderGameAll();
+          return;
+        }
+        g.animating = true;
+        g.p = 0;
+        const btn = document.getElementById("gameAnimateBtn");
+        if (btn) btn.textContent = "Анимация: Вкл.";
+
+        let lastTs = null;
+        const tick = (ts) => {
+          if (!g.animating) return;
+          if (prefersReducedMotion()) {
+            const sol = solveMatrixGame2x2();
+            g.p = sol.pStar;
+            g.solved = true;
+            stopGameAnimation();
+            renderGameAll();
+            return;
+          }
+          if (lastTs === null) lastTs = ts;
+          const dt = (ts - lastTs) / 1000;
+          lastTs = ts;
+          g.p = Math.min(1, Number(g.p) + dt * 0.45);
+          renderGameAll();
+          if (g.p < 1) {
+            g.animFrame = requestAnimationFrame(tick);
+          } else {
+            g.solved = true;
+            stopGameAnimation();
+            renderGameAll();
+          }
+        };
+        g.animFrame = requestAnimationFrame(tick);
+      }
+
+      function setupTabs() {
+        const btnTp = document.getElementById("tabBtnTransport");
+        const btnGm = document.getElementById("tabBtnGame");
+        const panTp = document.getElementById("panelTransport");
+        const panGm = document.getElementById("panelGame");
+
+        btnTp.addEventListener("click", () => {
+          state.activeTab = "transport";
+          btnTp.classList.add("active");
+          btnTp.setAttribute("aria-selected", "true");
+          btnGm.classList.remove("active");
+          btnGm.setAttribute("aria-selected", "false");
+          panTp.classList.add("active");
+          panGm.classList.remove("active");
+        });
+
+        btnGm.addEventListener("click", () => {
+          state.activeTab = "game";
+          btnGm.classList.add("active");
+          btnGm.setAttribute("aria-selected", "true");
+          btnTp.classList.remove("active");
+          btnTp.setAttribute("aria-selected", "false");
+          panGm.classList.add("active");
+          panTp.classList.remove("active");
+          renderGameAll();
+        });
+      }
+
+      function bindControls() {
+        document.getElementById("tpSuppliersCount").addEventListener("change", (e) => {
+          state.tp.m = Number(e.target.value);
+          resetTpCycleInfoBox();
+          normalizeTpDimensions();
+          stopTpAnimation();
+          state.tp.solvedMode = false;
+          buildTpSteps();
+          renderTpAll();
+        });
+
+        document.getElementById("tpConsumersCount").addEventListener("change", (e) => {
+          state.tp.n = Number(e.target.value);
+          resetTpCycleInfoBox();
+          normalizeTpDimensions();
+          stopTpAnimation();
+          state.tp.solvedMode = false;
+          buildTpSteps();
+          renderTpAll();
+        });
+
+        document.getElementById("tpPreset").addEventListener("change", (e) => {
+          resetTpCycleInfoBox();
+          applyTpPreset(e.target.value);
+        });
+
+        document.getElementById("tpMethod").addEventListener("change", (e) => {
+          resetTpCycleInfoBox();
+          state.tp.method = e.target.value;
+          stopTpAnimation();
+          state.tp.solvedMode = false;
+          state.tp.stepIndex = 0;
+          buildTpSteps();
+          renderTpAll();
+        });
+
+        document.getElementById("tpPrevBtn").addEventListener("click", () => {
+          stopTpAnimation();
+          state.tp.solvedMode = false;
+          if (state.tp.stepIndex > 0) state.tp.stepIndex -= 1;
+          renderTpAll();
+        });
+
+        document.getElementById("tpNextBtn").addEventListener("click", () => {
+          stopTpAnimation();
+          state.tp.solvedMode = false;
+          if (state.tp.stepIndex < state.tp.steps.length - 1) state.tp.stepIndex += 1;
+          renderTpAll();
+        });
+
+        document.getElementById("tpSolveBtn").addEventListener("click", () => {
+          if (!validateTransportInputs().valid) return;
+          stopTpAnimation();
+          state.tp.solvedMode = true;
+          renderTpAll();
+        });
+
+        document.getElementById("tpResetBtn").addEventListener("click", () => {
+          resetTpCycleInfoBox();
+          stopTpAnimation();
+          state.tp.solvedMode = false;
+          state.tp.stepIndex = 0;
+          buildTpSteps();
+          renderTpAll();
+        });
+
+        document.getElementById("tpCycleBtn").addEventListener("click", () => {
+          stopTpAnimation();
+          const info = inspectOptimalModiCycle();
+          const box = document.getElementById("tpCycleInfoBox");
+          if (box) box.textContent = info.message;
+        });
+
+        document.getElementById("tpAnimateBtn").addEventListener("click", () => {
+          toggleTpAnimation();
+        });
+
+        document.getElementById("gamePreset").addEventListener("change", (e) => {
+          applyGamePreset(e.target.value);
+        });
+
+        document.getElementById("gameSolveBtn").addEventListener("click", () => {
+          if (!validateGameInputs().valid) return;
+          stopGameAnimation();
+          const sol = solveMatrixGame2x2();
+          state.game.p = sol.pStar;
+          state.game.solved = true;
+          renderGameAll();
+        });
+
+        document.getElementById("gameResetBtn").addEventListener("click", () => {
+          stopGameAnimation();
+          state.game.p = 0.5;
+          state.game.solved = false;
+          renderGameAll();
+        });
+
+        document.getElementById("gameAnimateBtn").addEventListener("click", () => {
+          toggleGameAnimation();
+        });
+
+        document.getElementById("gamePSlider").addEventListener("input", (e) => {
+          stopGameAnimation();
+          const val = parseFinite(e.target.value, 0.5);
+          state.game.p = Number.isFinite(val) ? Math.max(0, Math.min(1, val)) : 0.5;
+          state.game.solved = false;
+          renderGameAll();
+        });
+      }
+
+      setupTabs();
+      bindControls();
+      buildTpSteps();
+      renderTpAll();
+      renderGameAll();
+    })();
+  </script>
+</body>
+</html>
