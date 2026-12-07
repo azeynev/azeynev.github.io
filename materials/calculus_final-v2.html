@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Производни, интеграли и фундаменталната теорема на анализа — Лаборатория</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elev: #111827;
+      --card: rgba(17, 24, 39, 0.88);
+      --surface-2: #172033;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-2: #34d399;
+      --accent-2-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --math: "Cambria Math", "Times New Roman", Georgia, serif;
+    }
+
+    body.theme-light {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: rgba(255, 255, 255, 0.94);
+      --surface-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.24);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --accent-2: #059669;
+      --accent-2-soft: rgba(5, 150, 105, 0.1);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.1);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.1);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(920px 440px at 14% -6%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(780px 400px at 92% 0%, rgba(52, 211, 153, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.58;
+      min-height: 100vh;
+    }
+
+    body.theme-light {
+      background:
+        radial-gradient(920px 440px at 14% -6%, rgba(2, 132, 199, 0.08), transparent 60%),
+        radial-gradient(780px 400px at 92% 0%, rgba(5, 150, 105, 0.07), transparent 60%),
+        var(--bg);
+    }
+
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 22px 18px 56px;
+    }
+
+    header.hero {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.42rem, 2.4vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 860px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tab-btn:focus-visible,
+    button.btn:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.03fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.16rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .card h3 {
+      margin: 14px 0 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    label.inline-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    select, input[type="number"] {
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 9px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    input[type="number"].num-input {
+      width: 78px;
+      font-family: var(--mono);
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 6px;
+    }
+
+    input[type="number"].invalid-input {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    button.btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 650;
+      font-size: 0.85rem;
+      padding: 8px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    button.btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    button.btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    button.btn-solve {
+      background: linear-gradient(135deg, var(--accent-2), #059669);
+      border-color: transparent;
+      color: #06281e;
+      font-weight: 750;
+    }
+
+    body.theme-light button.btn-solve {
+      color: #ffffff;
+    }
+
+    .status-banner {
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .status-banner.solved {
+      background: var(--accent-2-soft);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--accent-2);
+    }
+
+    .status-banner.stepping {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+
+    .status-banner.error {
+      background: var(--rose-soft);
+      border-color: rgba(251, 113, 133, 0.4);
+      color: var(--rose);
+    }
+
+    .validation-msg {
+      margin: 6px 0 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--rose-soft);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      color: var(--rose);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .validation-msg.visible { display: block; }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .kpi .kpi-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    .kpi .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    pre.formula-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      margin: 8px 0 0;
+      color: var(--text);
+    }
+
+    .svg-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-elev);
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .tooltip-bar {
+      margin-top: 8px;
+      padding: 9px 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: var(--text);
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+    }
+
+    .math-expr {
+      font-family: var(--math);
+      font-style: italic;
+      font-size: 1.02rem;
+      padding: 0 2px;
+    }
+
+    .slider-readout {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 54px;
+      display: inline-block;
+    }
+
+    .table-wrap { overflow-x: auto; margin: 10px 0; }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: center;
+      font-family: var(--mono);
+    }
+
+    table.data-table th {
+      background: var(--surface-2);
+      font-family: var(--sans);
+      font-weight: 700;
+    }
+
+    .synthesis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 14px;
+    }
+
+    .synthesis-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+
+    .synthesis-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      color: var(--accent);
+    }
+
+    .synthesis-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .export-drawer {
+      margin-top: 12px;
+      display: none;
+    }
+
+    .export-drawer.open { display: block; }
+
+    footer.app-footer {
+      margin-top: 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">Математически анализ · Диференциално и интегрално смятане</div>
+          <h1>Производни, интеграли и фундаменталната теорема на анализа</h1>
+          <p class="subtitle">
+            Интерактивна лаборатория за <strong>локалното поведение и производната <span class="math-expr">f'(x<sub>0</sub>)</span></strong>,
+            <strong>определения интеграл на Риман и сходимостта на сумите <span class="math-expr">S<sub>n</sub></span></strong>,
+            и натрупването през <strong>интегралната функция <span class="math-expr">F(x) = ∫<sub>a</sub><sup>x</sup> f(t) dt</span></strong>.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn" id="themeToggleBtn">Светла тема</button>
+          <button type="button" class="btn" id="exportReportBtn" aria-expanded="false" aria-controls="exportDrawer">Експорт на отчет (JSON)</button>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Раздели по математически анализ">
+        <button type="button" class="tab-btn active" id="tabBtnDeriv" role="tab" aria-selected="true" data-tab="deriv">
+          1. Производна и локална линеаризация
+        </button>
+        <button type="button" class="tab-btn" id="tabBtnIntegral" role="tab" aria-selected="false" data-tab="integral">
+          2. Интеграл на Риман и функция F(x)
+        </button>
+        <button type="button" class="tab-btn" id="tabBtnFtc" role="tab" aria-selected="false" data-tab="ftc">
+          3. Фундаментална теорема и синтеза
+        </button>
+      </nav>
+
+      <div id="exportDrawer" class="export-drawer">
+        <pre class="formula-box" id="exportJsonBox"></pre>
+      </div>
+    </header>
+
+    <section id="panelDeriv" class="panel active" role="tabpanel" aria-labelledby="tabBtnDeriv">
+      <div id="derivStatusBanner" class="status-banner" role="status" aria-live="polite">
+        Наблюдавайте как секущата през (x₀, f(x₀)) и (x₀ + h, f(x₀ + h)) клони към допирателната при h → 0.
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h2>Диференциалност, линеаризация и грешка <span class="math-expr">E<sub>L</sub></span></h2>
+            <p class="muted">
+              Локалната линеаризация <span class="math-expr">L(x) = f(x<sub>0</sub>) + f'(x<sub>0</sub>)(x − x<sub>0</sub>)</span>
+              приближава <span class="math-expr">f(x)</span> в околност на <span class="math-expr">x<sub>0</sub></span> с остатъчен член
+              <span class="math-expr">r(h) = f(x<sub>0</sub>+h) − L(x<sub>0</sub>+h)</span>, за който <span class="math-expr">lim<sub>h→0</sub> r(h)/h = 0</span>.
+            </p>
+
+            <div class="controls-row">
+              <label class="inline-label">
+                Функция f(x):
+                <select id="derivFuncSelect">
+                  <option value="cubic" selected>f(x) = 0.25x³ − 1.2x + 1</option>
+                  <option value="sine_poly">f(x) = sin(2x) + 0.5x</option>
+                  <option value="exp_lin">f(x) = e^(0.45x) − 1.5</option>
+                  <option value="cusp_abs">f(x) = |x − 0.5| + 0.4x² (чупка при 0.5)</option>
+                </select>
+              </label>
+
+              <button type="button" class="btn btn-solve" id="derivLimitBtn">Граничен преход h → 0</button>
+              <button type="button" class="btn" id="derivResetBtn">Нулирай</button>
+              <button type="button" class="btn" id="derivAnimateBtn">Анимация: Изкл.</button>
+            </div>
+
+            <div id="derivValidationBox" class="validation-msg" role="alert"></div>
+
+            <div class="controls-row">
+              <label class="inline-label">
+                Точка x₀:
+                <input type="number" step="0.1" id="derivX0Input" class="num-input" value="0.8" />
+              </label>
+              <label class="inline-label" style="flex:1; min-width:210px;">
+                <span>Стъпка h:</span>
+                <input type="range" id="derivHSlider" min="-2" max="2" step="0.02" value="1.1" style="flex:1;" />
+                <span id="derivHReadout" class="slider-readout">+1.10</span>
+              </label>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi">
+                <div class="kpi-label">Наклон на секущата m_sec</div>
+                <div class="kpi-val" id="derivSecantSlope">0.000</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Производна f'(x₀)</div>
+                <div class="kpi-val" id="derivExactSlope">0.000</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Грешка на линеаризация</div>
+                <div class="kpi-val" id="derivLinErr">0.000</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">L(x₀ + h)</div>
+                <div class="kpi-val" id="derivLx0hVal">0.000</div>
+              </div>
+            </div>
+
+            <pre class="formula-box" id="derivFormulaBox"></pre>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Графичен анализ на секуща, допирателна и линеаризация</h2>
+            <p class="muted">
+              Посочете с курсора върху графиката, за да отчетете координатите <span class="math-expr">(x, f(x))</span> и разликата до допирателната.
+            </p>
+            <div class="svg-box">
+              <svg id="derivSvg" viewBox="0 0 640 410" role="img" aria-label="Графика на производна и секуща"></svg>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>f(x)</span>
+              <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span>Допирателна / L(x)</span>
+              <span class="legend-item"><span class="swatch" style="background:#fbbf24;"></span>Секуща през x₀ и x₀ + h</span>
+              <span class="legend-item"><span class="swatch" style="background:#34d399;"></span>Точка (x₀, f(x₀))</span>
+            </div>
+            <div class="tooltip-bar" id="derivTooltipBar">Преместете плъзгача за h или пуснете анимацията за граничния преход h → 0.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panelIntegral" class="panel" role="tabpanel" aria-labelledby="tabBtnIntegral">
+      <div id="intStatusBanner" class="status-banner" role="status" aria-live="polite">
+        Увеличавайте броя подинтервали n и следете сходимостта на сумите на Риман и натрупаната функция F(x).
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h2>Суми на Риман, трапецова оценка и интегрална функция <span class="math-expr">F(x)</span></h2>
+            <p class="muted">
+              Сравняваме лява (<span class="math-expr">L<sub>n</sub></span>), средна (<span class="math-expr">M<sub>n</sub></span>),
+              дясна (<span class="math-expr">R<sub>n</sub></span>) и трапецова (<span class="math-expr">T<sub>n</sub></span>) сума с точния интеграл
+              <span class="math-expr">I = F(b) − F(a)</span>, както и текущата стойност на интегралната функция <span class="math-expr">F(x<sub>eval</sub>)</span>.
+            </p>
+
+            <div class="controls-row">
+              <label class="inline-label">
+                Подинтервали n:
+                <select id="intNSelect">
+                  <option value="4">n = 4</option>
+                  <option value="8">n = 8</option>
+                  <option value="16" selected>n = 16</option>
+                  <option value="32">n = 32</option>
+                  <option value="64">n = 64</option>
+                </select>
+              </label>
+
+              <label class="inline-label">
+                Вид сума:
+                <select id="intRuleSelect">
+                  <option value="mid" selected>Средна сума M_n</option>
+                  <option value="left">Лява сума L_n</option>
+                  <option value="right">Дясна сума R_n</option>
+                </select>
+              </label>
+
+              <button type="button" class="btn btn-solve" id="intRefRefineBtn">Увеличи n (сходимост)</button>
+              <button type="button" class="btn" id="intResetBtn">Нулирай [0, 3]</button>
+              <button type="button" class="btn" id="intAnimateBtn">Анимация: Изкл.</button>
+            </div>
+
+            <div id="intValidationBox" class="validation-msg" role="alert"></div>
+
+            <div class="controls-row">
+              <label class="inline-label">
+                Долна граница a:
+                <input type="number" step="0.5" id="intAInput" class="num-input" value="0" />
+              </label>
+              <label class="inline-label">
+                Горна граница b:
+                <input type="number" step="0.5" id="intBInput" class="num-input" value="3" />
+              </label>
+              <label class="inline-label" style="flex:1; min-width:210px;" title="Плъзнете за x ∈ [a, b]">
+                <span>Точка x в [a, b]:</span>
+                <input type="range" id="intXSlider" min="0" max="1" step="0.01" value="0.65" style="flex:1;" title="Плъзнете за x ∈ [a, b]" />
+                <span id="intXReadout" class="slider-readout">1.95</span>
+              </label>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi">
+                <div class="kpi-label">Апроксимация S_n</div>
+                <div class="kpi-val" id="intApproxVal">0.0000</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Точен интеграл I</div>
+                <div class="kpi-val" id="intExactVal">0.0000</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Натрупано F(x) − F(a)</div>
+                <div class="kpi-val" id="intAccumVal">0.0000</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Абсолютна грешка |I − S_n|</div>
+                <div class="kpi-val" id="intErrorVal">0.0000</div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table" id="intComparisonTable"></table>
+            </div>
+            <pre class="formula-box" id="intFormulaBox"></pre>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Геометрия на правоъгълниците и интегралната крива <span class="math-expr">F(x) − F(a)</span></h2>
+            <p class="muted">
+              Над абсцисата е <span class="math-expr">f(x)</span> с правоъгълниците на Риман, а виолетовата крива проследява натрупания интеграл
+              <span class="math-expr">F(x) − F(a)</span> до избраната точка <span class="math-expr">x</span> (кехлибарения маркер).
+            </p>
+            <div class="svg-box">
+              <svg id="intSvg" viewBox="0 0 640 410" role="img" aria-label="Графика на сумите на Риман и интегралната функция"></svg>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>f(x)</span>
+              <span class="legend-item"><span class="swatch" style="background:rgba(52,211,153,0.45);"></span>Положителни правоъгълници</span>
+              <span class="legend-item"><span class="swatch" style="background:rgba(251,113,133,0.45);"></span>Отрицателни правоъгълници</span>
+              <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span>Натрупан интеграл F(x) − F(a)</span>
+            </div>
+            <div class="tooltip-bar" id="intTooltipBar">Изберете броя подинтервали n или плъзнете маркера x в [a, b].</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panelFtc" class="panel" role="tabpanel" aria-labelledby="tabBtnFtc">
+      <div class="card">
+        <h2>Фундаментална теорема на математическия анализ и синтеза</h2>
+        <p class="muted">
+          Фундаменталната теорема обединява локалната скорост на изменение и глобалното натрупване върху интервал:
+        </p>
+        <div class="synthesis-grid">
+          <div class="synthesis-card">
+            <h3>1. Производна на интегрална функция</h3>
+            <p>
+              За непрекъсната функция <span class="math-expr">f</span> върху <span class="math-expr">[a, b]</span>, интегралната функция
+              <span class="math-expr">F(x) = ∫<sub>a</sub><sup>x</sup> f(t) dt</span> удовлетворява <span class="math-expr">F'(x) = f(x)</span>.
+              Когато <span class="math-expr">f(x) &gt; 0</span>, натрупаната крива расте; при <span class="math-expr">f(x) &lt; 0</span> — намалява.
+            </p>
+          </div>
+          <div class="synthesis-card">
+            <h3>2. Формула на Нютон — Лайбниц</h3>
+            <p>
+              Ако <span class="math-expr">Φ'(x) = f(x)</span> върху <span class="math-expr">[a, b]</span>, тогава
+              <span class="math-expr">∫<sub>a</sub><sup>b</sup> f(x) dx = Φ(b) − Φ(a)</span>. Това позволява точната стойност на предела на сумите на Риман
+              да се намери чрез антипроизводна, без да се смятат безкрайни суми.
+            </p>
+          </div>
+          <div class="synthesis-card">
+            <h3>3. Ред на сходимост и числена устойчивост</h3>
+            <p>
+              Средната сума <span class="math-expr">M<sub>n</sub></span> и трапецовата сума <span class="math-expr">T<sub>n</sub></span> обикновено сближават
+              по-бързо от едностранните суми <span class="math-expr">L<sub>n</sub></span> и <span class="math-expr">R<sub>n</sub></span>, но при негладки точки
+              (като чупки) локалните производни изискват специално внимание.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      Интерактивна публикация по математически анализ · Производни, суми на Риман и фундаментална теорема.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function prefersReducedMotion() {
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+
+      function absAntiderivative(x) {
+        const u = x - 0.5;
+        return 0.5 * u * Math.abs(u);
+      }
+
+      const FUNCS = {
+        cubic: {
+          label: "0.25x³ − 1.2x + 1",
+          f: (x) => 0.25 * x * x * x - 1.2 * x + 1,
+          df: (x) => 0.75 * x * x - 1.2,
+          F: (x) => 0.0625 * Math.pow(x, 4) - 0.6 * x * x + x
+        },
+        sine_poly: {
+          label: "sin(2x) + 0.5x",
+          f: (x) => Math.sin(2 * x) + 0.5 * x,
+          df: (x) => 2 * Math.cos(2 * x) + 0.5,
+          F: (x) => -0.5 * Math.cos(2 * x) + 0.25 * x * x
+        },
+        exp_lin: {
+          label: "e^(0.45x) − 1.5",
+          f: (x) => Math.exp(0.45 * x) - 1.5,
+          df: (x) => 0.45 * Math.exp(0.45 * x),
+          F: (x) => (Math.exp(0.45 * x) / 0.45) - 1.5 * x
+        },
+        cusp_abs: {
+          label: "|x − 0.5| + 0.4x²",
+          f: (x) => Math.abs(x - 0.5) + 0.4 * x * x,
+          df: (x) => Math.abs(x - 0.5) < 1e-6 ? NaN : ((x - 0.5 > 0 ? 1 : -1) + 0.8 * x),
+          F: (x) => absAntiderivative(x) + (4 / 30) * Math.pow(x, 3)
+        }
+      };
+
+      const state = {
+        theme: "dark",
+        deriv: {
+          funcKey: "cubic",
+          x0: 0.8,
+          h: 1.1,
+          limitReached: false,
+          animating: false,
+          animFrame: null
+        },
+        integral: {
+          funcKey: "cubic",
+          a: 0,
+          b: 3,
+          tRatio: 0.65,
+          n: 16,
+          rule: "mid",
+          animating: false,
+          animTimer: null
+        }
+      };
+
+      function parseFinite(val) {
+        if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
+        const s = String(val ?? "").trim();
+        if (s === "") return NaN;
+        const num = Number(s);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      function validateDeriv() {
+        const d = state.deriv;
+        const errors = [];
+        const invalid = new Set();
+        if (!Number.isFinite(Number(d.x0)) || Math.abs(Number(d.x0)) > 8) {
+          errors.push("x₀ трябва да е крайно число в интервала [−8, 8].");
+          invalid.add("x0");
+        }
+        if (!Number.isFinite(Number(d.h)) || Math.abs(Number(d.h)) > 4) {
+          errors.push("h трябва да е крайно число в [−4, 4].");
+          invalid.add("h");
+        }
+        return { valid: errors.length === 0, errors, invalid };
+      }
+
+      function validateIntegral() {
+        const it = state.integral;
+        const errors = [];
+        const invalid = new Set();
+        if (!Number.isFinite(Number(it.a)) || Math.abs(Number(it.a)) > 10) {
+          errors.push("a трябва да е крайно число в [−10, 10].");
+          invalid.add("a");
+        }
+        if (!Number.isFinite(Number(it.b)) || Math.abs(Number(it.b)) > 10) {
+          errors.push("b трябва да е крайно число в [−10, 10].");
+          invalid.add("b");
+        }
+        if (Number.isFinite(Number(it.a)) && Number.isFinite(Number(it.b)) && !((Number(it.b) - Number(it.a)) > 1e-6)) {
+          errors.push("Необходимо е горната граница b да е строго по-голяма от долната граница a (b − a > 1e−6).");
+          invalid.add("a");
+          invalid.add("b");
+        }
+        return { valid: errors.length === 0, errors, invalid };
+      }
+
+      function renderDerivAll() {
+        const d = state.deriv;
+        const fnObj = FUNCS[d.funcKey] || FUNCS.cubic;
+        const check = validateDeriv();
+
+        const valBox = document.getElementById("derivValidationBox");
+        valBox.className = check.valid ? "validation-msg" : "validation-msg visible";
+        valBox.textContent = check.valid ? "" : check.errors.join(" ");
+
+        const x0Inp = document.getElementById("derivX0Input");
+        x0Inp.value = String(d.x0);
+        x0Inp.classList.toggle("invalid-input", check.invalid.has("x0"));
+
+        const hSlider = document.getElementById("derivHSlider");
+        hSlider.value = String(d.h);
+        const hSign = Number(d.h) >= 0 ? "+" : "";
+        document.getElementById("derivHReadout").textContent = `${hSign}${Number(d.h).toFixed(2)}`;
+
+        document.getElementById("derivLimitBtn").disabled = !check.valid;
+        document.getElementById("derivAnimateBtn").disabled = !check.valid;
+
+        if (!check.valid) {
+          document.getElementById("derivStatusBanner").className = "status-banner error";
+          document.getElementById("derivStatusBanner").textContent = "Коригирайте входните стойности за x₀ или h.";
+          return;
+        }
+
+        const x0 = Number(d.x0);
+        const h = Number(d.h);
+        const fx0 = fnObj.f(x0);
+        const fx0h = fnObj.f(x0 + h);
+        const secSlope = Math.abs(h) > 1e-6 ? (fx0h - fx0) / h : fnObj.df(x0);
+        const exactSlope = fnObj.df(x0);
+        const lx0h = Number.isFinite(exactSlope) ? fx0 + exactSlope * h : NaN;
+        const linErr = Number.isFinite(lx0h) ? Math.abs(fx0h - lx0h) : NaN;
+
+        document.getElementById("derivSecantSlope").textContent = Number.isFinite(secSlope) ? secSlope.toFixed(3) : "—";
+        document.getElementById("derivExactSlope").textContent = Number.isFinite(exactSlope) ? exactSlope.toFixed(3) : "не същ.";
+        document.getElementById("derivLinErr").textContent = Number.isFinite(linErr) ? linErr.toFixed(3) : "—";
+        document.getElementById("derivLx0hVal").textContent = Number.isFinite(lx0h) ? lx0h.toFixed(3) : "—";
+
+        document.getElementById("derivFormulaBox").textContent =
+          `f(x) = ${fnObj.label}
+` +
+          `m_sec(x₀, h) = [f(${x0.toFixed(2)} + ${h.toFixed(2)}) − f(${x0.toFixed(2)})] / ${h.toFixed(2)} = ${Number.isFinite(secSlope) ? secSlope.toFixed(4) : "—"}
+` +
+          `L(x₀ + h) = ${Number.isFinite(lx0h) ? lx0h.toFixed(4) : "—"}   |   |f(x₀ + h) − L(x₀ + h)| = ${Number.isFinite(linErr) ? linErr.toFixed(4) : "—"}`;
+
+        const banner = document.getElementById("derivStatusBanner");
+        if (d.limitReached || Math.abs(h) < 0.05) {
+          banner.className = "status-banner solved";
+          banner.textContent = Number.isFinite(exactSlope)
+            ? `При h → 0 секущата клони към допирателната с наклон f'(${x0.toFixed(2)}) = ${exactSlope.toFixed(3)}.`
+            : `В точката x₀ = ${x0.toFixed(2)} функцията има чупка — лявата и дясната производна не съвпадат.`;
+        } else {
+          banner.className = "status-banner stepping";
+          banner.textContent = `При h = ${h.toFixed(2)} наклонът на секущата е m_sec = ${secSlope.toFixed(3)}, а грешката на линеаризация е ${Number.isFinite(linErr) ? linErr.toFixed(3) : "—"}.`;
+        }
+
+        renderDerivSvg(fnObj, x0, h, fx0, fx0h, secSlope, exactSlope);
+      }
+
+      function renderDerivSvg(fnObj, x0, h, fx0, fx0h, secSlope, exactSlope) {
+        const svg = document.getElementById("derivSvg");
+        const tip = document.getElementById("derivTooltipBar");
+        const W = 640, H = 410, padL = 54, padR = 24, padT = 22, padB = 42;
+        const pw = W - padL - padR, ph = H - padT - padB;
+
+        const xMin = Math.min(-3, x0 - 2.2, x0 + h - 1.5);
+        const xMax = Math.max(3, x0 + 2.2, x0 + h + 1.5);
+
+        const samples = [];
+        const steps = 160;
+        let yMin = Infinity, yMax = -Infinity;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + (i / steps) * (xMax - xMin);
+          const y = fnObj.f(x);
+          samples.push([x, y]);
+          if (Number.isFinite(y)) {
+            if (y < yMin) yMin = y;
+            if (y > yMax) yMax = y;
+          }
+        }
+        [fx0, fx0h].forEach((v) => {
+          if (Number.isFinite(v)) {
+            if (v < yMin) yMin = v;
+            if (v > yMax) yMax = v;
+          }
+        });
+        if (!Number.isFinite(yMin) || !Number.isFinite(yMax) || Math.abs(yMax - yMin) < 1e-6) {
+          yMin = -3; yMax = 3;
+        }
+        const padY = (yMax - yMin) * 0.16;
+        yMin -= padY; yMax += padY;
+
+        const xOf = (x) => padL + ((x - xMin) / (xMax - xMin)) * pw;
+        const yOf = (y) => padT + ((yMax - y) / (yMax - yMin)) * ph;
+
+        const polyPts = samples
+          .filter(([, y]) => Number.isFinite(y))
+          .map(([x, y]) => `${xOf(x).toFixed(1)},${yOf(y).toFixed(1)}`)
+          .join(" ");
+
+        const parts = [];
+        if (xMin <= 0 && xMax >= 0) {
+          parts.push(`<line x1="${xOf(0)}" y1="${padT}" x2="${xOf(0)}" y2="${padT + ph}" stroke="#475569" stroke-width="1" stroke-dasharray="4 4" />`);
+        }
+        if (yMin <= 0 && yMax >= 0) {
+          parts.push(`<line x1="${padL}" y1="${yOf(0)}" x2="${padL + pw}" y2="${yOf(0)}" stroke="#475569" stroke-width="1" stroke-dasharray="4 4" />`);
+        }
+        parts.push(`<line x1="${padL}" y1="${padT + ph}" x2="${padL + pw}" y2="${padT + ph}" stroke="#64748b" stroke-width="1.5" />`);
+        parts.push(`<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + ph}" stroke="#64748b" stroke-width="1.5" />`);
+        parts.push(`<polyline fill="none" stroke="#38bdf8" stroke-width="2.8" points="${polyPts}" />`);
+
+        if (Number.isFinite(exactSlope)) {
+          const lx1 = xMin, ly1 = fx0 + exactSlope * (lx1 - x0);
+          const lx2 = xMax, ly2 = fx0 + exactSlope * (lx2 - x0);
+          parts.push(`<line x1="${xOf(lx1)}" y1="${yOf(ly1)}" x2="${xOf(lx2)}" y2="${yOf(ly2)}" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 4" />`);
+        }
+
+        if (Number.isFinite(secSlope) && Math.abs(h) > 1e-6) {
+          const sx1 = xMin, sy1 = fx0 + secSlope * (sx1 - x0);
+          const sx2 = xMax, sy2 = fx0 + secSlope * (sx2 - x0);
+          parts.push(`<line x1="${xOf(sx1)}" y1="${yOf(sy1)}" x2="${xOf(sx2)}" y2="${yOf(sy2)}" stroke="#fbbf24" stroke-width="2" />`);
+          parts.push(`<circle cx="${xOf(x0 + h)}" cy="${yOf(fx0h)}" r="5.5" fill="#fbbf24" />`);
+        }
+
+        parts.push(`<circle cx="${xOf(x0)}" cy="${yOf(fx0)}" r="6.5" fill="#34d399" stroke="#090d16" stroke-width="2" />`);
+        parts.push(`<text x="${xOf(x0) + 8}" y="${yOf(fx0) - 8}" font-size="11" font-weight="700" fill="#34d399">x₀ = ${x0.toFixed(2)}</text>`);
+        parts.push(`<rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="transparent" id="derivProbeRect" style="cursor:crosshair; touch-action:none;" />`);
+
+        svg.innerHTML = parts.join("");
+        const probe = document.getElementById("derivProbeRect");
+        if (probe) {
+          const updateProbeAtClientX = (clientX) => {
+            const rect = svg.getBoundingClientRect();
+            if (!rect.width) return;
+            const relX = ((clientX - rect.left) / rect.width) * W;
+            const normX = Math.max(0, Math.min(1, (relX - padL) / pw));
+            const px = xMin + normX * (xMax - xMin);
+            const py = fnObj.f(px);
+            const pSlope = fnObj.df(px);
+            const pTan = Number.isFinite(pSlope) ? fx0 + pSlope * (px - x0) : NaN;
+            tip.textContent = `x = ${px.toFixed(2)} · f(x) = ${py.toFixed(3)} · f'(x) = ${Number.isFinite(pSlope) ? pSlope.toFixed(3) : "чупка"}${Number.isFinite(pTan) ? ` · допирателна при x₀: ${pTan.toFixed(3)}` : ""}`;
+          };
+          probe.addEventListener("mousemove", (ev) => updateProbeAtClientX(ev.clientX));
+          probe.addEventListener("touchmove", (ev) => {
+            if (ev.touches && ev.touches.length > 0) {
+              ev.preventDefault();
+              updateProbeAtClientX(ev.touches[0].clientX);
+            }
+          }, { passive: false });
+        }
+      }
+
+      function stopDerivAnim() {
+        const d = state.deriv;
+        d.animating = false;
+        if (d.animFrame) { cancelAnimationFrame(d.animFrame); d.animFrame = null; }
+        document.getElementById("derivAnimateBtn").textContent = "Анимация: Изкл.";
+      }
+
+      function toggleDerivAnim() {
+        const d = state.deriv;
+        if (!validateDeriv().valid) return;
+        if (prefersReducedMotion()) {
+          stopDerivAnim();
+          d.h = 0.01;
+          d.limitReached = true;
+          renderDerivAll();
+          return;
+        }
+        if (d.animating) { stopDerivAnim(); renderDerivAll(); return; }
+        d.animating = true;
+        d.limitReached = false;
+        d.h = 1.6;
+        document.getElementById("derivAnimateBtn").textContent = "Анимация: Вкл.";
+        let last = null;
+        const step = (ts) => {
+          if (!d.animating) return;
+          if (last === null) last = ts;
+          const dt = (ts - last) / 1000;
+          last = ts;
+          d.h = Math.max(0.02, Number(d.h) - dt * 0.65);
+          renderDerivAll();
+          if (d.h > 0.02) d.animFrame = requestAnimationFrame(step);
+          else { d.h = 0.02; d.limitReached = true; stopDerivAnim(); renderDerivAll(); }
+        };
+        d.animFrame = requestAnimationFrame(step);
+      }
+
+      function computeRiemannRule(fnObj, a, b, n, rule) {
+        const dx = (b - a) / n;
+        let sum = 0;
+        for (let k = 0; k < n; k++) {
+          const xk = rule === "left" ? a + k * dx : (rule === "right" ? a + (k + 1) * dx : a + (k + 0.5) * dx);
+          sum += fnObj.f(xk) * dx;
+        }
+        return sum;
+      }
+
+      function computeTrapezoidalRule(fnObj, a, b, n) {
+        const dx = (b - a) / n;
+        let sum = 0.5 * (fnObj.f(a) + fnObj.f(b));
+        for (let k = 1; k < n; k++) sum += fnObj.f(a + k * dx);
+        return sum * dx;
+      }
+
+      function renderIntegralAll() {
+        const it = state.integral;
+        const fnObj = FUNCS[it.funcKey] || FUNCS.cubic;
+        const check = validateIntegral();
+
+        const valBox = document.getElementById("intValidationBox");
+        valBox.className = check.valid ? "validation-msg" : "validation-msg visible";
+        valBox.textContent = check.valid ? "" : check.errors.join(" ");
+
+        const aInp = document.getElementById("intAInput");
+        const bInp = document.getElementById("intBInput");
+        aInp.value = String(it.a);
+        bInp.value = String(it.b);
+        aInp.classList.toggle("invalid-input", check.invalid.has("a"));
+        bInp.classList.toggle("invalid-input", check.invalid.has("b"));
+
+        document.getElementById("intNSelect").value = String(it.n);
+        document.getElementById("intRuleSelect").value = it.rule;
+        document.getElementById("intRefRefineBtn").disabled = !check.valid || Number(it.n) >= 64;
+        document.getElementById("intAnimateBtn").disabled = !check.valid;
+
+        if (!check.valid) {
+          document.getElementById("intStatusBanner").className = "status-banner error";
+          document.getElementById("intStatusBanner").textContent = "Коригирайте границите a и b на интегриране.";
+          return;
+        }
+
+        const a = Number(it.a), b = Number(it.b), n = Number(it.n);
+        const xEval = a + Number(it.tRatio) * (b - a);
+        const accumF = fnObj.F(xEval) - fnObj.F(a);
+        const approx = computeRiemannRule(fnObj, a, b, n, it.rule);
+        const trapVal = computeTrapezoidalRule(fnObj, a, b, n);
+        const exact = fnObj.F(b) - fnObj.F(a);
+        const absErr = Math.abs(exact - approx);
+
+        const leftVal = computeRiemannRule(fnObj, a, b, n, "left");
+        const midVal = computeRiemannRule(fnObj, a, b, n, "mid");
+        const rightVal = computeRiemannRule(fnObj, a, b, n, "right");
+
+        document.getElementById("intXSlider").value = String(it.tRatio);
+        document.getElementById("intXReadout").textContent = xEval.toFixed(2);
+        document.getElementById("intApproxVal").textContent = approx.toFixed(4);
+        document.getElementById("intExactVal").textContent = exact.toFixed(4);
+        document.getElementById("intAccumVal").textContent = accumF.toFixed(4);
+        document.getElementById("intErrorVal").textContent = absErr.toFixed(4);
+
+        document.getElementById("intComparisonTable").innerHTML = `
+          <thead><tr><th>Сума / Метод</th><th>Стойност</th><th>Грешка |I − S|</th></tr></thead>
+          <tbody>
+            <tr><td>Лява сума L_${n}</td><td>${leftVal.toFixed(4)}</td><td>${Math.abs(exact - leftVal).toFixed(4)}</td></tr>
+            <tr><td>Средна сума M_${n}</td><td>${midVal.toFixed(4)}</td><td>${Math.abs(exact - midVal).toFixed(4)}</td></tr>
+            <tr><td>Дясна сума R_${n}</td><td>${rightVal.toFixed(4)}</td><td>${Math.abs(exact - rightVal).toFixed(4)}</td></tr>
+            <tr><td>Трапецова сума T_${n}</td><td>${trapVal.toFixed(4)}</td><td>${Math.abs(exact - trapVal).toFixed(4)}</td></tr>
+            <tr><td>Точен интеграл I</td><td><strong>${exact.toFixed(4)}</strong></td><td>0.0000</td></tr>
+          </tbody>`;
+
+        document.getElementById("intFormulaBox").textContent =
+          `F(${xEval.toFixed(2)}) − F(${a.toFixed(2)}) = ∫_${a.toFixed(2)}^${xEval.toFixed(2)} f(t) dt = ${accumF.toFixed(4)}   |   F'(${xEval.toFixed(2)}) = f(${xEval.toFixed(2)}) = ${fnObj.f(xEval).toFixed(4)}
+` +
+          `Пълният интеграл върху [${a.toFixed(2)}, ${b.toFixed(2)}] е I = ${exact.toFixed(4)} (n = ${n}).`;
+
+        const banner = document.getElementById("intStatusBanner");
+        banner.className = absErr < 0.02 ? "status-banner solved" : "status-banner stepping";
+        banner.textContent = `При n = ${n} приближението е ${approx.toFixed(4)} (точен интеграл ${exact.toFixed(4)}), а при x = ${xEval.toFixed(2)} натрупаният интеграл е ${accumF.toFixed(4)}.`;
+
+        renderIntegralSvg(fnObj, a, b, n, it.rule, xEval, accumF, approx, exact);
+      }
+
+      function renderIntegralSvg(fnObj, a, b, n, rule, xEval, accumF, approx, exact) {
+        const svg = document.getElementById("intSvg");
+        const tip = document.getElementById("intTooltipBar");
+        const W = 640, H = 410, padL = 54, padR = 24, padT = 22, padB = 42;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const dx = (b - a) / n;
+
+        const curvePts = [];
+        const accumPts = [];
+        let yMin = 0, yMax = 0;
+        for (let i = 0; i <= 140; i++) {
+          const x = a + (i / 140) * (b - a);
+          const y = fnObj.f(x);
+          const acc = fnObj.F(x) - fnObj.F(a);
+          curvePts.push([x, y]);
+          accumPts.push([x, acc]);
+          if (y < yMin) yMin = y;
+          if (y > yMax) yMax = y;
+          if (acc < yMin) yMin = acc;
+          if (acc > yMax) yMax = acc;
+        }
+        for (let k = 0; k < n; k++) {
+          const xk = rule === "left" ? a + k * dx : (rule === "right" ? a + (k + 1) * dx : a + (k + 0.5) * dx);
+          const hVal = fnObj.f(xk);
+          if (hVal < yMin) yMin = hVal;
+          if (hVal > yMax) yMax = hVal;
+        }
+        if (Math.abs(yMax - yMin) < 1e-6) { yMin -= 1; yMax += 1; }
+        const padY = (yMax - yMin) * 0.14;
+        yMin -= padY; yMax += padY;
+
+        const xOf = (x) => padL + ((x - a) / (b - a)) * pw;
+        const yOf = (y) => padT + ((yMax - y) / (yMax - yMin)) * ph;
+        const yZero = yOf(Math.max(yMin, Math.min(yMax, 0)));
+
+        const parts = [];
+        for (let k = 0; k < n; k++) {
+          const xLeft = a + k * dx;
+          const xRight = xLeft + dx;
+          const xk = rule === "left" ? xLeft : (rule === "right" ? xRight : xLeft + 0.5 * dx);
+          const hVal = fnObj.f(xk);
+          const rx = xOf(xLeft);
+          const rw = Math.max(1, xOf(xRight) - rx);
+          const ry = Math.min(yOf(hVal), yZero);
+          const rh = Math.max(1, Math.abs(yOf(hVal) - yZero));
+          const isPos = hVal >= 0;
+          const fill = isPos ? "rgba(52, 211, 153, 0.24)" : "rgba(251, 113, 133, 0.24)";
+          const stroke = isPos ? "#34d399" : "#fb7185";
+          parts.push(`<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="1.1" />`);
+        }
+
+        const polyF = curvePts.map(([x, y]) => `${xOf(x).toFixed(1)},${yOf(y).toFixed(1)}`).join(" ");
+        const polyAcc = accumPts.map(([x, y]) => `${xOf(x).toFixed(1)},${yOf(y).toFixed(1)}`).join(" ");
+
+        parts.push(`<line x1="${padL}" y1="${yZero.toFixed(1)}" x2="${(padL + pw).toFixed(1)}" y2="${yZero.toFixed(1)}" stroke="#64748b" stroke-width="1.4" />`);
+        parts.push(`<polyline fill="none" stroke="#38bdf8" stroke-width="2.6" points="${polyF}" />`);
+        parts.push(`<polyline fill="none" stroke="#a78bfa" stroke-width="2.4" stroke-dasharray="6 3" points="${polyAcc}" />`);
+        parts.push(`<line x1="${xOf(xEval).toFixed(1)}" y1="${padT}" x2="${xOf(xEval).toFixed(1)}" y2="${(padT + ph).toFixed(1)}" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="4 3" />`);
+        parts.push(`<circle cx="${xOf(xEval).toFixed(1)}" cy="${yOf(accumF).toFixed(1)}" r="6" fill="#fbbf24" stroke="#090d16" stroke-width="1.8" />`);
+
+        svg.innerHTML = parts.join("");
+        tip.textContent = `S_${n} = ${approx.toFixed(4)} (точен I = ${exact.toFixed(4)}) · при x = ${xEval.toFixed(2)}: F(x) − F(a) = ${accumF.toFixed(4)}, наклон f(x) = ${fnObj.f(xEval).toFixed(3)}.`;
+      }
+
+      function stopIntAnim() {
+        const it = state.integral;
+        it.animating = false;
+        if (it.animTimer) { clearInterval(it.animTimer); it.animTimer = null; }
+        document.getElementById("intAnimateBtn").textContent = "Анимация: Изкл.";
+      }
+
+      function toggleIntAnim() {
+        const it = state.integral;
+        if (!validateIntegral().valid) return;
+        if (prefersReducedMotion()) {
+          stopIntAnim();
+          it.n = 64;
+          renderIntegralAll();
+          return;
+        }
+        if (it.animating) { stopIntAnim(); renderIntegralAll(); return; }
+        const seq = [4, 8, 16, 32, 64];
+        let idx = 0;
+        it.animating = true;
+        it.n = seq[0];
+        document.getElementById("intAnimateBtn").textContent = "Анимация: Вкл.";
+        renderIntegralAll();
+        it.animTimer = setInterval(() => {
+          idx += 1;
+          if (idx < seq.length) { it.n = seq[idx]; renderIntegralAll(); }
+          else { stopIntAnim(); renderIntegralAll(); }
+        }, 650);
+      }
+
+      function setupTabs() {
+        const items = [
+          ["tabBtnDeriv", "panelDeriv"],
+          ["tabBtnIntegral", "panelIntegral"],
+          ["tabBtnFtc", "panelFtc"]
+        ];
+        items.forEach(([btnId, panId]) => {
+          document.getElementById(btnId).addEventListener("click", () => {
+            items.forEach(([b, p]) => {
+              document.getElementById(b).classList.toggle("active", b === btnId);
+              document.getElementById(b).setAttribute("aria-selected", String(b === btnId));
+              document.getElementById(p).classList.toggle("active", p === panId);
+            });
+          });
+        });
+      }
+
+      function bindEvents() {
+        document.getElementById("themeToggleBtn").addEventListener("click", (e) => {
+          state.theme = state.theme === "dark" ? "light" : "dark";
+          document.body.classList.toggle("theme-light", state.theme === "light");
+          e.target.textContent = state.theme === "dark" ? "Светла тема" : "Тъмна тема";
+        });
+
+        document.getElementById("exportReportBtn").addEventListener("click", (e) => {
+          const d = state.deriv;
+          const it = state.integral;
+          const fnD = FUNCS[d.funcKey] || FUNCS.cubic;
+          const fnI = FUNCS[it.funcKey] || FUNCS.cubic;
+          const xEval = Number(it.a) + Number(it.tRatio) * (Number(it.b) - Number(it.a));
+          const box = document.getElementById("exportJsonBox");
+          const drawer = document.getElementById("exportDrawer");
+          box.textContent = JSON.stringify({
+            derivativeModule: {
+              function: fnD.label,
+              x0: d.x0,
+              h: d.h,
+              f_x0: fnD.f(d.x0),
+              df_x0: fnD.df(d.x0),
+              linearization_L_x0_h: Number.isFinite(fnD.df(d.x0)) ? fnD.f(d.x0) + fnD.df(d.x0) * d.h : null
+            },
+            integralModule: {
+              function: fnI.label,
+              interval: [it.a, it.b],
+              n: it.n,
+              rule: it.rule,
+              riemannSum: computeRiemannRule(fnI, it.a, it.b, it.n, it.rule),
+              trapezoidalSum: computeTrapezoidalRule(fnI, it.a, it.b, it.n),
+              accumulated_F_diff_at_x: fnI.F(xEval) - fnI.F(it.a),
+              exactIntegral: fnI.F(it.b) - fnI.F(it.a)
+            }
+          }, null, 2);
+          drawer.classList.toggle("open");
+          e.currentTarget.setAttribute("aria-expanded", String(drawer.classList.contains("open")));
+        });
+
+        document.getElementById("derivFuncSelect").addEventListener("change", (e) => {
+          stopDerivAnim();
+          state.deriv.funcKey = e.target.value;
+          state.integral.funcKey = e.target.value;
+          state.deriv.limitReached = false;
+          renderDerivAll();
+          renderIntegralAll();
+        });
+        document.getElementById("derivX0Input").addEventListener("change", (e) => {
+          stopDerivAnim();
+          state.deriv.x0 = parseFinite(e.target.value);
+          state.deriv.limitReached = false;
+          renderDerivAll();
+        });
+        document.getElementById("derivHSlider").addEventListener("input", (e) => {
+          stopDerivAnim();
+          state.deriv.h = parseFinite(e.target.value);
+          state.deriv.limitReached = Math.abs(state.deriv.h) < 0.05;
+          renderDerivAll();
+        });
+        document.getElementById("derivLimitBtn").addEventListener("click", () => {
+          if (!validateDeriv().valid) return;
+          stopDerivAnim();
+          state.deriv.h = 0.01;
+          state.deriv.limitReached = true;
+          renderDerivAll();
+        });
+        document.getElementById("derivResetBtn").addEventListener("click", () => {
+          stopDerivAnim();
+          state.deriv.x0 = 0.8;
+          state.deriv.h = 1.1;
+          state.deriv.limitReached = false;
+          renderDerivAll();
+        });
+        document.getElementById("derivAnimateBtn").addEventListener("click", toggleDerivAnim);
+
+        document.getElementById("intNSelect").addEventListener("change", (e) => {
+          stopIntAnim();
+          state.integral.n = Number(e.target.value);
+          renderIntegralAll();
+        });
+        document.getElementById("intRuleSelect").addEventListener("change", (e) => {
+          stopIntAnim();
+          state.integral.rule = e.target.value;
+          renderIntegralAll();
+        });
+        document.getElementById("intAInput").addEventListener("change", (e) => {
+          stopIntAnim();
+          state.integral.a = parseFinite(e.target.value);
+          renderIntegralAll();
+        });
+        document.getElementById("intBInput").addEventListener("change", (e) => {
+          stopIntAnim();
+          state.integral.b = parseFinite(e.target.value);
+          renderIntegralAll();
+        });
+        document.getElementById("intXSlider").addEventListener("input", (e) => {
+          stopIntAnim();
+          const v = parseFinite(e.target.value);
+          state.integral.tRatio = Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.65;
+          renderIntegralAll();
+        });
+        document.getElementById("intRefRefineBtn").addEventListener("click", () => {
+          if (!validateIntegral().valid) return;
+          stopIntAnim();
+          const seq = [4, 8, 16, 32, 64];
+          const curIdx = seq.indexOf(Number(state.integral.n));
+          state.integral.n = curIdx >= 0 && curIdx < seq.length - 1 ? seq[curIdx + 1] : 64;
+          renderIntegralAll();
+        });
+        document.getElementById("intResetBtn").addEventListener("click", () => {
+          stopIntAnim();
+          state.integral.a = 0;
+          state.integral.b = 3;
+          state.integral.tRatio = 0.65;
+          state.integral.n = 16;
+          state.integral.rule = "mid";
+          renderIntegralAll();
+        });
+        document.getElementById("intAnimateBtn").addEventListener("click", toggleIntAnim);
+      }
+
+      setupTabs();
+      bindEvents();
+      renderDerivAll();
+      renderIntegralAll();
+    })();
+  </script>
+</body>
+</html>
