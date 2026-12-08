@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Производни — интерактивно приложение</title>
+<style>
+  :root{
+    --violet:#8b5cf6;
+    --cyan:#06b6d4;
+    --pink:#ec4899;
+    --emerald:#34d399;
+    --text:#e2e8f0;
+    --muted:#94a3b8;
+    --card:rgba(255,255,255,.04);
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+    background:#060914;
+    color:var(--text);
+    min-height:100vh;
+    padding:32px 16px 80px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ===== Animated background orbs ===== */
+  .bg-orbs{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none}
+  .orb{
+    position:absolute;border-radius:50%;
+    filter:blur(90px);opacity:.55;
+    will-change:transform;
+  }
+  .orb1{
+    width:600px;height:600px;
+    background:radial-gradient(circle,#8b5cf6,transparent 70%);
+    top:-200px;left:-150px;
+    animation:float1 22s ease-in-out infinite;
+  }
+  .orb2{
+    width:520px;height:520px;
+    background:radial-gradient(circle,#06b6d4,transparent 70%);
+    top:-100px;right:-180px;
+    animation:float2 26s ease-in-out infinite;
+  }
+  .orb3{
+    width:560px;height:560px;
+    background:radial-gradient(circle,#ec4899,transparent 70%);
+    bottom:-260px;left:30%;
+    opacity:.35;
+    animation:float3 30s ease-in-out infinite;
+  }
+  @keyframes float1{
+    0%,100%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(80px,60px) scale(1.15)}
+  }
+  @keyframes float2{
+    0%,100%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(-70px,90px) scale(1.1)}
+  }
+  @keyframes float3{
+    0%,100%{transform:translate(0,0) scale(1)}
+    50%{transform:translate(60px,-80px) scale(1.2)}
+  }
+
+  /* Grid overlay */
+  .bg-grid{
+    position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(139,92,246,.06) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(139,92,246,.06) 1px,transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,black,transparent 85%);
+    -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,black,transparent 85%);
+  }
+
+  /* Cursor spotlight */
+  .cursor-glow{
+    position:fixed;top:0;left:0;
+    width:600px;height:600px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(139,92,246,.18),transparent 65%);
+    pointer-events:none;
+    z-index:-1;
+    transform:translate(-50%,-50%);
+    transition:opacity .3s;
+    will-change:transform;
+  }
+
+  /* ===== Layout ===== */
+  .app{max-width:1000px;margin:0 auto;position:relative}
+
+  header{text-align:center;margin-bottom:36px;position:relative}
+  .logo{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:64px;height:64px;border-radius:18px;
+    background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(6,182,212,.15));
+    border:1px solid rgba(139,92,246,.35);
+    font-size:34px;font-weight:700;font-family:Georgia,serif;
+    color:#c4b5fd;
+    margin-bottom:18px;
+    box-shadow:0 0 40px rgba(139,92,246,.35), inset 0 0 20px rgba(139,92,246,.15);
+    animation:logoPulse 3s ease-in-out infinite;
+  }
+  @keyframes logoPulse{
+    0%,100%{box-shadow:0 0 40px rgba(139,92,246,.35), inset 0 0 20px rgba(139,92,246,.15)}
+    50%{box-shadow:0 0 60px rgba(139,92,246,.55), inset 0 0 30px rgba(139,92,246,.25)}
+  }
+  h1{
+    font-size:clamp(1.9rem,5vw,2.8rem);
+    font-weight:800;
+    letter-spacing:-.03em;
+    line-height:1.1;
+    margin-bottom:10px;
+    background:linear-gradient(90deg,#c4b5fd,#67e8f9,#c4b5fd);
+    background-size:200% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:titleShift 6s ease-in-out infinite;
+  }
+  @keyframes titleShift{
+    0%,100%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+  }
+  header > p{color:var(--muted);font-size:1rem;max-width:540px;margin:0 auto}
+
+  /* ===== Tabs ===== */
+  .tabs{display:flex;gap:8px;justify-content:center;margin-bottom:28px;flex-wrap:wrap}
+  .tab{
+    position:relative;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--muted);
+    padding:12px 26px;border-radius:14px;
+    font-size:.94rem;font-weight:600;cursor:pointer;
+    transition:.25s cubic-bezier(.4,0,.2,1);
+    font-family:inherit;
+    display:flex;align-items:center;gap:8px;
+    backdrop-filter:blur(10px);
+  }
+  .tab:hover{color:#fff;border-color:rgba(139,92,246,.5);transform:translateY(-1px)}
+  .tab.active{
+    color:#fff;
+    background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(6,182,212,.2));
+    border-color:rgba(139,92,246,.6);
+    box-shadow:0 8px 32px rgba(139,92,246,.35), inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .tab .icon{font-size:1.1rem}
+
+  /* ===== Panels ===== */
+  .panel{display:none}
+  .panel.active{display:block;animation:panelIn .45s cubic-bezier(.4,0,.2,1)}
+  @keyframes panelIn{
+    from{opacity:0;transform:translateY(16px)}
+    to{opacity:1;transform:none}
+  }
+
+  /* ===== Cards ===== */
+  .card{
+    background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:24px 26px;
+    margin-bottom:20px;
+    backdrop-filter:blur(20px);
+    box-shadow:0 12px 40px rgba(0,0,0,.35);
+    position:relative;
+    overflow:hidden;
+    transition:.3s cubic-bezier(.4,0,.2,1);
+  }
+  .card::before{
+    content:'';position:absolute;inset:0;border-radius:20px;padding:1px;
+    background:linear-gradient(135deg,rgba(139,92,246,.4),transparent 40%,transparent 60%,rgba(6,182,212,.3));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    opacity:0;transition:opacity .3s;pointer-events:none;
+  }
+  .card:hover::before{opacity:1}
+  .card:hover{transform:translateY(-2px);box-shadow:0 16px 48px rgba(0,0,0,.45)}
+
+  .card h2{
+    font-size:1.08rem;margin-bottom:18px;color:#fff;
+    display:flex;align-items:center;gap:12px;font-weight:700;
+  }
+  .card h2 .badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:32px;height:32px;border-radius:10px;
+    background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(6,182,212,.15));
+    border:1px solid rgba(139,92,246,.3);
+    font-size:15px;
+  }
+
+  /* ===== Tables ===== */
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:.94rem}
+  thead th{
+    text-align:left;padding:11px 16px;
+    font-size:.72rem;letter-spacing:1.2px;text-transform:uppercase;
+    font-weight:700;color:#c4b5fd;
+    background:rgba(139,92,246,.12);
+    border-bottom:1px solid rgba(139,92,246,.2);
+  }
+  thead th:first-child{border-radius:12px 0 0 0}
+  thead th:last-child{border-radius:0 12px 0 0}
+  tbody td{
+    padding:12px 16px;
+    border-bottom:1px solid rgba(255,255,255,.05);
+    transition:background .2s;
+  }
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr{transition:.2s}
+  tbody tr:hover td{background:rgba(139,92,246,.08)}
+  td:first-child{color:var(--muted);width:45%}
+
+  .math{
+    font-family:"Cambria Math","Latin Modern Math",Georgia,serif;
+    font-size:1.08em;color:#fff;
+  }
+  .math i{font-style:italic;color:#c4b5fd}
+
+  /* ===== Calculator ===== */
+  .input-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .input-wrap{
+    flex:1;min-width:220px;position:relative;
+  }
+  .input-wrap label{
+    position:absolute;left:16px;top:50%;transform:translateY(-50%);
+    font-family:"Cambria Math",Georgia,serif;
+    font-size:1.15rem;color:#c4b5fd;font-style:italic;
+    pointer-events:none;transition:.2s;
+  }
+  #input{
+    width:100%;
+    background:rgba(0,0,0,.4);
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    color:#fff;
+    padding:15px 16px 15px 68px;
+    font-family:'JetBrains Mono','Consolas','SF Mono',monospace;
+    font-size:1.02rem;
+    outline:none;
+    transition:.25s cubic-bezier(.4,0,.2,1);
+  }
+  #input:focus{
+    border-color:var(--violet);
+    box-shadow:0 0 0 4px rgba(139,92,246,.18), 0 0 30px rgba(139,92,246,.25);
+    background:rgba(0,0,0,.55);
+  }
+  #input::placeholder{color:#4b5570}
+
+  button.go{
+    border:none;cursor:pointer;font-family:inherit;
+    padding:15px 28px;border-radius:14px;
+    font-weight:700;font-size:.94rem;color:#fff;
+    background:linear-gradient(135deg,var(--violet),#6366f1);
+    box-shadow:0 8px 28px rgba(139,92,246,.4), inset 0 1px 0 rgba(255,255,255,.15);
+    transition:.25s cubic-bezier(.4,0,.2,1);
+    display:flex;align-items:center;gap:8px;
+    white-space:nowrap;
+  }
+  button.go:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 36px rgba(139,92,246,.55), inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  button.go:active{transform:translateY(0)}
+
+  .examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{
+    background:rgba(255,255,255,.045);
+    border:1px solid var(--line);
+    color:#b6c0dd;
+    padding:8px 14px;border-radius:10px;
+    font-family:'JetBrains Mono','Consolas',monospace;
+    font-size:.82rem;
+    cursor:pointer;
+    transition:.2s cubic-bezier(.4,0,.2,1);
+  }
+  .chip:hover{
+    color:#fff;
+    border-color:rgba(6,182,212,.6);
+    background:rgba(6,182,212,.1);
+    transform:translateY(-2px);
+    box-shadow:0 6px 18px rgba(6,182,212,.2);
+  }
+  .chip:active{transform:translateY(0)}
+
+  /* ===== Result ===== */
+  #result{margin-top:22px}
+  .placeholder{
+    padding:28px;text-align:center;color:var(--muted);font-size:.94rem;
+    border:1.5px dashed rgba(255,255,255,.08);border-radius:14px;
+  }
+  .row{
+    display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+    padding:16px 18px;border-radius:14px;
+    background:rgba(0,0,0,.28);
+    border:1px solid var(--line);
+    margin-bottom:10px;
+    animation:rowIn .35s cubic-bezier(.4,0,.2,1) backwards;
+  }
+  .row:nth-child(1){animation-delay:0s}
+  .row:nth-child(2){animation-delay:.06s}
+  @keyframes rowIn{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:none}
+  }
+  .row .label{
+    font-family:"Cambria Math",Georgia,serif;
+    font-size:1.05rem;color:#c4b5fd;white-space:nowrap;font-style:italic;
+    font-weight:600;min-width:56px;
+  }
+  .row .expr{
+    flex:1;
+    font-family:'JetBrains Mono','Consolas','SF Mono',monospace;
+    font-size:1.1rem;color:#fff;word-break:break-word;line-height:1.55;
+    min-width:0;
+  }
+  .row .expr i{font-style:italic;color:#a5f3fc}
+  .row .expr sup{font-size:.7em;color:#a5f3fc;vertical-align:super}
+  .row.res{
+    border-color:rgba(6,182,212,.4);
+    background:linear-gradient(135deg,rgba(6,182,212,.09),rgba(139,92,246,.11));
+    box-shadow:0 0 30px rgba(6,182,212,.12), inset 0 1px 0 rgba(255,255,255,.05);
+    position:relative;
+  }
+  .row.res::after{
+    content:'';position:absolute;inset:0;border-radius:14px;pointer-events:none;
+    background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(6,182,212,.15),transparent 60%);
+    opacity:0;transition:opacity .3s;
+  }
+  .row.res:hover::after{opacity:1}
+  .row.res .expr{color:#67e8f9;font-weight:500}
+
+  .copy-btn{
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--line-strong);
+    color:#c4b5fd;
+    padding:7px 14px;border-radius:8px;
+    font-size:.78rem;font-weight:600;cursor:pointer;
+    transition:.2s;font-family:inherit;
+    white-space:nowrap;
+  }
+  .copy-btn:hover{background:rgba(139,92,246,.2);color:#fff;border-color:rgba(139,92,246,.5)}
+  .copy-btn.copied{background:rgba(52,211,153,.2);color:#6ee7b7;border-color:rgba(52,211,153,.5)}
+
+  details{margin-top:6px}
+  summary{
+    cursor:pointer;color:var(--muted);font-size:.85rem;
+    padding:10px 4px;user-select:none;
+    transition:color .2s;font-weight:500;
+    list-style:none;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:'▸ ';transition:transform .2s;display:inline-block}
+  details[open] summary::before{transform:rotate(90deg)}
+  summary:hover{color:#fff}
+  details .expr{
+    font-family:'JetBrains Mono',monospace;font-size:.9rem;color:#94a3b8;
+    padding:14px 18px;background:rgba(0,0,0,.35);border-radius:12px;
+    word-break:break-word;line-height:1.65;
+    border:1px solid var(--line);
+    animation:rowIn .3s ease backwards;
+  }
+  details .expr sup{font-size:.72em}
+
+  .err{
+    color:#fca5a5;font-size:.94rem;padding:14px 18px;
+    background:rgba(239,68,68,.08);
+    border:1px solid rgba(239,68,68,.25);
+    border-radius:12px;
+    animation:rowIn .3s ease;
+  }
+
+  /* ===== Graph ===== */
+  .graphs-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:20px;
+    margin-bottom:20px;
+  }
+  .graphs-grid .card{
+    margin-bottom:0;
+    display:flex;
+    flex-direction:column;
+  }
+  .graph-wrap{
+    position:relative;
+    border-radius:16px;
+    overflow:hidden;
+    background:#080c1a;
+    border:1px solid var(--line);
+    margin-top:4px;
+  }
+  #graphFn, #graph{
+    display:block;
+    width:100%;
+    height:310px;
+  }
+  .graph-legend{
+    position:absolute;top:14px;right:16px;
+    display:flex;gap:14px;
+    font-size:.78rem;
+    background:rgba(8,12,26,.75);
+    backdrop-filter:blur(10px);
+    padding:8px 14px;
+    border-radius:10px;
+    border:1px solid var(--line);
+  }
+  .graph-legend span{display:flex;align-items:center;gap:6px;color:var(--muted)}
+  .graph-legend .dot{width:10px;height:10px;border-radius:50%}
+  .dot-f{background:#22d3ee;box-shadow:0 0 10px #22d3ee}
+  .dot-d{background:#a78bfa;box-shadow:0 0 10px #a78bfa}
+
+  /* ===== Hint ===== */
+  .hint{
+    color:var(--muted);font-size:.84rem;line-height:1.75;margin-top:20px;
+    padding-top:16px;border-top:1px solid var(--line);
+  }
+  .hint b{color:#c4b5fd;font-weight:600}
+  .hint code{
+    font-family:'JetBrains Mono','Consolas',monospace;color:#67e8f9;
+    background:rgba(6,182,212,.1);padding:2px 7px;border-radius:5px;
+    font-size:.92em;
+  }
+
+  /* Keyboard hint */
+  .kbd{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    padding:2px 7px;border-radius:5px;
+    background:rgba(255,255,255,.08);
+    border:1px solid var(--line-strong);
+    border-bottom-width:2px;
+    font-size:.78rem;color:#c4b5fd;
+  }
+
+  /* Intro card icons */
+  .rule-icon{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:7px;font-size:12px;
+    margin-right:8px;
+    background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(6,182,212,.15));
+    border:1px solid rgba(139,92,246,.25);
+    color:#c4b5fd;
+    vertical-align:middle;
+  }
+
+  /* Responsive */
+  @media(max-width:820px){
+    .graphs-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:640px){
+    body{padding:20px 12px 60px}
+    .card{padding:20px 18px;border-radius:16px}
+    .input-row{flex-direction:column;align-items:stretch}
+    .input-wrap{min-width:0}
+    button.go{justify-content:center;width:100%}
+    #graphFn, #graph{height:240px}
+    thead th{padding:9px 10px;font-size:.66rem}
+    tbody td{padding:10px 10px;font-size:.87rem}
+    .row{padding:13px 14px;gap:10px}
+    .row .expr{font-size:1rem}
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:rgba(0,0,0,.2)}
+  ::-webkit-scrollbar-thumb{background:rgba(139,92,246,.35);border-radius:5px}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(139,92,246,.55)}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="bg-grid"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<div class="app">
+
+  <header>
+    <div class="logo">∂</div>
+    <h1>Производни</h1>
+    <p>Интерактивна лаборатория за диференциране — правила, калкулатор и жива графика в реално време</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="intro"><span class="icon">📚</span> Въведение</button>
+    <button class="tab" data-tab="calc"><span class="icon">🧮</span> Калкулатор</button>
+  </nav>
+
+  <!-- ============ ВЪВЕДЕНИЕ ============ -->
+  <section id="intro" class="panel active">
+
+    <div class="card">
+      <h2><span class="badge">∑</span> Основни правила за диференциране</h2>
+      <table>
+        <thead><tr><th>Функция</th><th>Производна</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rule-icon">c</span><span class="math"><i>c</i> — константа</span></td>
+              <td><span class="math">0</span></td></tr>
+          <tr><td><span class="rule-icon">x</span><span class="math"><i>x</i></span></td>
+              <td><span class="math">1</span></td></tr>
+          <tr><td><span class="rule-icon">xⁿ</span><span class="math"><i>x</i><sup>n</sup> — степен</span></td>
+              <td><span class="math"><i>n</i> · <i>x</i><sup>n−1</sup></span></td></tr>
+          <tr><td><span class="rule-icon">±</span><span class="math"><i>f</i> ± <i>g</i> — сбор / разлика</span></td>
+              <td><span class="math"><i>f</i>′ ± <i>g</i>′</span></td></tr>
+          <tr><td><span class="rule-icon">·</span><span class="math"><i>f</i> · <i>g</i> — произведение</span></td>
+              <td><span class="math"><i>f</i>′<i>g</i> + <i>fg</i>′</span></td></tr>
+          <tr><td><span class="rule-icon">÷</span><span class="math"><i>f</i> / <i>g</i> — частно</span></td>
+              <td><span class="math">(<i>f</i>′<i>g</i> − <i>fg</i>′) / <i>g</i><sup>2</sup></span></td></tr>
+          <tr><td><span class="rule-icon">∘</span><span class="math"><i>f</i>(<i>g</i>(<i>x</i>)) — верижно правило</span></td>
+              <td><span class="math"><i>f</i>′(<i>g</i>(<i>x</i>)) · <i>g</i>′(<i>x</i>)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">ƒ</span> Производни на елементарни функции</h2>
+      <table>
+        <thead><tr><th>Функция</th><th>Производна</th></tr></thead>
+        <tbody>
+          <tr><td><span class="math">sin <i>x</i></span></td><td><span class="math">cos <i>x</i></span></td></tr>
+          <tr><td><span class="math">cos <i>x</i></span></td><td><span class="math">−sin <i>x</i></span></td></tr>
+          <tr><td><span class="math">tan <i>x</i></span></td><td><span class="math">1 / cos<sup>2</sup><i>x</i></span></td></tr>
+          <tr><td><span class="math">cot <i>x</i></span></td><td><span class="math">−1 / sin<sup>2</sup><i>x</i></span></td></tr>
+          <tr><td><span class="math">ln <i>x</i></span></td><td><span class="math">1 / <i>x</i></span></td></tr>
+          <tr><td><span class="math">log<sub>a</sub> <i>x</i></span></td><td><span class="math">1 / (<i>x</i> · ln <i>a</i>)</span></td></tr>
+          <tr><td><span class="math"><i>e</i><sup><i>x</i></sup></span></td><td><span class="math"><i>e</i><sup><i>x</i></sup></span></td></tr>
+          <tr><td><span class="math"><i>a</i><sup><i>x</i></sup></span></td><td><span class="math"><i>a</i><sup><i>x</i></sup> · ln <i>a</i></span></td></tr>
+          <tr><td><span class="math">√<i>x</i></span></td><td><span class="math">1 / (2√<i>x</i>)</span></td></tr>
+          <tr><td><span class="math">arcsin <i>x</i></span></td><td><span class="math">1 / √(1 − <i>x</i><sup>2</sup>)</span></td></tr>
+          <tr><td><span class="math">arccos <i>x</i></span></td><td><span class="math">−1 / √(1 − <i>x</i><sup>2</sup>)</span></td></tr>
+          <tr><td><span class="math">arctan <i>x</i></span></td><td><span class="math">1 / (1 + <i>x</i><sup>2</sup>)</span></td></tr>
+          <tr><td><span class="math">sinh <i>x</i></span></td><td><span class="math">cosh <i>x</i></span></td></tr>
+          <tr><td><span class="math">cosh <i>x</i></span></td><td><span class="math">sinh <i>x</i></span></td></tr>
+          <tr><td><span class="math">tanh <i>x</i></span></td><td><span class="math">1 / cosh<sup>2</sup><i>x</i></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">⚡</span> Как да използвате приложението</h2>
+      <p class="hint" style="border-top:none;padding-top:0;margin-top:0">
+        <b>1.</b> Отворете раздел <b>„Калкулатор“</b>.<br>
+        <b>2.</b> Въведете функция на <code>x</code> — например <code>x^2*sin(x)</code>.<br>
+        <b>3.</b> Резултатът и графиката се обновяват <b>в реално време</b> докато пишете.<br>
+        <b>4.</b> Натиснете <span class="kbd">Enter</span> или бутона <b>„Изчисли“</b> за пълно изчисление.<br>
+        <b>5.</b> Разгънете <b>„Междинен резултат“</b>, за да проследите прилагането на верижното правило стъпка по стъпка.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- ============ КАЛКУЛАТОР ============ -->
+  <section id="calc" class="panel">
+
+    <div class="card">
+      <h2><span class="badge">⚡</span> Въведете функция</h2>
+      <div class="input-row">
+        <div class="input-wrap">
+          <label>f(x) =</label>
+          <input id="input" type="text" spellcheck="false"
+                 placeholder="напр. x^3 * sin(x) + ln(x)" autocomplete="off">
+        </div>
+        <button class="go" id="calcBtn">Изчисли ⚡</button>
+      </div>
+
+      <div class="examples" id="examples">
+        <span class="chip">x^3</span>
+        <span class="chip">sin(x)</span>
+        <span class="chip">x^2*ln(x)</span>
+        <span class="chip">e^x*cos(x)</span>
+        <span class="chip">sqrt(x^2+1)</span>
+        <span class="chip">tan(x)/x</span>
+        <span class="chip">(x^2+1)/(x-1)</span>
+        <span class="chip">arctan(3*x)</span>
+        <span class="chip">sinh(x)*x</span>
+      </div>
+
+      <div id="result"></div>
+    </div>
+
+    <div class="graphs-grid">
+      <div class="card" id="graphFnCard">
+        <h2><span class="badge">📈</span> Жива графика — функция f(x)</h2>
+        <div class="graph-wrap">
+          <div class="graph-legend">
+            <span><span class="dot dot-f"></span> f(x)</span>
+          </div>
+          <canvas id="graphFn"></canvas>
+        </div>
+      </div>
+
+      <div class="card" id="graphCard">
+        <h2><span class="badge">📉</span> Жива графика — производна f′(x)</h2>
+        <div class="graph-wrap">
+          <div class="graph-legend">
+            <span><span class="dot dot-d"></span> f′(x)</span>
+          </div>
+          <canvas id="graph"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">ℹ</span> Синтаксис</h2>
+      <p class="hint" style="border-top:none;padding-top:0;margin-top:0">
+        <b>Оператори:</b> <code>+</code> <code>−</code> <code>*</code> <code>/</code> <code>^</code>, скоби, променлива <code>x</code>.<br>
+        <b>Функции:</b> <code>sin</code> <code>cos</code> <code>tan</code> <code>cot</code>
+        <code>ln</code> <code>log</code> <code>exp</code> <code>sqrt</code> <code>abs</code>
+        <code>asin</code> <code>acos</code> <code>atan</code>
+        <code>sinh</code> <code>cosh</code> <code>tanh</code>.<br>
+        <b>Константи:</b> <code>pi</code>, <code>e</code>.
+        <b>Имплицитно умножение:</b> <code>2x</code> = <code>2*x</code>, <code>3sin(x)</code> = <code>3*sin(x)</code>.
+      </p>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   CURSOR SPOTLIGHT
+   ========================================================= */
+const glow = document.getElementById('cursorGlow');
+let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+let glowX = mouseX, glowY = mouseY;
+
+document.addEventListener('pointermove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+}, {passive:true});
+
+function animateGlow(){
+  glowX += (mouseX - glowX) * 0.12;
+  glowY += (mouseY - glowY) * 0.12;
+  glow.style.transform = `translate(${glowX}px, ${glowY}px) translate(-50%,-50%)`;
+  requestAnimationFrame(animateGlow);
+}
+animateGlow();
+
+/* =========================================================
+   1. ТОКЕНИЗАТОР
+   ========================================================= */
+function tokenize(str){
+  const tokens = [];
+  let i = 0;
+  while (i < str.length){
+    const c = str[i];
+    if (/\s/.test(c)) { i++; continue; }
+
+    if (/[0-9.]/.test(c)){
+      let j = i;
+      while (j < str.length && /[0-9.]/.test(str[j])) j++;
+      const rawNum = str.slice(i, j);
+      if ((rawNum.match(/\./g) || []).length > 1) throw new Error('Невалидно число: ' + rawNum);
+      const num = parseFloat(rawNum);
+      if (isNaN(num)) throw new Error('Невалидно число: ' + rawNum);
+      tokens.push({type:'num', value:num});
+      i = j; continue;
+    }
+
+    if (/[a-zA-Z_]/.test(c)){
+      let j = i;
+      while (j < str.length && /[a-zA-Z_0-9]/.test(str[j])) j++;
+      tokens.push({type:'id', value:str.slice(i, j)});
+      i = j; continue;
+    }
+
+    if ('+-*/^()'.includes(c)){ tokens.push({type:'op', value:c}); i++; continue; }
+
+    throw new Error('Невалиден символ: „' + c + '“');
+  }
+  return tokens;
+}
+
+/* =========================================================
+   2. ПАРСЕР
+   ========================================================= */
+const FUNCS = {
+  sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  cot: x => 1 / Math.tan(x),
+  ln: Math.log, log: x => Math.log10(x), exp: Math.exp,
+  sqrt: Math.sqrt, abs: Math.abs,
+  asin: Math.asin, arcsin: Math.asin,
+  acos: Math.acos, arccos: Math.acos,
+  atan: Math.atan, arctan: Math.atan,
+  sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh
+};
+
+let tokens = [], pos = 0;
+function peek(){ return tokens[pos]; }
+function nextTok(){ return tokens[pos++]; }
+function isOp(v){ const t = peek(); return !!t && t.type === 'op' && t.value === v; }
+function expect(v){
+  if (!isOp(v)) throw new Error('Очаква се „' + v + '“');
+  pos++;
+}
+
+function parse(str){
+  tokens = tokenize(str);
+  pos = 0;
+  if (tokens.length === 0) throw new Error('Празен израз');
+  const node = parseExpr();
+  if (pos < tokens.length)
+    throw new Error('Неочакван символ: „' + tokens[pos].value + '“');
+  return node;
+}
+function parseExpr(){
+  let left = parseTerm();
+  while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')){
+    const op = nextTok().value;
+    left = {type:'bin', op, left, right: parseTerm()};
+  }
+  return left;
+}
+function parseTerm(){
+  let left = parseUnary();
+  while (peek()){
+    if (peek().type === 'op' && (peek().value === '*' || peek().value === '/')){
+      const op = nextTok().value;
+      left = {type:'bin', op, left, right: parseUnary()};
+    } else if (peek().type === 'num' || peek().type === 'id' || isOp('(')){
+      left = {type:'bin', op:'*', left, right: parsePower()};
+    } else break;
+  }
+  return left;
+}
+function parseUnary(){
+  if (isOp('-')){ nextTok(); return {type:'un', op:'-', arg: parseUnary()}; }
+  if (isOp('+')){ nextTok(); return parseUnary(); }
+  return parsePower();
+}
+function parsePower(){
+  const base = parsePrimary();
+  if (isOp('^')){
+    nextTok();
+    const exp = parseUnary();
+    return {type:'bin', op:'^', left: base, right: exp};
+  }
+  return base;
+}
+function parsePrimary(){
+  const t = peek();
+  if (!t) throw new Error('Неочакван край на израза');
+  if (t.type === 'num'){ nextTok(); return {type:'num', value: t.value}; }
+  if (t.type === 'id'){
+    nextTok();
+    const raw = t.value;
+    const name = raw.toLowerCase();
+    if (isOp('(')){
+      nextTok();
+      const arg = parseExpr();
+      expect(')');
+      if (!FUNCS[name]) throw new Error('Неизвестна функция: „' + raw + '“');
+      return {type:'func', name, arg};
+    }
+    if (name === 'pi')  return {type:'num', value: Math.PI};
+    if (name === 'e')   return {type:'num', value: Math.E};
+    if (name === 'x')   return {type:'var', name:'x'};
+    throw new Error('Неизвестен идентификатор: „' + raw + '“ (използвайте x)');
+  }
+  if (t.type === 'op' && t.value === '('){
+    nextTok();
+    const e = parseExpr();
+    expect(')');
+    return e;
+  }
+  throw new Error('Неочакван символ: „' + t.value + '“');
+}
+
+/* =========================================================
+   3. EVALUATE (за графиката)
+   ========================================================= */
+function evaluate(node, x){
+  switch(node.type){
+    case 'num': return node.value;
+    case 'var': return x;
+    case 'un':  return -evaluate(node.arg, x);
+    case 'func': return FUNCS[node.name](evaluate(node.arg, x));
+    case 'bin': {
+      const a = evaluate(node.left, x);
+      const b = evaluate(node.right, x);
+      switch(node.op){
+        case '+': return a + b;
+        case '-': return a - b;
+        case '*': return a * b;
+        case '/': return a / b;
+        case '^': return Math.pow(a, b);
+      }
+    }
+  }
+}
+function safeEval(node, x){
+  try {
+    const v = evaluate(node, x);
+    return isFinite(v) ? v : NaN;
+  } catch(e){ return NaN; }
+}
+
+/* =========================================================
+   4. КОНСТРУКТОРИ
+   ========================================================= */
+const N = v => ({type:'num', value:v});
+const F = (name, arg) => ({type:'func', name, arg});
+const isNum = (n, v) => n.type === 'num' && (v === undefined || Math.abs(n.value - v) < 1e-12);
+const isZero = n => isNum(n, 0);
+const isOne  = n => isNum(n, 1);
+
+function equal(a, b){
+  if (a.type !== b.type) return false;
+  switch (a.type){
+    case 'num':  return Math.abs(a.value - b.value) < 1e-12;
+    case 'var':  return true;
+    case 'un':   return equal(a.arg, b.arg);
+    case 'func': return a.name === b.name && equal(a.arg, b.arg);
+    case 'bin':  return a.op === b.op && equal(a.left, b.left) && equal(a.right, b.right);
+  }
+  return false;
+}
+function neg(a){
+  if (a.type === 'num') return N(-a.value);
+  if (a.type === 'un')  return a.arg;
+  return {type:'un', op:'-', arg:a};
+}
+function add(a, b){
+  if (isZero(a)) return b;
+  if (isZero(b)) return a;
+  if (a.type === 'num' && b.type === 'num') return N(a.value + b.value);
+  return {type:'bin', op:'+', left:a, right:b};
+}
+function sub(a, b){
+  if (isZero(b)) return a;
+  if (isZero(a)) return neg(b);
+  if (a.type === 'num' && b.type === 'num') return N(a.value - b.value);
+  if (equal(a, b)) return N(0);
+  return {type:'bin', op:'-', left:a, right:b};
+}
+function mul(a, b){
+  if (isZero(a) || isZero(b)) return N(0);
+  if (isOne(a)) return b;
+  if (isOne(b)) return a;
+  if (isNum(a, -1)) return neg(b);
+  if (isNum(b, -1)) return neg(a);
+  if (a.type === 'num' && b.type === 'num') return N(a.value * b.value);
+  if (b.type === 'num' && a.type !== 'num') return {type:'bin', op:'*', left:b, right:a};
+  return {type:'bin', op:'*', left:a, right:b};
+}
+function div(a, b){
+  if (isZero(a)) return N(0);
+  if (isOne(b))  return a;
+  if (a.type === 'num' && b.type === 'num' && b.value !== 0) return N(a.value / b.value);
+  if (equal(a, b)) return N(1);
+  return {type:'bin', op:'/', left:a, right:b};
+}
+function pow(a, b){
+  if (isZero(b)) return N(1);
+  if (isOne(b))  return a;
+  if (isOne(a))  return N(1);
+  if (a.type === 'num' && b.type === 'num'){
+    const v = Math.pow(a.value, b.value);
+    if (isFinite(v)) return N(v);
+  }
+  return {type:'bin', op:'^', left:a, right:b};
+}
+
+const RAW = {
+  num: v => N(v),
+  func: (name, arg) => F(name, arg),
+  neg: a => ({type:'un', op:'-', arg:a}),
+  add: (a, b) => (a.type==='num' && b.type==='num') ? N(a.value+b.value)
+                : {type:'bin', op:'+', left:a, right:b},
+  sub: (a, b) => (a.type==='num' && b.type==='num') ? N(a.value-b.value)
+                : {type:'bin', op:'-', left:a, right:b},
+  mul: (a, b) => (a.type==='num' && b.type==='num') ? N(a.value*b.value)
+                : {type:'bin', op:'*', left:a, right:b},
+  div: (a, b) => (a.type==='num' && b.type==='num' && b.value!==0) ? N(a.value/b.value)
+                : {type:'bin', op:'/', left:a, right:b},
+  pow: (a, b) => (a.type==='num' && b.type==='num' && isFinite(Math.pow(a.value,b.value)))
+                ? N(Math.pow(a.value,b.value))
+                : {type:'bin', op:'^', left:a, right:b}
+};
+
+/* =========================================================
+   5. ДИФЕРЕНЦИРАНЕ
+   ========================================================= */
+function containsVar(n){
+  switch (n.type){
+    case 'var':  return true;
+    case 'num':  return false;
+    case 'un':   return containsVar(n.arg);
+    case 'func': return containsVar(n.arg);
+    case 'bin':  return containsVar(n.left) || containsVar(n.right);
+  }
+  return false;
+}
+function diff(n, B){
+  switch (n.type){
+    case 'num':  return B.num(0);
+    case 'var':  return B.num(1);
+    case 'un':   return B.neg(diff(n.arg, B));
+    case 'func': return diffFunc(n, B);
+    case 'bin':  return diffBin(n, B);
+  }
+}
+function diffFunc(n, B){
+  const u  = n.arg;
+  const du = diff(u, B);
+  let outer;
+  switch (n.name){
+    case 'sin':  outer = B.func('cos', u); break;
+    case 'cos':  outer = B.neg(B.func('sin', u)); break;
+    case 'tan':  outer = B.div(B.num(1), B.pow(B.func('cos', u), B.num(2))); break;
+    case 'cot':  outer = B.neg(B.div(B.num(1), B.pow(B.func('sin', u), B.num(2)))); break;
+    case 'ln':   outer = B.div(B.num(1), u); break;
+    case 'log':  outer = B.div(B.num(1), B.mul(u, B.func('ln', B.num(10)))); break;
+    case 'exp':  outer = B.func('exp', u); break;
+    case 'sqrt': outer = B.div(B.num(1), B.mul(B.num(2), B.func('sqrt', u))); break;
+    case 'abs':  outer = B.div(u, B.func('abs', u)); break;
+    case 'asin':
+    case 'arcsin':
+      outer = B.div(B.num(1),
+              B.func('sqrt', B.sub(B.num(1), B.pow(u, B.num(2)))));
+      break;
+    case 'acos':
+    case 'arccos':
+      outer = B.neg(B.div(B.num(1),
+              B.func('sqrt', B.sub(B.num(1), B.pow(u, B.num(2))))));
+      break;
+    case 'atan':
+    case 'arctan':
+      outer = B.div(B.num(1), B.add(B.num(1), B.pow(u, B.num(2))));
+      break;
+    case 'sinh': outer = B.func('cosh', u); break;
+    case 'cosh': outer = B.func('sinh', u); break;
+    case 'tanh': outer = B.div(B.num(1), B.pow(B.func('cosh', u), B.num(2))); break;
+    default: throw new Error('Не поддържана функция: ' + n.name);
+  }
+  return B.mul(outer, du);
+}
+function diffBin(n, B){
+  const a = n.left, b = n.right;
+  const da = diff(a, B), db = diff(b, B);
+  switch (n.op){
+    case '+': return B.add(da, db);
+    case '-': return B.sub(da, db);
+    case '*': return B.add(B.mul(da, b), B.mul(a, db));
+    case '/': return B.div(B.sub(B.mul(da, b), B.mul(a, db)), B.pow(b, B.num(2)));
+    case '^':
+      if (!containsVar(b))
+        return B.mul(B.mul(b, B.pow(a, B.sub(b, B.num(1)))), da);
+      if (!containsVar(a))
+        return B.mul(B.mul(n, B.func('ln', a)), db);
+      return B.mul(n, B.add(B.mul(db, B.func('ln', a)), B.div(B.mul(b, da), a)));
+  }
+}
+
+/* =========================================================
+   6. ОПРОСТЯВАНЕ
+   ========================================================= */
+function simplifyDeep(n){
+  switch (n.type){
+    case 'num': return n;
+    case 'var': return n;
+    case 'un':  return neg(simplifyDeep(n.arg));
+    case 'func': {
+      const arg = simplifyDeep(n.arg);
+      if (n.name === 'ln' && arg.type === 'num'){
+        if (Math.abs(arg.value - Math.E) < 1e-12) return N(1);
+        if (Math.abs(arg.value - 1) < 1e-12)      return N(0);
+      }
+      return F(n.name, arg);
+    }
+    case 'bin': {
+      const a = simplifyDeep(n.left), b = simplifyDeep(n.right);
+      switch (n.op){
+        case '+': return add(a, b);
+        case '-': return sub(a, b);
+        case '*': return mul(a, b);
+        case '/': return div(a, b);
+        case '^':
+          if (a.type === 'bin' && a.op === '^' && a.right.type === 'num' && b.type === 'num')
+            return pow(a.left, N(a.right.value * b.value));
+          return pow(a, b);
+      }
+    }
+  }
+}
+
+/* =========================================================
+   7. ФОРМАТИРАНЕ
+   ========================================================= */
+function precOf(n){
+  if (n.type === 'num' && n.value < 0) return 3;
+  switch (n.type){
+    case 'bin':
+      if (n.op === '+' || n.op === '-') return 1;
+      if (n.op === '*' || n.op === '/') return 2;
+      return 4;
+    case 'un': return 3;
+    default:   return 5;
+  }
+}
+function fmtNum(v){
+  if (Number.isInteger(v)) return String(v);
+  if (Math.abs(v - Math.E)   < 1e-12) return 'e';
+  if (Math.abs(v - Math.PI)  < 1e-12) return 'π';
+  if (Math.abs(v) < 1e-12) return '0';
+  if (Math.abs(v) < 1e-6 && v !== 0) return v.toExponential(2);
+  return String(parseFloat(v.toFixed(6)));
+}
+function toStr(n, minPrec = 0){
+  const p = precOf(n);
+  let s;
+  switch (n.type){
+    case 'num':  s = fmtNum(n.value); break;
+    case 'var':  s = 'x'; break;
+    case 'func': s = n.name + '(' + toStr(n.arg) + ')'; break;
+    case 'un':   s = '−' + toStr(n.arg, 3); break;
+    case 'bin':
+      if (n.op === '^')      s = toStr(n.left, 5) + '^' + toStr(n.right, 4);
+      else if (n.op === '*') s = toStr(n.left, 2) + '·' + toStr(n.right, 2);
+      else if (n.op === '/') s = toStr(n.left, 2) + '/' + toStr(n.right, 3);
+      else if (n.op === '+') s = toStr(n.left, 1) + ' + ' + toStr(n.right, 1);
+      else                   s = toStr(n.left, 1) + ' − ' + toStr(n.right, 2);
+      break;
+  }
+  return p < minPrec ? '(' + s + ')' : s;
+}
+function toHTML(n, minPrec = 0){
+  const p = precOf(n);
+  let s;
+  switch (n.type){
+    case 'num':  s = fmtNum(n.value); break;
+    case 'var':  s = '<i>x</i>'; break;
+    case 'func': s = n.name + '(' + toHTML(n.arg) + ')'; break;
+    case 'un':   s = '−' + toHTML(n.arg, 3); break;
+    case 'bin':
+      if (n.op === '^')      s = toHTML(n.left, 5) + '<sup>' + toHTML(n.right) + '</sup>';
+      else if (n.op === '*') s = toHTML(n.left, 2) + '·' + toHTML(n.right, 2);
+      else if (n.op === '/') s = toHTML(n.left, 2) + '/' + toHTML(n.right, 3);
+      else if (n.op === '+') s = toHTML(n.left, 1) + ' + ' + toHTML(n.right, 1);
+      else                   s = toHTML(n.left, 1) + ' − ' + toHTML(n.right, 2);
+      break;
+  }
+  return p < minPrec ? '(' + s + ')' : s;
+}
+
+/* =========================================================
+   8. ГРАФИКА
+   ========================================================= */
+function niceStep(raw){
+  const exp = Math.floor(Math.log10(raw));
+  const base = Math.pow(10, exp);
+  const m = raw / base;
+  let step;
+  if (m < 1.5) step = 1;
+  else if (m < 3) step = 2;
+  else if (m < 7) step = 5;
+  else step = 10;
+  return step * base;
+}
+
+function drawSingleGraph(canvasId, ast, color){
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width, h = rect.height;
+  if (w === 0 || h === 0) return;
+
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 32, padR = 16, padT = 16, padB = 24;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const xMin = -8, xMax = 8;
+
+  const NPT = 700;
+  const vals = new Array(NPT + 1);
+  let yMin = Infinity, yMax = -Infinity;
+
+  for (let i = 0; i <= NPT; i++){
+    const x = xMin + (xMax - xMin) * i / NPT;
+    const y = safeEval(ast, x);
+    vals[i] = y;
+    if (isFinite(y) && Math.abs(y) < 1e4){
+      if (y < yMin) yMin = y;
+      if (y > yMax) yMax = y;
+    }
+  }
+  if (!isFinite(yMin) || !isFinite(yMax) || yMin === yMax){
+    yMin = -5; yMax = 5;
+  }
+  const yPad = (yMax - yMin) * 0.15 || 1;
+  yMin -= yPad; yMax += yPad;
+
+  const toPx = (x, y) => ({
+    x: padL + (x - xMin) / (xMax - xMin) * plotW,
+    y: padT + (yMax - y) / (yMax - yMin) * plotH
+  });
+
+  // Grid
+  ctx.strokeStyle = 'rgba(139,92,246,.09)';
+  ctx.lineWidth = 1;
+  for (let x = Math.ceil(xMin); x <= xMax; x++){
+    const p = toPx(x, 0);
+    ctx.beginPath();
+    ctx.moveTo(p.x, padT);
+    ctx.lineTo(p.x, padT + plotH);
+    ctx.stroke();
+  }
+  const yStep = niceStep((yMax - yMin) / 8);
+  for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax; y += yStep){
+    const p = toPx(0, y);
+    ctx.beginPath();
+    ctx.moveTo(padL, p.y);
+    ctx.lineTo(padL + plotW, p.y);
+    ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = 'rgba(200,200,255,.28)';
+  ctx.lineWidth = 1.4;
+  if (yMin <= 0 && yMax >= 0){
+    const y0 = toPx(0, 0).y;
+    ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(padL + plotW, y0); ctx.stroke();
+  }
+  if (xMin <= 0 && xMax >= 0){
+    const x0 = toPx(0, 0).x;
+    ctx.beginPath(); ctx.moveTo(x0, padT); ctx.lineTo(x0, padT + plotH); ctx.stroke();
+  }
+
+  // Axis labels
+  ctx.fillStyle = 'rgba(180,190,220,.55)';
+  ctx.font = '10px "JetBrains Mono",monospace';
+  ctx.textAlign = 'center';
+  for (let x = Math.ceil(xMin / 2) * 2; x <= xMax; x += 2){
+    if (x === 0) continue;
+    const p = toPx(x, 0);
+    if (p.y > padT + plotH - 4) continue;
+    ctx.fillText(x, p.x, padT + plotH + 14);
+  }
+  ctx.textAlign = 'right';
+  for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax; y += yStep){
+    if (y === 0) continue;
+    const p = toPx(0, y);
+    ctx.fillText(parseFloat(y.toFixed(2)), padL - 6, p.y + 3);
+  }
+
+  // Curve
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 4;
+  ctx.beginPath();
+  let started = false;
+  for (let i = 0; i <= NPT; i++){
+    const y = vals[i];
+    if (!isFinite(y) || Math.abs(y) > 1e4){
+      started = false;
+      continue;
+    }
+    const x = xMin + (xMax - xMin) * i / NPT;
+    const p = toPx(x, y);
+    if (p.y < padT - 200 || p.y > padT + plotH + 200){
+      started = false;
+      continue;
+    }
+    if (!started){
+      ctx.moveTo(p.x, p.y);
+      started = true;
+    } else {
+      ctx.lineTo(p.x, p.y);
+    }
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+}
+
+function drawGraph(fAst, dAst){
+  drawSingleGraph('graphFn', fAst, '#22d3ee');
+  drawSingleGraph('graph', dAst, '#a78bfa');
+}
+
+function clearSingleCanvas(canvasId, message){
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  ctx.fillStyle = 'rgba(148,163,184,.5)';
+  ctx.font = '14px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText(message, rect.width / 2, rect.height / 2);
+}
+
+function clearGraph(){
+  clearSingleCanvas('graphFn', 'Въведете функция, за да видите графиката на f(x)');
+  clearSingleCanvas('graph', 'Въведете функция, за да видите графиката на f′(x)');
+}
+
+/* =========================================================
+   9. UI
+   ========================================================= */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'calc'){
+      // преизчертаване при превключване (може да е с нулеви размери дотогава)
+      setTimeout(updateAll, 60);
+    }
+  });
+});
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+let lastDerivative = null;
+
+function updateAll(){
+  const input = document.getElementById('input').value.trim();
+  const out   = document.getElementById('result');
+
+  if (!input){
+    out.innerHTML = '<div class="placeholder">Въведете функция по-горе, за да видите производната и графиката в реално време.</div>';
+    clearGraph();
+    lastDerivative = null;
+    return;
+  }
+
+  try {
+    const ast    = parse(input);
+    const raw    = diff(ast, RAW);
+    const simple = simplifyDeep(raw);
+    const derStr = toStr(simple);
+    lastDerivative = derStr;
+
+    out.innerHTML =
+      '<div class="row">' +
+        '<span class="label">f(x) =</span>' +
+        '<span class="expr">' + toHTML(ast) + '</span>' +
+      '</div>' +
+      '<div class="row res">' +
+        '<span class="label">f′(x) =</span>' +
+        '<span class="expr">' + toHTML(simple) + '</span>' +
+        '<button class="copy-btn" id="copyBtn" title="Копирай производната">Копирай</button>' +
+      '</div>' +
+      '<details>' +
+        '<summary>Междинен резултат (преди опростяване)</summary>' +
+        '<div class="expr">' + toHTML(raw) + '</div>' +
+      '</details>';
+
+    const copyBtn = document.getElementById('copyBtn');
+    if (copyBtn){
+      copyBtn.addEventListener('click', async () => {
+        if (!lastDerivative) return;
+        const text = "f'(x) = " + lastDerivative;
+        let ok = false;
+        try {
+          if (navigator.clipboard && window.isSecureContext){
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          }
+        } catch(e){}
+        if (!ok){
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch(e){ ok = false; }
+        }
+        if (ok){
+          copyBtn.textContent = '✓ Копирано';
+          copyBtn.classList.add('copied');
+        } else {
+          copyBtn.textContent = '✗ Грешка';
+        }
+        setTimeout(() => {
+          copyBtn.textContent = 'Копирай';
+          copyBtn.classList.remove('copied');
+        }, 1600);
+      });
+    }
+
+    drawGraph(ast, simple);
+
+  } catch (err){
+    out.innerHTML = '<div class="err">⚠ ' + escapeHtml(err.message) + '</div>';
+    clearGraph();
+    lastDerivative = null;
+  }
+}
+
+// Debounce за live update
+let debounceTimer = null;
+function scheduleUpdate(){
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(updateAll, 120);
+}
+
+document.getElementById('calcBtn').addEventListener('click', () => {
+  clearTimeout(debounceTimer);
+  updateAll();
+});
+
+document.getElementById('input').addEventListener('input', scheduleUpdate);
+document.getElementById('input').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){
+    clearTimeout(debounceTimer);
+    updateAll();
+  }
+});
+
+document.querySelectorAll('#examples .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.getElementById('input').value = chip.textContent;
+    clearTimeout(debounceTimer);
+    updateAll();
+    document.getElementById('input').focus();
+  });
+});
+
+// Resize графиката
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (document.getElementById('calc').classList.contains('active')) updateAll();
+  }, 150);
+});
+
+// Начално зареждане
+window.addEventListener('load', () => {
+  document.getElementById('input').value = 'x^2*sin(x)';
+  setTimeout(() => {
+    if (document.getElementById('calc').classList.contains('active')) updateAll();
+  }, 100);
+});
+</script>
+</body>
+</html>
