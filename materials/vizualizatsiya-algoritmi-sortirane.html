@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Състезание на алгоритми за сортиране — Сложност & Звук</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-hover: #273549;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --compare: #f59e0b;
+    --swap: #ef4444;
+    --sorted: #22c55e;
+    --aborted: #a855f7;
+    --gold: #fbbf24;
+    --silver: #cbd5e1;
+    --bronze: #d97706;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 20px;
+    line-height: 1.5;
+  }
+
+  header {
+    max-width: 1440px;
+    margin: 0 auto 20px auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    padding: 18px 24px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .title-block h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .title-block p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  select, input[type="range"] {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  select:focus-visible, input[type="range"]:focus-visible, button:focus-visible, .panel-header:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-start { background: #22c55e; color: #052e16; }
+  .btn-reset { background: #38bdf8; color: #082f49; }
+  .btn-stop  { background: #ef4444; color: #fff; }
+  .btn-sound { background: #334155; color: #f8fafc; border: 1px solid #475569; }
+  .btn-sound.active { background: #8b5cf6; color: #fff; border-color: #a78bfa; }
+
+  /* Секция: Сравнителна таблица и скала за сложност */
+  .complexity-panel {
+    max-width: 1440px;
+    margin: 0 auto 22px auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    width: 100%;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    background: rgba(15, 23, 42, 0.4);
+    user-select: none;
+    border: none;
+    color: var(--text);
+    text-align: left;
+  }
+
+  .panel-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-toggle {
+    font-size: 0.82rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .panel-body {
+    padding: 18px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .panel-body.collapsed {
+    display: none;
+  }
+
+  .scale-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem;
+  }
+
+  .scale-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .o-fast   { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+  .o-good   { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+  .o-fair   { background: rgba(250, 204, 21, 0.16); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.35); }
+  .o-slow   { background: rgba(249, 115, 22, 0.16); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.35); }
+  .o-horrible { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .complexity-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    text-align: left;
+  }
+
+  .complexity-table th {
+    color: var(--muted);
+    font-weight: 600;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .complexity-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    vertical-align: middle;
+  }
+
+  .complexity-table tr:last-child td { border-bottom: none; }
+  .complexity-table tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+  .badge-o {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: "Fira Code", monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  /* Легенда на цветовете */
+  .legend {
+    max-width: 1440px;
+    margin: 0 auto 18px auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 0.83rem;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  /* Мрежа с алгоритмите */
+  .grid {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .card.rank-1 { border-color: var(--gold); box-shadow: 0 0 18px rgba(251, 191, 36, 0.22); }
+  .card.rank-2 { border-color: var(--silver); }
+  .card.rank-3 { border-color: var(--bronze); }
+  .card.rank-last { border-color: var(--swap); box-shadow: 0 0 14px rgba(239, 68, 68, 0.2); }
+  .card.aborted { border-color: var(--aborted); box-shadow: 0 0 12px rgba(168, 85, 247, 0.2); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .algo-name {
+    font-weight: 700;
+    font-size: 1.02rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .algo-category {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .rank-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #334155;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .rank-1 .rank-badge { background: var(--gold); color: #1e1b04; }
+  .rank-2 .rank-badge { background: var(--silver); color: #0f172a; }
+  .rank-3 .rank-badge { background: var(--bronze); color: #fff; }
+  .rank-last .rank-badge { background: var(--swap); color: #fff; }
+  .aborted .rank-badge { background: var(--aborted); color: #fff; }
+
+  /* Блок за сложност вътре във всяка карта */
+  .complexity-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    background: #0f172a;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(51, 65, 85, 0.7);
+    text-align: center;
+  }
+
+  .c-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .c-label {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+  }
+
+  .c-val {
+    font-family: "Fira Code", monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  .bars-container {
+    height: 145px;
+    background: #0b1120;
+    border-radius: 8px;
+    padding: 8px 6px 0 6px;
+    display: flex;
+    align-items: flex-end;
+    gap: 1px;
+    overflow: hidden;
+  }
+
+  .bar {
+    flex: 1;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+    transition: height 0.04s linear;
+  }
+
+  .bar.compare { background: var(--compare); }
+  .bar.swap { background: var(--swap); }
+  .bar.sorted { background: var(--sorted); }
+
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  .stats b { color: var(--text); }
+
+  /* Финално класиране */
+  .scoreboard {
+    max-width: 1440px;
+    margin: 24px auto 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    display: none;
+  }
+
+  .scoreboard.visible { display: block; }
+  .scoreboard h2 { font-size: 1.15rem; margin-bottom: 12px; }
+
+  .score-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  .score-item {
+    background: #0f172a;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.86rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Визуализация и сложност на алгоритми за сортиране</h1>
+    <p>Сравнение на Big-O сложността, реалното време на изпълнение и звукова честота</p>
+  </div>
+
+  <div class="controls" role="group" aria-label="Контроли за симулацията">
+    <div class="control-group">
+      <label for="arraySize">Елементи: <b id="sizeVal" aria-live="polite">36</b></label>
+      <input type="range" id="arraySize" min="10" max="90" value="36" aria-valuemin="10" aria-valuemax="90" aria-valuenow="36">
+    </div>
+
+    <div class="control-group">
+      <label for="speed">Скорост: <b id="speedVal" aria-live="polite">Средна</b></label>
+      <input type="range" id="speed" min="1" max="5" value="3" aria-valuemin="1" aria-valuemax="5" aria-valuenow="3" aria-valuetext="Средна">
+    </div>
+
+    <div class="control-group">
+      <label for="dataType">Подредба на данните</label>
+      <select id="dataType">
+        <option value="random">Случайни стойности</option>
+        <option value="reversed">Обратно сортирани (Най-лош случай)</option>
+        <option value="nearly">Почти сортирани (Най-добър случай)</option>
+        <option value="fewUnique">Малко уникални стойности</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="soundTarget">Звуков фокус</label>
+      <select id="soundTarget">
+        <option value="leader">Само първият активен</option>
+        <option value="all">Всички активни</option>
+        <option value="Quick Sort">Quick Sort</option>
+        <option value="Merge Sort">Merge Sort</option>
+        <option value="Heap Sort">Heap Sort</option>
+        <option value="Radix Sort">Radix Sort</option>
+        <option value="Counting Sort">Counting Sort</option>
+        <option value="Bubble Sort">Bubble Sort</option>
+        <option value="Bogo Sort">Bogo Sort</option>
+      </select>
+    </div>
+
+    <button type="button" class="btn-sound" id="soundBtn" aria-pressed="false" aria-label="Превключване на звука">🔇 Звук: Изкл.</button>
+    <button type="button" class="btn-reset" id="resetBtn" aria-label="Генериране на нови данни">Нови данни</button>
+    <button type="button" class="btn-start" id="startBtn" aria-label="Стартиране на сортирането">▶ Старт</button>
+    <button type="button" class="btn-stop" id="stopBtn" disabled aria-label="Спиране на сортирането">⏹ Стоп</button>
+  </div>
+</header>
+
+<!-- Секция с таблица за сложността на алгоритмите -->
+<section class="complexity-panel" aria-label="Справочник за сложност на алгоритмите">
+  <button type="button" class="panel-header" id="toggleComplexity" aria-expanded="true" aria-controls="complexityBody">
+    <h2>📊 Справочник: Времева и пространствена сложност (Big-O нотация)</h2>
+    <span class="panel-toggle" id="toggleText">Скрий таблицата ▲</span>
+  </button>
+  <div class="panel-body" id="complexityBody" role="region" aria-labelledby="toggleComplexity">
+    <div class="scale-legend" aria-label="Легенда на времевата сложност">
+      <span class="scale-pill o-fast">O(n + k) / O(n·k) — Линейна (Най-бърза)</span>
+      <span class="scale-pill o-good">O(n log n) — Линейно-логаритмична (Ефективна)</span>
+      <span class="scale-pill o-fair">O(n) / O(n log² n) — Добра при почти сортирани</span>
+      <span class="scale-pill o-slow">O(n²) — Квадратична (Бавна при големи масиви)</span>
+      <span class="scale-pill o-horrible">O((n+1)!) — Факториелна (Случайно налучкване)</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="complexity-table" aria-label="Сравнителна таблица на алгоритмите за сортиране">
+        <thead>
+          <tr>
+            <th scope="col">Алгоритъм</th>
+            <th scope="col">Категория</th>
+            <th scope="col">Най-добър случай (Ω)</th>
+            <th scope="col">Среден случай (Θ)</th>
+            <th scope="col">Най-лош случай (O)</th>
+            <th scope="col">Допълнителна памет</th>
+            <th scope="col">Стабилен</th>
+            <th scope="col">Кога се използва</th>
+          </tr>
+        </thead>
+        <tbody id="complexityTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="legend" aria-label="Легенда на цветовете при визуализация">
+  <span><i class="dot" style="background: var(--accent);" aria-hidden="true"></i> Несортиран елемент</span>
+  <span><i class="dot" style="background: var(--compare);" aria-hidden="true"></i> Сравнение / Четене</span>
+  <span><i class="dot" style="background: var(--swap);" aria-hidden="true"></i> Размяна / Запис</span>
+  <span><i class="dot" style="background: var(--sorted);" aria-hidden="true"></i> Сортиран на място</span>
+</div>
+
+<main class="grid" id="grid" aria-label="Визуализация на алгоритмите за сортиране"></main>
+
+<section class="scoreboard" id="scoreboard" aria-label="Финално класиране на алгоритмите" aria-live="polite">
+  <h2>🏆 Финално класиране на алгоритмите</h2>
+  <div class="score-list" id="scoreList"></div>
+</section>
+
+<script>
+const ALGORITHMS = [
+  {
+    name: "Quick Sort",
+    category: "Разделяй и владей",
+    nonComparison: false,
+    best: "O(n log n)", bestClass: "o-good",
+    avg: "O(n log n)",  avgClass: "o-good",
+    worst: "O(n²)",     worstClass: "o-slow",
+    space: "O(log n)",  spaceClass: "o-fast",
+    stable: "Не",
+    note: "Изключително бърз на практика; стандартен избор за общи задачи."
+  },
+  {
+    name: "Merge Sort",
+    category: "Разделяй и владей",
+    nonComparison: false,
+    best: "O(n log n)", bestClass: "o-good",
+    avg: "O(n log n)",  avgClass: "o-good",
+    worst: "O(n log n)",worstClass: "o-good",
+    space: "O(n)",      spaceClass: "o-fair",
+    stable: "Да",
+    note: "Гарантирано O(n log n) време дори в най-лошия случай."
+  },
+  {
+    name: "Heap Sort",
+    category: "Двоична пирамида",
+    nonComparison: false,
+    best: "O(n log n)", bestClass: "o-good",
+    avg: "O(n log n)",  avgClass: "o-good",
+    worst: "O(n log n)",worstClass: "o-good",
+    space: "O(1)",      spaceClass: "o-fast",
+    stable: "Не",
+    note: "Не изисква допълнителна памет и има предвидима сложност."
+  },
+  {
+    name: "Radix Sort",
+    category: "Поразрядно (без сравнения)",
+    nonComparison: true,
+    best: "O(n · k)",   bestClass: "o-fast",
+    avg: "O(n · k)",    avgClass: "o-fast",
+    worst: "O(n · k)",  worstClass: "o-fast",
+    space: "O(n + k)",  spaceClass: "o-fair",
+    stable: "Да",
+    note: "Сортира числата цифра по цифра без директни сравнения."
+  },
+  {
+    name: "Counting Sort",
+    category: "Чрез броене (без сравнения)",
+    nonComparison: true,
+    best: "O(n + k)",   bestClass: "o-fast",
+    avg: "O(n + k)",    avgClass: "o-fast",
+    worst: "O(n + k)",  worstClass: "o-fast",
+    space: "O(k)",      spaceClass: "o-fair",
+    stable: "Да",
+    note: "Много бърз при цели числа в ограничен диапазон (k)."
+  },
+  {
+    name: "Shell Sort",
+    category: "Подобрено вмъкване",
+    nonComparison: false,
+    best: "O(n log n)", bestClass: "o-good",
+    avg: "O(n log² n)", avgClass: "o-fair",
+    worst: "O(n²)",     worstClass: "o-slow",
+    space: "O(1)",      spaceClass: "o-fast",
+    stable: "Не",
+    note: "Сравнява отдалечени елементи, като постепенно намалява стъпката."
+  },
+  {
+    name: "Comb Sort",
+    category: "Подобрен метод на мехурчето",
+    nonComparison: false,
+    best: "O(n log n)", bestClass: "o-good",
+    avg: "O(n² / 2ᵖ)",  avgClass: "o-fair",
+    worst: "O(n²)",     worstClass: "o-slow",
+    space: "O(1)",      spaceClass: "o-fast",
+    stable: "Не",
+    note: "Елиминира бавните малки стойности в края на списъка с голям интервал."
+  },
+  {
+    name: "Insertion Sort",
+    category: "Просто вмъкване",
+    nonComparison: false,
+    best: "O(n)",       bestClass: "o-fast",
+    avg: "O(n²)",       avgClass: "o-slow",
+    worst: "O(n²)",     worstClass: "o-slow",
+    space: "O(1)",      spaceClass: "o-fast",
+    stable: "Да",
+    note: "Най-ефективен за много малки или почти сортирани масиви."
+  },
+  {
+    name: "Selection Sort",
+    category: "Пряка селекция",
+    nonComparison: false,
+    best: "O(n²)",      bestClass: "o-slow",
+    avg: "O(n²)",       avgClass: "o-slow",
+    worst: "O(n²)",     worstClass: "o-slow",
+    space: "O(1)",      spaceClass: "o-fast",
+    stable: "Не",
+    note: "Прави минимален брой размени, но винаги извършва O(n²) сравнения."
+  },
+  {
+    name: "Cocktail Shaker",
+    category: "Двупосочно мехурче",
+    nonComparison: false,
+    best: "O(n)",       bestClass: "o-fast",
+    avg: "O(n²)",       avgClass: "o-slow",
+    worst: "O(n²)",     worstClass: "o-slow",
+    space: "O(1)",      spaceClass: "o-fast",
+    stable: "Да",
+    note: "Обхожда масива последователно отляво надясно и отдясно наляво."
+  },
+  {
+    name: "Bubble Sort",
+    category: "Метод на мехурчето",
+    nonComparison: false,
+    best: "O(n)",       bestClass: "o-fast",
+    avg: "O(n²)",       avgClass: "o-slow",
+    worst: "O(n²)",     worstClass: "o-slow",
+    space: "O(1)",      spaceClass: "o-fast",
+    stable: "Да",
+    note: "Учебен алгоритъм; лесен за разбиране, но бавен за големи данни."
+  },
+  {
+    name: "Bogo Sort",
+    category: "Случайни пермутации",
+    nonComparison: false,
+    best: "O(n)",       bestClass: "o-fast",
+    avg: "O((n+1)!)",   avgClass: "o-horrible",
+    worst: "O(∞)",      worstClass: "o-horrible",
+    space: "O(1)",      spaceClass: "o-fast",
+    stable: "Не",
+    note: "Разбърква елементите на случаен принцип, докато случайно не се подредят; никога не завършва за n > 10."
+  }
+];
+
+let baseArray = [];
+let isRunning = false;
+let abortFlag = false;
+let runId = 0;
+let activeRunPromises = [];
+let finishedOrder = [];
+let algoProgress = {};
+let soundEnabled = false;
+let audioCtx = null;
+let lastSoundTime = 0;
+
+const gridEl = document.getElementById("grid");
+const sizeInput = document.getElementById("arraySize");
+const speedInput = document.getElementById("speed");
+const dataTypeSelect = document.getElementById("dataType");
+const soundTargetSelect = document.getElementById("soundTarget");
+const soundBtn = document.getElementById("soundBtn");
+const startBtn = document.getElementById("startBtn");
+const resetBtn = document.getElementById("resetBtn");
+const stopBtn = document.getElementById("stopBtn");
+const scoreboardEl = document.getElementById("scoreboard");
+const scoreListEl = document.getElementById("scoreList");
+
+function setButtonDisabledState(btn, disabled) {
+  btn.disabled = disabled;
+}
+
+// Свиване / разгъване на таблицата със сложността
+const toggleComplexity = document.getElementById("toggleComplexity");
+const complexityBody = document.getElementById("complexityBody");
+const toggleText = document.getElementById("toggleText");
+toggleComplexity.addEventListener("click", () => {
+  const isCollapsed = complexityBody.classList.toggle("collapsed");
+  const expanded = !isCollapsed;
+  toggleComplexity.setAttribute("aria-expanded", String(expanded));
+  toggleText.textContent = isCollapsed ? "Покажи таблицата ▼" : "Скрий таблицата ▲";
+});
+
+// Попълване на справочната таблица
+function renderComplexityTable() {
+  const tbody = document.getElementById("complexityTableBody");
+  tbody.innerHTML = ALGORITHMS.map(a => `
+    <tr>
+      <td><b>${a.name}</b></td>
+      <td style="color: var(--muted)">${a.category}</td>
+      <td><span class="badge-o ${a.bestClass}">${a.best}</span></td>
+      <td><span class="badge-o ${a.avgClass}">${a.avg}</span></td>
+      <td><span class="badge-o ${a.worstClass}">${a.worst}</span></td>
+      <td><span class="badge-o ${a.spaceClass}">${a.space}</span></td>
+      <td>${a.stable}</td>
+      <td style="color: var(--muted); font-size: 0.8rem;">${a.note}</td>
+    </tr>
+  `).join("");
+}
+
+// Звуков синтезатор (Web Audio API)
+function getLeadingActiveAlgoName() {
+  const activeEntries = ALGORITHMS
+    .map((algo, i) => ({ idx: i, name: algo.name, progress: algoProgress[i] || 0 }))
+    .filter(item => !finishedOrder.some(f => f.name === item.name));
+  if (activeEntries.length === 0) return null;
+  activeEntries.sort((a, b) => b.progress - a.progress || a.idx - b.idx);
+  return activeEntries[0].name;
+}
+
+function playTone(value, type = "compare", algoName = "", progressRatio = null) {
+  if (!soundEnabled) return;
+  const algoIndex = ALGORITHMS.findIndex(a => a.name === algoName);
+  if (algoIndex !== -1 && typeof progressRatio === "number") {
+    algoProgress[algoIndex] = Math.max(algoProgress[algoIndex] || 0, Math.min(1, progressRatio));
+  }
+  const target = soundTargetSelect.value;
+  if (target === "leader") {
+    const leaderName = getLeadingActiveAlgoName();
+    if (leaderName && leaderName !== algoName) return;
+  } else if (target !== "all" && target !== algoName) {
+    return;
+  }
+
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+
+  const now = audioCtx.currentTime;
+  if (now - lastSoundTime < 0.018) return;
+  lastSoundTime = now;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const freq = 180 + (value / 100) * 920;
+
+  osc.type = type === "swap" ? "triangle" : "sine";
+  osc.frequency.setValueAtTime(freq, now);
+
+  gain.gain.setValueAtTime(0.055, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.055);
+}
+
+soundBtn.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundBtn.setAttribute("aria-pressed", String(soundEnabled));
+  soundBtn.textContent = soundEnabled ? "🔊 Звук: Вкл." : "🔇 Звук: Изкл.";
+  soundBtn.classList.toggle("active", soundEnabled);
+});
+
+const speedLabels = ["Много бавна", "Бавна", "Средна", "Бърза", "Светкавична"];
+const speedDelays = [75, 32, 12, 3, 0];
+
+sizeInput.addEventListener("input", async () => {
+  const val = parseInt(sizeInput.value, 10);
+  sizeInput.setAttribute("aria-valuenow", String(val));
+  document.getElementById("sizeVal").textContent = val;
+  if (!isRunning) await initAll();
+});
+
+speedInput.addEventListener("input", () => {
+  const val = parseInt(speedInput.value, 10);
+  const label = speedLabels[val - 1];
+  speedInput.setAttribute("aria-valuenow", String(val));
+  speedInput.setAttribute("aria-valuetext", label);
+  document.getElementById("speedVal").textContent = label;
+});
+
+dataTypeSelect.addEventListener("change", async () => {
+  if (!isRunning) await initAll();
+});
+
+function generateArray(size, type) {
+  const arr = [];
+  for (let i = 0; i < size; i++) {
+    arr.push(Math.floor(((i + 1) / size) * 95) + 5);
+  }
+  if (type === "random") {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  } else if (type === "reversed") {
+    arr.reverse();
+  } else if (type === "nearly") {
+    const swaps = Math.max(2, Math.floor(size * 0.1));
+    for (let s = 0; s < swaps; s++) {
+      const i = Math.floor(Math.random() * size);
+      const j = Math.min(size - 1, Math.max(0, i + (Math.random() < 0.5 ? -1 : 1)));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  } else if (type === "fewUnique") {
+    const levels = [20, 40, 60, 80, 100];
+    for (let i = 0; i < size; i++) {
+      arr[i] = levels[Math.floor(Math.random() * levels.length)];
+    }
+  }
+  return arr;
+}
+
+function createCards() {
+  gridEl.innerHTML = "";
+  ALGORITHMS.forEach((algo, idx) => {
+    const metricLabel = algo.nonComparison ? "Четения" : "Сравн.";
+    const card = document.createElement("article");
+    card.className = "card";
+    card.id = `card-${idx}`;
+    card.setAttribute("aria-label", `${algo.name} — ${algo.category}`);
+    card.innerHTML = `
+      <div class="card-header">
+        <div>
+          <div class="algo-name">${algo.name}</div>
+          <div class="algo-category">${algo.category}</div>
+          ${algo.name === "Bogo Sort" ? `<div class="algo-category" style="color: #f87171;">Бележка: никога не завършва за n &gt; 10.</div>` : ""}
+        </div>
+        <span class="rank-badge" id="badge-${idx}" aria-live="polite">В готовност</span>
+      </div>
+
+      <div class="complexity-grid" title="Сложност на ${algo.name}">
+        <div class="c-cell">
+          <span class="c-label">Най-добър</span>
+          <span class="c-val ${algo.bestClass}">${algo.best}</span>
+        </div>
+        <div class="c-cell">
+          <span class="c-label">Среден</span>
+          <span class="c-val ${algo.avgClass}">${algo.avg}</span>
+        </div>
+        <div class="c-cell">
+          <span class="c-label">Най-лош</span>
+          <span class="c-val ${algo.worstClass}">${algo.worst}</span>
+        </div>
+        <div class="c-cell">
+          <span class="c-label">Памет</span>
+          <span class="c-val ${algo.spaceClass}">${algo.space}</span>
+        </div>
+      </div>
+
+      <div class="bars-container" id="bars-${idx}" role="img" aria-label="Визуализация на масива за ${algo.name}"></div>
+
+      <div class="stats">
+        <span>${metricLabel}: <b id="cmp-${idx}">0</b></span>
+        <span>Размени: <b id="swp-${idx}">0</b></span>
+        <span>Време: <b id="time-${idx}">0.00s</b></span>
+      </div>
+    `;
+    gridEl.appendChild(card);
+    renderBars(idx, baseArray);
+  });
+}
+
+function renderBars(idx, arr, compareIndices = [], swapIndices = [], sortedAll = false) {
+  const container = document.getElementById(`bars-${idx}`);
+  if (!container) return;
+  if (container.children.length !== arr.length) {
+    container.innerHTML = arr.map(() => `<div class="bar"></div>`).join("");
+  }
+  const bars = container.children;
+  for (let i = 0; i < arr.length; i++) {
+    bars[i].style.height = `${arr[i]}%`;
+    bars[i].className = "bar";
+    if (sortedAll) bars[i].classList.add("sorted");
+    else if (swapIndices.includes(i)) bars[i].classList.add("swap");
+    else if (compareIndices.includes(i)) bars[i].classList.add("compare");
+  }
+}
+
+function sleep() {
+  const delay = speedDelays[speedInput.value - 1];
+  if (delay === 0) return new Promise(r => requestAnimationFrame(r));
+  return new Promise(r => setTimeout(r, delay));
+}
+
+async function stopActiveRunsAndWait() {
+  abortFlag = true;
+  isRunning = false;
+  if (activeRunPromises.length > 0) {
+    await Promise.allSettled(activeRunPromises);
+    activeRunPromises = [];
+  }
+}
+
+async function initAll() {
+  runId++;
+  await stopActiveRunsAndWait();
+  finishedOrder = [];
+  algoProgress = {};
+  ALGORITHMS.forEach((_, idx) => { algoProgress[idx] = 0; });
+  scoreboardEl.classList.remove("visible");
+  scoreListEl.innerHTML = "";
+  const size = parseInt(sizeInput.value, 10);
+  baseArray = generateArray(size, dataTypeSelect.value);
+  createCards();
+  setButtonDisabledState(startBtn, false);
+  setButtonDisabledState(stopBtn, true);
+}
+
+function markAborted(idx, name, metricCount, swaps, elapsedSec, currentRunId) {
+  if (currentRunId !== runId) return;
+  const card = document.getElementById(`card-${idx}`);
+  const badge = document.getElementById(`badge-${idx}`);
+  const timeEl = document.getElementById(`time-${idx}`);
+  if (timeEl) timeEl.textContent = `${elapsedSec}s`;
+  if (card) card.classList.add("aborted");
+  if (badge) badge.textContent = "⛔ Прекъснат";
+}
+
+function markFinished(idx, name, metricCount, swaps, elapsedSec, stoppedEarly = false, currentRunId = runId) {
+  if (currentRunId !== runId) return;
+  if (finishedOrder.some(x => x.idx === idx)) return;
+  const place = finishedOrder.length + 1;
+  const total = ALGORITHMS.length;
+  const nonComparison = Boolean(ALGORITHMS[idx] && ALGORITHMS[idx].nonComparison);
+  algoProgress[idx] = 1;
+  finishedOrder.push({ idx, name, place, metricCount, nonComparison, swaps, elapsedSec, stoppedEarly });
+
+  const card = document.getElementById(`card-${idx}`);
+  const badge = document.getElementById(`badge-${idx}`);
+
+  if (stoppedEarly) {
+    card.classList.add("rank-last");
+    badge.textContent = "🐢 Прекъснат (твърде бавен)";
+  } else if (place === 1) {
+    card.classList.add("rank-1");
+    badge.textContent = "🥇 1-во място";
+  } else if (place === 2) {
+    card.classList.add("rank-2");
+    badge.textContent = "🥈 2-ро място";
+  } else if (place === 3) {
+    card.classList.add("rank-3");
+    badge.textContent = "🥉 3-то място";
+  } else if (place === total) {
+    card.classList.add("rank-last");
+    badge.textContent = `🐢 ${place}-то (Последен)`;
+  } else {
+    badge.textContent = `#${place} място`;
+  }
+
+  if (finishedOrder.length === total) {
+    isRunning = false;
+    setButtonDisabledState(startBtn, false);
+    setButtonDisabledState(stopBtn, true);
+    showScoreboard();
+  }
+}
+
+function showScoreboard() {
+  scoreboardEl.classList.add("visible");
+  scoreListEl.innerHTML = finishedOrder.map(item => {
+    let icon = `#${item.place}`;
+    if (item.place === 1) icon = "🥇 1-ви";
+    else if (item.place === 2) icon = "🥈 2-ри";
+    else if (item.place === 3) icon = "🥉 3-ти";
+    else if (item.place === ALGORITHMS.length || item.stoppedEarly) icon = "🐢 Последен";
+    const unitLabel = item.nonComparison ? "чт." : "ср.";
+    return `
+      <div class="score-item">
+        <span><b>${icon}</b> — ${item.name}</span>
+        <span style="color: var(--muted)">${item.elapsedSec}s (${item.metricCount} ${unitLabel})</span>
+      </div>
+    `;
+  }).join("");
+}
+
+async function runAlgorithm(idx, currentRunId) {
+  if (abortFlag || currentRunId !== runId) return;
+
+  const algo = ALGORITHMS[idx];
+  const algoName = algo.name;
+  const arr = [...baseArray];
+  const n = arr.length;
+  let metricCount = 0; // сравнения при сравнителни алгоритми или четения при Radix/Counting
+  let swaps = 0;
+  const startTime = performance.now();
+
+  const badge = document.getElementById(`badge-${idx}`);
+  const cmpEl = document.getElementById(`cmp-${idx}`);
+  const swpEl = document.getElementById(`swp-${idx}`);
+  const timeEl = document.getElementById(`time-${idx}`);
+  badge.textContent = "Сортира...";
+
+  const ensureActive = () => {
+    if (abortFlag || currentRunId !== runId) throw new Error("ABORT");
+  };
+
+  const updateStats = () => {
+    if (currentRunId !== runId) return;
+    cmpEl.textContent = metricCount;
+    swpEl.textContent = swaps;
+    timeEl.textContent = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
+  };
+
+  const expectedWork = (() => {
+    if (algoName === "Bogo Sort") return Math.max(100, n * n * 20);
+    if (algo.nonComparison) return Math.max(10, n * 4);
+    if (["Quick Sort", "Merge Sort", "Heap Sort"].includes(algoName)) {
+      return Math.max(10, n * Math.max(1, Math.log2(Math.max(2, n))) * 2.2);
+    }
+    return Math.max(10, n * n * 0.6);
+  })();
+
+  let cachedOrderScore = (() => {
+    if (n <= 1) return 1;
+    let pairs = 0;
+    for (let k = 0; k < n - 1; k++) {
+      if (arr[k] <= arr[k + 1]) pairs++;
+    }
+    return pairs / (n - 1);
+  })();
+
+  const updateOrderScoreAt = (idxA, idxB = -1) => {
+    if (n <= 1) {
+      cachedOrderScore = 1;
+      return;
+    }
+    const indices = new Set();
+    for (const idxPos of [idxA, idxB]) {
+      if (typeof idxPos === "number" && idxPos >= 0 && idxPos < n) {
+        if (idxPos > 0) indices.add(idxPos - 1);
+        if (idxPos < n - 1) indices.add(idxPos);
+      }
+    }
+    if (indices.size === 0) return;
+    let pairs = 0;
+    for (let k = 0; k < n - 1; k++) {
+      if (arr[k] <= arr[k + 1]) pairs++;
+    }
+    cachedOrderScore = pairs / (n - 1);
+  };
+
+  const estimateProgress = (focusIdx = 0) => {
+    const posScore = n > 0 ? Math.max(0, Math.min(1, (focusIdx + 1) / n)) : 0;
+    const workScore = Math.min(1, (metricCount + swaps * 1.5) / expectedWork);
+    return Math.min(0.99, cachedOrderScore * 0.55 + posScore * 0.25 + workScore * 0.2);
+  };
+
+  const stepCompare = async (i, j) => {
+    ensureActive();
+    metricCount++;
+    updateStats();
+    renderBars(idx, arr, [i, j], []);
+    playTone(arr[i], "compare", algoName, estimateProgress(Math.max(i, j)));
+    await sleep();
+    ensureActive();
+  };
+
+  const stepRead = async (i) => {
+    ensureActive();
+    metricCount++;
+    updateStats();
+    renderBars(idx, arr, [i], []);
+    playTone(arr[i], "compare", algoName, estimateProgress(i));
+    await sleep();
+    ensureActive();
+  };
+
+  const stepSwap = async (i, j) => {
+    ensureActive();
+    swaps++;
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    updateOrderScoreAt(i, j);
+    updateStats();
+    renderBars(idx, arr, [], [i, j]);
+    playTone(arr[i], "swap", algoName, estimateProgress(Math.max(i, j)));
+    await sleep();
+    ensureActive();
+  };
+
+  const stepWrite = async (i, val) => {
+    ensureActive();
+    swaps++;
+    arr[i] = val;
+    updateOrderScoreAt(i);
+    updateStats();
+    renderBars(idx, arr, [], [i]);
+    playTone(val, "swap", algoName, estimateProgress(i));
+    await sleep();
+    ensureActive();
+  };
+
+  try {
+    ensureActive();
+
+    if (algoName === "Quick Sort") {
+      async function quick(lo, hi) {
+        ensureActive();
+        if (lo >= hi) return;
+        const pivot = arr[hi];
+        let i = lo;
+        for (let j = lo; j < hi; j++) {
+          await stepCompare(j, hi);
+          if (arr[j] < pivot) {
+            if (i !== j) await stepSwap(i, j);
+            i++;
+          }
+        }
+        if (i !== hi) await stepSwap(i, hi);
+        await quick(lo, i - 1);
+        await quick(i + 1, hi);
+      }
+      await quick(0, n - 1);
+    }
+
+    else if (algoName === "Merge Sort") {
+      async function mergeSort(l, r) {
+        ensureActive();
+        if (l >= r) return;
+        const m = Math.floor((l + r) / 2);
+        await mergeSort(l, m);
+        await mergeSort(m + 1, r);
+        const left = arr.slice(l, m + 1);
+        const right = arr.slice(m + 1, r + 1);
+        const leftPos = Array.from({ length: left.length }, (_, idx) => l + idx);
+        const rightPos = Array.from({ length: right.length }, (_, idx) => m + 1 + idx);
+        let i = 0, j = 0, k = l;
+        while (i < left.length && j < right.length) {
+          await stepCompare(leftPos[i], rightPos[j]);
+          if (left[i] <= right[j]) {
+            leftPos[i] = k;
+            await stepWrite(k++, left[i++]);
+          } else {
+            rightPos[j] = k;
+            await stepWrite(k++, right[j++]);
+          }
+        }
+        while (i < left.length) {
+          leftPos[i] = k;
+          await stepWrite(k++, left[i++]);
+        }
+        while (j < right.length) {
+          rightPos[j] = k;
+          await stepWrite(k++, right[j++]);
+        }
+      }
+      await mergeSort(0, n - 1);
+    }
+
+    else if (algoName === "Heap Sort") {
+      async function heapify(size, root) {
+        ensureActive();
+        let largest = root;
+        const l = 2 * root + 1;
+        const r = 2 * root + 2;
+        if (l < size) {
+          await stepCompare(l, largest);
+          if (arr[l] > arr[largest]) largest = l;
+        }
+        if (r < size) {
+          await stepCompare(r, largest);
+          if (arr[r] > arr[largest]) largest = r;
+        }
+        if (largest !== root) {
+          await stepSwap(root, largest);
+          await heapify(size, largest);
+        }
+      }
+      for (let i = Math.floor(n / 2) - 1; i >= 0; i--) await heapify(n, i);
+      for (let i = n - 1; i > 0; i--) {
+        await stepSwap(0, i);
+        await heapify(i, 0);
+      }
+    }
+
+    else if (algoName === "Radix Sort") {
+      const maxVal = Math.max(...arr);
+      for (let exp = 1; Math.floor(maxVal / exp) > 0; exp *= 10) {
+        ensureActive();
+        const output = new Array(n);
+        const count = new Array(10).fill(0);
+        for (let i = 0; i < n; i++) {
+          await stepRead(i);
+          count[Math.floor(arr[i] / exp) % 10]++;
+        }
+        for (let i = 1; i < 10; i++) count[i] += count[i - 1];
+        for (let i = n - 1; i >= 0; i--) {
+          ensureActive();
+          const digit = Math.floor(arr[i] / exp) % 10;
+          output[count[digit] - 1] = arr[i];
+          count[digit]--;
+        }
+        for (let i = 0; i < n; i++) {
+          await stepWrite(i, output[i]);
+        }
+      }
+    }
+
+    else if (algoName === "Counting Sort") {
+      const maxVal = Math.max(...arr);
+      const count = new Array(maxVal + 1).fill(0);
+      for (let i = 0; i < n; i++) {
+        await stepRead(i);
+        count[arr[i]]++;
+      }
+      let k = 0;
+      for (let val = 0; val <= maxVal; val++) {
+        while (count[val] > 0) {
+          await stepWrite(k++, val);
+          count[val]--;
+        }
+      }
+    }
+
+    else if (algoName === "Shell Sort") {
+      for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2)) {
+        for (let i = gap; i < n; i++) {
+          const temp = arr[i];
+          let j = i;
+          while (j >= gap) {
+            await stepCompare(j - gap, j);
+            if (arr[j - gap] > temp) {
+              await stepWrite(j, arr[j - gap]);
+              j -= gap;
+            } else break;
+          }
+          await stepWrite(j, temp);
+        }
+      }
+    }
+
+    else if (algoName === "Comb Sort") {
+      let gap = n;
+      let swapped = true;
+      while (gap > 1 || swapped) {
+        gap = Math.max(1, Math.floor(gap / 1.3));
+        swapped = false;
+        for (let i = 0; i + gap < n; i++) {
+          await stepCompare(i, i + gap);
+          if (arr[i] > arr[i + gap]) {
+            await stepSwap(i, i + gap);
+            swapped = true;
+          }
+        }
+      }
+    }
+
+    else if (algoName === "Insertion Sort") {
+      for (let i = 1; i < n; i++) {
+        const key = arr[i];
+        let j = i - 1;
+        while (j >= 0) {
+          await stepCompare(j, j + 1);
+          if (arr[j] > key) {
+            await stepWrite(j + 1, arr[j]);
+            j--;
+          } else break;
+        }
+        await stepWrite(j + 1, key);
+      }
+    }
+
+    else if (algoName === "Selection Sort") {
+      for (let i = 0; i < n - 1; i++) {
+        let minIdx = i;
+        for (let j = i + 1; j < n; j++) {
+          await stepCompare(minIdx, j);
+          if (arr[j] < arr[minIdx]) minIdx = j;
+        }
+        if (minIdx !== i) await stepSwap(i, minIdx);
+      }
+    }
+
+    else if (algoName === "Cocktail Shaker") {
+      let start = 0, end = n - 1, swapped = true;
+      while (swapped) {
+        swapped = false;
+        for (let i = start; i < end; i++) {
+          await stepCompare(i, i + 1);
+          if (arr[i] > arr[i + 1]) {
+            await stepSwap(i, i + 1);
+            swapped = true;
+          }
+        }
+        if (!swapped) break;
+        swapped = false;
+        end--;
+        for (let i = end - 1; i >= start; i--) {
+          await stepCompare(i, i + 1);
+          if (arr[i] > arr[i + 1]) {
+            await stepSwap(i, i + 1);
+            swapped = true;
+          }
+        }
+        start++;
+      }
+    }
+
+    else if (algoName === "Bubble Sort") {
+      for (let i = 0; i < n - 1; i++) {
+        let swapped = false;
+        for (let j = 0; j < n - i - 1; j++) {
+          await stepCompare(j, j + 1);
+          if (arr[j] > arr[j + 1]) {
+            await stepSwap(j, j + 1);
+            swapped = true;
+          }
+        }
+        if (!swapped) break;
+      }
+    }
+
+    else if (algoName === "Bogo Sort") {
+      const isSorted = () => {
+        for (let i = 0; i < n - 1; i++) {
+          ensureActive();
+          metricCount++;
+          if (arr[i] > arr[i + 1]) return false;
+        }
+        return true;
+      };
+      let attempts = 0;
+      const maxAttempts = 2500;
+      while (!isSorted()) {
+        ensureActive();
+        attempts++;
+        if (attempts > maxAttempts) {
+          const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+          markFinished(idx, algoName, metricCount, swaps, elapsed, true, currentRunId);
+          return;
+        }
+        for (let i = n - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        updateOrderScoreAt(0, n - 1);
+        swaps += n;
+        updateStats();
+        renderBars(idx, arr, [], [0, n - 1]);
+        playTone(arr[0], "swap", algoName, Math.min(0.9, attempts / maxAttempts));
+        await sleep();
+        ensureActive();
+      }
+    }
+
+    ensureActive();
+    renderBars(idx, arr, [], [], true);
+    const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+    timeEl.textContent = elapsed + "s";
+    markFinished(idx, algoName, metricCount, swaps, elapsed, false, currentRunId);
+  } catch (e) {
+    if (e && e.message === "ABORT") {
+      const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+      markAborted(idx, algoName, metricCount, swaps, elapsed, currentRunId);
+    } else {
+      console.error(e);
+    }
+  }
+}
+
+startBtn.addEventListener("click", async () => {
+  if (isRunning) return;
+  setButtonDisabledState(startBtn, true);
+  setButtonDisabledState(stopBtn, false);
+
+  if (finishedOrder.length > 0 || activeRunPromises.length > 0) {
+    await initAll();
+    setButtonDisabledState(startBtn, true);
+    setButtonDisabledState(stopBtn, false);
+  }
+
+  const currentRunId = ++runId;
+  abortFlag = false;
+  isRunning = true;
+  activeRunPromises = ALGORITHMS.map((_, idx) => runAlgorithm(idx, currentRunId));
+  await Promise.allSettled(activeRunPromises);
+  if (currentRunId === runId && isRunning) {
+    isRunning = false;
+    setButtonDisabledState(startBtn, false);
+    setButtonDisabledState(stopBtn, true);
+  }
+});
+
+stopBtn.addEventListener("click", async () => {
+  setButtonDisabledState(stopBtn, true);
+  await stopActiveRunsAndWait();
+  setButtonDisabledState(startBtn, false);
+});
+
+resetBtn.addEventListener("click", async () => {
+  await initAll();
+});
+
+renderComplexityTable();
+initAll();
+</script>
+</body>
+</html>
