@@ -2230,7 +2230,7 @@
 <script>
     (async function syncPortfolioStats() {
         const CERTIFICATES_COUNT = '55+';
-        const FALLBACK_SIMULATIONS_COUNT = 81; 
+        const FALLBACK_SIMULATIONS_COUNT = 81; // Сложи 81 по подразбиране
 
         const certEl = document.getElementById('stat-certs');
         if (certEl) certEl.textContent = CERTIFICATES_COUNT;
@@ -2247,25 +2247,17 @@
         applySimCount(FALLBACK_SIMULATIONS_COUNT);
 
         try {
-            // Изтегляме СПИСЪКА С ФАЙЛОВЕ, но с параметър, който казва "дай ми всички"
-            // GitHub връща максимум 1000 файла наведнъж, което е напълно достатъчно
-            const res = await fetch('https://api.github.com/repos/azeynev/azeynev.github.io/git/trees/main?recursive=1', { cache: 'no-store' });
-            
-            if (res.ok) {
-                const data = await res.json();
-                if (data.tree) {
-                    // Броим само тези, които са в папка "materials" и завършват на ".html"
-                    const htmlCount = data.tree.filter(item => 
-                        item.path.startsWith('materials/') && 
-                        item.path.toLowerCase().endsWith('.html') && 
-                        item.type === 'blob' // 'blob' означава файл (не папка)
-                    ).length;
-                    
-                    applySimCount(htmlCount);
-                }
+            // Чете директно от stats.json
+            const res = await fetch('./stats.json?v=' + Date.now(), { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            const count = Number(data?.materialsCount ?? data?.count);
+
+            if (Number.isFinite(count) && count >= 0) {
+                applySimCount(count);
             }
         } catch (e) {
-            console.log('Грешка при връзка с GitHub. Използва се резервната бройка.');
+            console.log('Грешка при четене на stats.json');
         }
     })();
 </script>
