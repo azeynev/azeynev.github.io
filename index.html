@@ -2230,7 +2230,7 @@
 <script>
     (async function syncPortfolioStats() {
         const CERTIFICATES_COUNT = '55+';
-        const FALLBACK_SIMULATIONS_COUNT = 81; // Показва се за момент, докато GitHub отговори
+        const FALLBACK_SIMULATIONS_COUNT = 81; 
 
         const certEl = document.getElementById('stat-certs');
         if (certEl) certEl.textContent = CERTIFICATES_COUNT;
@@ -2244,25 +2244,30 @@
             });
         };
 
-        // Първо показваме резервното число (81)
         applySimCount(FALLBACK_SIMULATIONS_COUNT);
 
         try {
-            // Директно питаме GitHub за съдържанието на папка "materials"
-            const res = await fetch('https://api.github.com/repos/azeynev/azeynev.github.io/contents/materials?t=' + Date.now(), { cache: 'no-store' });
+            // Изтегляме СПИСЪКА С ФАЙЛОВЕ, но с параметър, който казва "дай ми всички"
+            // GitHub връща максимум 1000 файла наведнъж, което е напълно достатъчно
+            const res = await fetch('https://api.github.com/repos/azeynev/azeynev.github.io/git/trees/main?recursive=1', { cache: 'no-store' });
             
             if (res.ok) {
-                const files = await res.json();
-                if (Array.isArray(files)) {
-                    // Броим само файловете, които завършват на .html
-                    const htmlCount = files.filter(f => f.name.toLowerCase().endsWith('.html')).length;
+                const data = await res.json();
+                if (data.tree) {
+                    // Броим само тези, които са в папка "materials" и завършват на ".html"
+                    const htmlCount = data.tree.filter(item => 
+                        item.path.startsWith('materials/') && 
+                        item.path.toLowerCase().endsWith('.html') && 
+                        item.type === 'blob' // 'blob' означава файл (не папка)
+                    ).length;
+                    
                     applySimCount(htmlCount);
                 }
             }
         } catch (e) {
-            console.log('Грешка при връзка с GitHub API. Използва се резервната бройка.');
+            console.log('Грешка при връзка с GitHub. Използва се резервната бройка.');
         }
     })();
-</script>    
+</script>
 </body>
 </html>
