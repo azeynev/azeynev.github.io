@@ -1614,6 +1614,8 @@
                         .replace(/[_-]+/g, ' ')
                         .replace(/\b\w/g, l => l.toUpperCase());
 
+                    const isSchoolTool = matched.cat === 'tools' || /school|schedule|leave|inventory|helpdesk|tool/.test(lowerName);
+
                     MATERIALS_DATA.unshift({
                         file: item.name,
                         cat: matched.cat,
@@ -1623,8 +1625,12 @@
                         subjectEn: matched.subjectEn,
                         titleBg: cleanTitle,
                         titleEn: cleanTitle,
-                        descBg: "Интерактивна авторска HTML5 симулация от дигиталната учебна библиотека — д-р Адем Зейнев.",
-                        descEn: "Interactive HTML5 educational simulation from the Digital Educational Library — Dr. Adem Zeinev.",
+                        descBg: isSchoolTool
+                            ? "Уеб-базиран училищен инструмент за оптимизация на учебния и административния процес — д-р Адем Зейнев."
+                            : "Интерактивна авторска HTML5 симулация от дигиталната учебна библиотека — д-р Адем Зейнев.",
+                        descEn: isSchoolTool
+                            ? "Web-based school tool for streamlining academic and administrative workflows — Dr. Adem Zeinev."
+                            : "Interactive HTML5 educational simulation from the Digital Educational Library — Dr. Adem Zeinev.",
                         demoType: matched.demoType
                     });
                     addedNew = true;
@@ -1638,11 +1644,7 @@
                 console.warn("GitHub Contents API офлайн режим:", error);
             }
         }
-        // Initialize counters, grid, and auto-sync both folders and separate repositories
-        updateCategoryCounts();
-        renderMaterials();
-        syncMaterialsFolder();
-        syncGitHubRepositories();
+        
     </script>
     </body>
 </html>
