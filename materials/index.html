@@ -1554,6 +1554,158 @@
                 .replace(/\/+$/, '');
         }
 
+           // =========================================================================
+        // ПОМОЩНА ФУНКЦИЯ ЗА ОПРЕДЕЛЯНЕ НА КЛАС (ПО ТЕМИ, ФАЙЛ И ОПИСАНИЕ)
+        // =========================================================================
+        function resolveGradeInfo(text, topics = []) {
+            const normalizedTopics = Array.isArray(topics)
+                ? topics.map(t => String(t).toLowerCase())
+                : [];
+            const s = String(text || '').toLowerCase();
+
+            if (
+                normalizedTopics.includes('grade-5-7') ||
+                normalizedTopics.includes('5-7') ||
+                /\b(5-7|5\s*-\s*7|5\s*кл|6\s*кл|7\s*кл|5th-grade|6th-grade|7th-grade|прогимназия)\b/.test(s)
+            ) {
+                return { grade: '5-7', gradeLabel: '5. – 7. клас' };
+            }
+
+            if (
+                normalizedTopics.includes('grade-11-12') ||
+                normalizedTopics.includes('11-12') ||
+                /\b(11-12|11\s*-\s*12|11\s*кл|12\s*кл|11th-grade|12th-grade|матура|дзи|вуз)\b/.test(s)
+            ) {
+                return { grade: '11-12', gradeLabel: '11. – 12. клас / ВУЗ' };
+            }
+
+            return { grade: '8-10', gradeLabel: '8. – 12. клас' };
+        }
+
+        // =========================================================================
+        // АВТОМАТИЧНО СКАНИРАНЕ НА НОВИ .HTML ФАЙЛОВЕ В ПАПКА MATERIALS/
+        // =========================================================================
+        async function syncMaterialsFolder() {
+            try {
+                const files = await fetchWithCache(
+                    'az_gh_materials_v1',
+                    'https://api.github.com/repos/azeynev/azeynev.github.io/contents/materials',
+                    30
+                );
+
+                if (!Array.isArray(files)) return;
+
+                const ignoredFiles = ['index.html', '404.html', 'template.html'];
+                let addedNew = false;
+
+                const categoryRules = [
+                    {
+                        cat: 'biology',
+                        subjectBg: 'Биология · Химия',
+                        subjectEn: 'Biology · Chemistry',
+                        demoType: 'biology',
+                        keys: ['bio', 'sluh', 'ear', 'cell', 'dna', 'chem', 'himia', 'anatom', 'ecolog', 'genet', 'botan', 'клетка', 'екология', 'генетика', 'реакция']
+                    },
+                    {
+                        cat: 'physics',
+                        subjectBg: 'Физика · Техника',
+                        subjectEn: 'Physics · Tech',
+                        demoType: 'physics',
+                        keys: ['phys', 'optic', 'mech', 'wave', 'electr', 'fizik', 'tok', 'lupa', 'lens', 'thermodynam', 'kinemat', 'magnet', 'термодинамика', 'кинематика', 'магнетизъм', 'скорост']
+                    },
+                    {
+                        cat: 'math',
+                        subjectBg: 'Математика',
+                        subjectEn: 'Mathematics',
+                        demoType: 'math',
+                        keys: ['math', 'geom', 'alg', 'pitagor', 'fractal', 'golden', 'dde', 'matemat', 'trigon', 'probab', 'statist', 'тригонометрия', 'вероятност', 'уравнение', 'дроб']
+                    },
+                    {
+                        cat: 'exams',
+                        subjectBg: 'Изпити и Тестове',
+                        subjectEn: 'Exams & Tests',
+                        demoType: 'exams',
+                        keys: ['exam', 'test', 'quiz', 'nvo', 'izpit', 'matura', 'dzi', 'assess', 'матура', 'дзи', 'контролно']
+                    },
+                    {
+                        cat: 'tools',
+                        subjectBg: 'Училищни инструменти',
+                        subjectEn: 'School Tools',
+                        demoType: 'tools',
+                        keys: ['tool', 'school', 'schedule', 'klas', 'gradebook', 'attend', 'timetable', 'дневник', 'програма', 'оценки']
+                    }
+                ];
+
+                files.forEach(item => {
+                    if (item.type !== 'file' || !item.name.endsWith('.html')) return;
+                    if (ignoredFiles.includes(item.name.toLowerCase())) return;
+
+                    const fileSlug = normalizeMaterialKey(item.name);
+                    const alreadyExists = MATERIALS_DATA.some(m => {
+                        const itemSlug = normalizeMaterialKey(m.file);
+                        const titleSlug = normalizeMaterialKey(m.titleEn || m.titleBg);
+                        return (
+                            m.file === item.name ||
+                            m.file.endsWith('/' + item.name) ||
+                            itemSlug === fileSlug ||
+                            titleSlug === fileSlug
+                        );
+                    });
+                    if (alreadyExists) return;
+
+                    const lowerName = item.name.toLowerCase();
+                    let matched = {
+                        cat: 'informatics',
+                        subjectBg: 'Информатика · Симулатор',
+                        subjectEn: 'Informatics · Simulator',
+                        demoType: 'cyber'
+                    };
+
+                    for (const rule of categoryRules) {
+                        if (rule.keys.some(k => lowerName.includes(k))) {
+                            matched = rule;
+                            break;
+                        }
+                    }
+
+                    const gradeInfo = resolveGradeInfo(item.name);
+
+                    const cleanTitle = item.name
+                        .replace(/\.html$/i, '')
+                        .replace(/[_-]+/g, ' ')
+                        .replace(/\b\w/g, l => l.toUpperCase());
+
+                    const isSchoolTool = matched.cat === 'tools' || /school|schedule|leave|inventory|helpdesk|tool|gradebook|timetable/.test(lowerName);
+
+                    MATERIALS_DATA.unshift({
+                        file: item.name,
+                        cat: matched.cat,
+                        grade: gradeInfo.grade,
+                        gradeLabel: gradeInfo.gradeLabel,
+                        subjectBg: matched.subjectBg,
+                        subjectEn: matched.subjectEn,
+                        titleBg: cleanTitle,
+                        titleEn: cleanTitle,
+                        descBg: isSchoolTool
+                            ? "Уеб-базиран училищен инструмент за оптимизация на учебния и административния процес — д-р Адем Зейнев."
+                            : "Интерактивна авторска HTML5 симулация от дигиталната учебна библиотека — д-р Адем Зейнев.",
+                        descEn: isSchoolTool
+                            ? "Web-based school tool for streamlining academic and administrative workflows — Dr. Adem Zeinev."
+                            : "Interactive HTML5 educational simulation from the Digital Educational Library — Dr. Adem Zeinev.",
+                        demoType: matched.demoType
+                    });
+                    addedNew = true;
+                });
+
+                if (addedNew) {
+                    updateCategoryCounts();
+                    renderMaterials();
+                }
+            } catch (error) {
+                console.warn("GitHub Contents API офлайн режим:", error);
+            }
+        }
+
         // =========================================================================
         // ИНТЕЛИГЕНТНО СИНХРОНИЗИРАНЕ С GITHUB API (ПО ПРЕДМЕТИ, КЛАСОВЕ И ТЕМИ)
         // =========================================================================
@@ -1571,11 +1723,41 @@
                 let addedNew = false;
 
                 const categoryRules = [
-                    { cat: 'biology', subjectBg: 'Биология · STEM', subjectEn: 'Biology · STEM', demoType: 'biology', keys: ['biology', 'ear', 'hearing', 'cell', 'dna', 'anatomy', 'chemistry', 'биология', 'химия', 'ухо', 'слух'] },
-                    { cat: 'physics', subjectBg: 'Физика · STEM', subjectEn: 'Physics · STEM', demoType: 'physics', keys: ['physics', 'optics', 'mechanics', 'wave', 'electric', 'физика', 'оптика', 'механика', 'електричество'] },
-                    { cat: 'math', subjectBg: 'Математика · STEM', subjectEn: 'Mathematics · STEM', demoType: 'math', keys: ['math', 'geometry', 'algebra', 'fractal', 'calculus', 'математика', 'геометрия', 'алгебра', 'нво'] },
-                    { cat: 'exams', subjectBg: 'Изпити и Тестове', subjectEn: 'Exams & Tests', demoType: 'exams', keys: ['exam', 'test', 'quiz', 'nvo', 'изпит', 'тест'] },
-                    { cat: 'tools', subjectBg: 'Училищни инструменти', subjectEn: 'School Tools', demoType: 'tools', keys: ['tool', 'school', 'schedule', 'училище', 'инструмент'] }
+                    {
+                        cat: 'biology',
+                        subjectBg: 'Биология · STEM',
+                        subjectEn: 'Biology · STEM',
+                        demoType: 'biology',
+                        keys: ['biology', 'ear', 'hearing', 'cell', 'dna', 'anatomy', 'chemistry', 'ecology', 'genetics', 'botany', 'биология', 'химия', 'ухо', 'слух', 'екология', 'генетика', 'реакция']
+                    },
+                    {
+                        cat: 'physics',
+                        subjectBg: 'Физика · STEM',
+                        subjectEn: 'Physics · STEM',
+                        demoType: 'physics',
+                        keys: ['physics', 'optics', 'mechanics', 'wave', 'electric', 'thermodynamics', 'kinematics', 'magnetism', 'физика', 'оптика', 'механика', 'електричество', 'термодинамика', 'кинематика', 'магнетизъм', 'скорост']
+                    },
+                    {
+                        cat: 'math',
+                        subjectBg: 'Математика · STEM',
+                        subjectEn: 'Mathematics · STEM',
+                        demoType: 'math',
+                        keys: ['math', 'geometry', 'algebra', 'fractal', 'calculus', 'trigonometry', 'probability', 'statistics', 'математика', 'геометрия', 'алгебра', 'нво', 'тригонометрия', 'вероятност', 'уравнение']
+                    },
+                    {
+                        cat: 'exams',
+                        subjectBg: 'Изпити и Тестове',
+                        subjectEn: 'Exams & Tests',
+                        demoType: 'exams',
+                        keys: ['exam', 'test', 'quiz', 'nvo', 'matura', 'dzi', 'assessment', 'изпит', 'тест', 'матура', 'дзи', 'контролно']
+                    },
+                    {
+                        cat: 'tools',
+                        subjectBg: 'Училищни инструменти',
+                        subjectEn: 'School Tools',
+                        demoType: 'tools',
+                        keys: ['tool', 'school', 'schedule', 'gradebook', 'attendance', 'timetable', 'училище', 'инструмент', 'дневник', 'програма', 'оценки']
+                    }
                 ];
 
                 repos.forEach(repo => {
@@ -1607,7 +1789,13 @@
                     const topics = Array.isArray(repo.topics) ? repo.topics.map(t => t.toLowerCase()) : [];
                     const searchText = `${topics.join(' ')} ${repo.name} ${repo.description || ''}`.toLowerCase();
 
-                    let matched = { cat: 'informatics', subjectBg: 'Информатика · STEM', subjectEn: 'Informatics · STEM', demoType: 'cyber' };
+                    let matched = {
+                        cat: 'informatics',
+                        subjectBg: 'Информатика · STEM',
+                        subjectEn: 'Informatics · STEM',
+                        demoType: 'cyber'
+                    };
+
                     for (const rule of categoryRules) {
                         if (rule.keys.some(k => searchText.includes(k))) {
                             matched = rule;
@@ -1615,15 +1803,7 @@
                         }
                     }
 
-                    let grade = '8-10';
-                    let gradeLabel = '8. – 12. клас';
-                    if (topics.includes('grade-5-7') || searchText.includes('5-7')) {
-                        grade = '5-7';
-                        gradeLabel = '5. – 7. клас';
-                    } else if (topics.includes('grade-11-12') || searchText.includes('11-12')) {
-                        grade = '11-12';
-                        gradeLabel = '11. – 12. клас / ВУЗ';
-                    }
+                    const gradeInfo = resolveGradeInfo(searchText, topics);
 
                     const formattedTitle = repo.name
                         .replace(/[-_]/g, ' ')
@@ -1632,8 +1812,8 @@
                     MATERIALS_DATA.unshift({
                         file: liveUrl,
                         cat: matched.cat,
-                        grade: grade,
-                        gradeLabel: gradeLabel,
+                        grade: gradeInfo.grade,
+                        gradeLabel: gradeInfo.gradeLabel,
                         subjectBg: matched.subjectBg,
                         subjectEn: matched.subjectEn,
                         titleBg: formattedTitle,
@@ -1651,93 +1831,6 @@
                 }
             } catch (error) {
                 console.warn("GitHub API офлайн режим – заредени са само локалните материали.", error);
-            }
-        }
-
-        // =========================================================================
-        // АВТОМАТИЧНО СКАНИРАНЕ НА НОВИ .HTML ФАЙЛОВЕ В ПАПКА MATERIALS/
-        // =========================================================================
-        async function syncMaterialsFolder() {
-            try {
-                const files = await fetchWithCache(
-                    'az_gh_materials_v1',
-                    'https://api.github.com/repos/azeynev/azeynev.github.io/contents/materials',
-                    30
-                );
-
-                if (!Array.isArray(files)) return;
-
-                const ignoredFiles = ['index.html', '404.html', 'template.html'];
-                let addedNew = false;
-
-                const categoryRules = [
-                    { cat: 'biology', subjectBg: 'Биология · Химия', subjectEn: 'Biology · Chemistry', demoType: 'biology', keys: ['bio', 'sluh', 'ear', 'cell', 'dna', 'chem', 'himia', 'anatom'] },
-                    { cat: 'physics', subjectBg: 'Физика · Техника', subjectEn: 'Physics · Tech', demoType: 'physics', keys: ['phys', 'optic', 'mech', 'wave', 'electr', 'fizik', 'tok', 'lupa', 'lens'] },
-                    { cat: 'math', subjectBg: 'Математика', subjectEn: 'Mathematics', demoType: 'math', keys: ['math', 'geom', 'alg', 'pitagor', 'fractal', 'golden', 'dde', 'matemat'] },
-                    { cat: 'exams', subjectBg: 'Изпити и Тестове', subjectEn: 'Exams & Tests', demoType: 'exams', keys: ['exam', 'test', 'quiz', 'nvo', 'izpit'] },
-                    { cat: 'tools', subjectBg: 'Училищни инструменти', subjectEn: 'School Tools', demoType: 'tools', keys: ['tool', 'school', 'schedule', 'klas'] }
-                ];
-
-                files.forEach(item => {
-                    if (item.type !== 'file' || !item.name.endsWith('.html')) return;
-                    if (ignoredFiles.includes(item.name.toLowerCase())) return;
-
-                    const fileSlug = normalizeMaterialKey(item.name);
-                    const alreadyExists = MATERIALS_DATA.some(m => {
-                        const itemSlug = normalizeMaterialKey(m.file);
-                        const titleSlug = normalizeMaterialKey(m.titleEn || m.titleBg);
-                        return (
-                            m.file === item.name ||
-                            m.file.endsWith('/' + item.name) ||
-                            itemSlug === fileSlug ||
-                            titleSlug === fileSlug
-                        );
-                    });
-                    if (alreadyExists) return;
-
-                    const lowerName = item.name.toLowerCase();
-                    let matched = { cat: 'informatics', subjectBg: 'Информатика · Симулатор', subjectEn: 'Informatics · Simulator', demoType: 'cyber' };
-
-                    for (const rule of categoryRules) {
-                        if (rule.keys.some(k => lowerName.includes(k))) {
-                            matched = rule;
-                            break;
-                        }
-                    }
-
-                    const cleanTitle = item.name
-                        .replace(/\.html$/i, '')
-                        .replace(/[_-]+/g, ' ')
-                        .replace(/\b\w/g, l => l.toUpperCase());
-
-                    const isSchoolTool = matched.cat === 'tools' || /school|schedule|leave|inventory|helpdesk|tool/.test(lowerName);
-
-                    MATERIALS_DATA.unshift({
-                        file: item.name,
-                        cat: matched.cat,
-                        grade: '8-10',
-                        gradeLabel: '8. – 12. клас',
-                        subjectBg: matched.subjectBg,
-                        subjectEn: matched.subjectEn,
-                        titleBg: cleanTitle,
-                        titleEn: cleanTitle,
-                        descBg: isSchoolTool
-                            ? "Уеб-базиран училищен инструмент за оптимизация на учебния и административния процес — д-р Адем Зейнев."
-                            : "Интерактивна авторска HTML5 симулация от дигиталната учебна библиотека — д-р Адем Зейнев.",
-                        descEn: isSchoolTool
-                            ? "Web-based school tool for streamlining academic and administrative workflows — Dr. Adem Zeinev."
-                            : "Interactive HTML5 educational simulation from the Digital Educational Library — Dr. Adem Zeinev.",
-                        demoType: matched.demoType
-                    });
-                    addedNew = true;
-                });
-
-                if (addedNew) {
-                    updateCategoryCounts();
-                    renderMaterials();
-                }
-            } catch (error) {
-                console.warn("GitHub Contents API офлайн режим:", error);
             }
         }
 
