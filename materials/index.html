@@ -1540,8 +1540,8 @@
             return data;
         }
 
-        // =========================================================================
-        // ИНТЕЛИГЕНТНО СИНХРОНИЗИРАНЕ С GITHUB API (ПО ПРЕДМЕТИ И КЛАСОВЕ)
+// =========================================================================
+        // ИНТЕЛИГЕНТНО СИНХРОНИЗИРАНЕ С GITHUB API (ПО ПРЕДМЕТИ, КЛАСОВЕ И ТЕМИ)
         // =========================================================================
         async function syncGitHubRepositories() {
             try {
@@ -1550,6 +1550,8 @@
                     'https://api.github.com/users/azeynev/repos?sort=updated&per_page=100',
                     30
                 );
+
+                if (!Array.isArray(repos)) return;
 
                 const excludedRepos = ['azeynev.github.io', 'azeynev', 'hybrid-ai-cybershield', 'math'];
                 let addedNew = false;
@@ -1563,13 +1565,29 @@
                 ];
 
                 repos.forEach(repo => {
-                    if (repo.fork || excludedRepos.includes(repo.name)) return;
+                    if (!repo || repo.fork || repo.archived) return;
+                    if (excludedRepos.includes(String(repo.name || '').toLowerCase())) return;
 
                     const liveUrl = (repo.homepage && repo.homepage.trim() !== "")
                         ? repo.homepage.trim()
                         : `https://azeynev.github.io/${repo.name}/`;
 
-                    const alreadyExists = MATERIALS_DATA.some(item => item.file === liveUrl || item.file.includes(repo.name));
+                    const repoSlug = normalizeMaterialKey(repo.name);
+                    const liveUrlNorm = normalizeMaterialKey(liveUrl);
+                    const htmlUrlNorm = normalizeMaterialKey(repo.html_url);
+
+                    const alreadyExists = MATERIALS_DATA.some(item => {
+                        const itemNorm = normalizeMaterialKey(item.file);
+                        const titleNorm = normalizeMaterialKey(item.titleEn || item.titleBg);
+                        return (
+                            item.file === liveUrl ||
+                            item.file === repo.html_url ||
+                            itemNorm === repoSlug ||
+                            itemNorm === liveUrlNorm ||
+                            itemNorm === htmlUrlNorm ||
+                            titleNorm === repoSlug
+                        );
+                    });
                     if (alreadyExists) return;
 
                     const topics = Array.isArray(repo.topics) ? repo.topics.map(t => t.toLowerCase()) : [];
@@ -1621,7 +1639,7 @@
                 console.warn("GitHub API офлайн режим – заредени са само локалните материали.", error);
             }
         }
-
+           
        // =========================================================================
         // АВТОМАТИЧНО СКАНИРАНЕ НА НОВИ .HTML ФАЙЛОВЕ В ПАПКА MATERIALS/
         // =========================================================================
