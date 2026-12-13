@@ -1540,7 +1540,21 @@
             return data;
         }
 
-// =========================================================================
+        // =========================================================================
+        // ПОМОЩНА НОРМАЛИЗАЦИЯ ЗА ИЗБЯГВАНЕ НА ДУБЛИРАНЕ МЕЖДУ ФАЙЛОВЕ И РЕПОТА
+        // =========================================================================
+        function normalizeMaterialKey(val) {
+            return String(val || '')
+                .trim()
+                .toLowerCase()
+                .replace(/^https?:\/\/(www\.)?github\.com\/azeynev\//i, '')
+                .replace(/^https?:\/\/azeynev\.github\.io\//i, '')
+                .replace(/^materials\//i, '')
+                .replace(/\.html$/i, '')
+                .replace(/\/+$/, '');
+        }
+
+        // =========================================================================
         // ИНТЕЛИГЕНТНО СИНХРОНИЗИРАНЕ С GITHUB API (ПО ПРЕДМЕТИ, КЛАСОВЕ И ТЕМИ)
         // =========================================================================
         async function syncGitHubRepositories() {
@@ -1639,8 +1653,8 @@
                 console.warn("GitHub API офлайн режим – заредени са само локалните материали.", error);
             }
         }
-           
-       // =========================================================================
+
+        // =========================================================================
         // АВТОМАТИЧНО СКАНИРАНЕ НА НОВИ .HTML ФАЙЛОВЕ В ПАПКА MATERIALS/
         // =========================================================================
         async function syncMaterialsFolder() {
@@ -1650,6 +1664,8 @@
                     'https://api.github.com/repos/azeynev/azeynev.github.io/contents/materials',
                     30
                 );
+
+                if (!Array.isArray(files)) return;
 
                 const ignoredFiles = ['index.html', '404.html', 'template.html'];
                 let addedNew = false;
@@ -1666,7 +1682,17 @@
                     if (item.type !== 'file' || !item.name.endsWith('.html')) return;
                     if (ignoredFiles.includes(item.name.toLowerCase())) return;
 
-                    const alreadyExists = MATERIALS_DATA.some(m => m.file === item.name || m.file.endsWith('/' + item.name));
+                    const fileSlug = normalizeMaterialKey(item.name);
+                    const alreadyExists = MATERIALS_DATA.some(m => {
+                        const itemSlug = normalizeMaterialKey(m.file);
+                        const titleSlug = normalizeMaterialKey(m.titleEn || m.titleBg);
+                        return (
+                            m.file === item.name ||
+                            m.file.endsWith('/' + item.name) ||
+                            itemSlug === fileSlug ||
+                            titleSlug === fileSlug
+                        );
+                    });
                     if (alreadyExists) return;
 
                     const lowerName = item.name.toLowerCase();
@@ -1715,95 +1741,6 @@
             }
         }
 
-        // =========================================================================
-        // АВТОМАТИЧНО СКАНИРАНЕ НА НОВИ ПУБЛИЧНИ РЕПОЗИТОРИИ В GITHUB
-        // =========================================================================
-        async function syncGitHubRepositories() {
-            try {
-                const repos = await fetchWithCache(
-                    'az_gh_repos_v1',
-                    'https://api.github.com/users/azeynev/repos?per_page=100&sort=updated',
-                    30
-                );
-
-                if (!Array.isArray(repos)) return;
-
-                let addedNew = false;
-
-                repos.forEach(repo => {
-                    if (!repo || repo.fork || repo.archived) return;
-
-                    // Избягваме дублиране на вече описани ресурси в MATERIALS_DATA
-                    const alreadyExists = MATERIALS_DATA.some(m =>
-                        m.file === repo.html_url ||
-                        m.file === repo.homepage ||
-                        m.file.toLowerCase().includes(repo.name.toLowerCase())
-                    );
-                    if (alreadyExists) return;
-
-                    const targetUrl = repo.homepage && repo.homepage.trim() !== ''
-                        ? repo.homepage.trim()
-                        : repo.html_url;
-
-                    const lowerName = (repo.name + ' ' + (repo.description || '')).toLowerCase();
-                    let matched = {
-                        cat: 'informatics',
-                        subjectBg: 'Информатика · Симулатор',
-                        subjectEn: 'Informatics · Simulator',
-                        demoType: 'cyber'
-                    };
-
-                    const repoRules = [
-                        { cat: 'biology', subjectBg: 'Биология · Химия', subjectEn: 'Biology · Chemistry', demoType: 'biology', keys: ['bio', 'cell', 'dna', 'chem', 'anatom'] },
-                        { cat: 'physics', subjectBg: 'Физика · Техника', subjectEn: 'Physics · Tech', demoType: 'physics', keys: ['phys', 'optic', 'mech', 'wave', 'electr', 'tok'] },
-                        { cat: 'math', subjectBg: 'Математика', subjectEn: 'Mathematics', demoType: 'math', keys: ['math', 'geom', 'alg', 'pitagor', 'fractal'] },
-                        { cat: 'exams', subjectBg: 'Изпити и Тестове', subjectEn: 'Exams & Tests', demoType: 'exams', keys: ['exam', 'test', 'quiz', 'nvo'] },
-                        { cat: 'tools', subjectBg: 'Училищни инструменти', subjectEn: 'School Tools', demoType: 'tools', keys: ['tool', 'school', 'schedule', 'inventory', 'helpdesk'] }
-                    ];
-
-                    for (const rule of repoRules) {
-                        if (rule.keys.some(k => lowerName.includes(k))) {
-                            matched = rule;
-                            break;
-                        }
-                    }
-
-                    const cleanTitle = repo.name
-                        .replace(/[_-]+/g, ' ')
-                        .replace(/\b\w/g, l => l.toUpperCase());
-
-                    const fallbackDescBg = repo.description
-                        ? `${repo.description} — д-р Адем Зейнев.`
-                        : "Авторски проект и дигитален ресурс от GitHub — д-р Адем Зейнев.";
-
-                    const fallbackDescEn = repo.description
-                        ? `${repo.description} — Dr. Adem Zeinev.`
-                        : "Original project and digital resource from GitHub — Dr. Adem Zeinev.";
-
-                    MATERIALS_DATA.unshift({
-                        file: targetUrl,
-                        cat: matched.cat,
-                        grade: '8-10',
-                        gradeLabel: '8. – 12. клас',
-                        subjectBg: matched.subjectBg,
-                        subjectEn: matched.subjectEn,
-                        titleBg: cleanTitle,
-                        titleEn: cleanTitle,
-                        descBg: fallbackDescBg,
-                        descEn: fallbackDescEn,
-                        demoType: matched.demoType
-                    });
-                    addedNew = true;
-                });
-
-                if (addedNew) {
-                    updateCategoryCounts();
-                    renderMaterials();
-                }
-            } catch (error) {
-                console.warn("GitHub Repos API офлайн режим:", error);
-            }
-        }   
         // Първоначално визуализиране и синхронизиране
         updateCategoryCounts();
         renderMaterials();
