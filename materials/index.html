@@ -1570,7 +1570,7 @@
             }
         }
 
-        // =========================================================================
+       // =========================================================================
         // АВТОМАТИЧНО СКАНИРАНЕ НА НОВИ .HTML ФАЙЛОВЕ В ПАПКА MATERIALS/
         // =========================================================================
         async function syncMaterialsFolder() {
@@ -1644,7 +1644,14 @@
                 console.warn("GitHub Contents API офлайн режим:", error);
             }
         }
-        
+
+        // Първоначално визуализиране и синхронизиране
+        updateCategoryCounts();
+        renderMaterials();
+        syncMaterialsFolder();
+        if (typeof syncGitHubRepositories === 'function') {
+            syncGitHubRepositories();
+        }
     </script>
     </body>
 </html>
