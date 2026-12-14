@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="category" content="Училищни инструменти" />
+  <meta name="grades" content="Учители / МО" />
+  <meta name="description" content="Училищни инструменти — Визитка за МО Пулс &amp; Конструктор на отчет и дейности: планиране, срокове, статуси, стандартни дейности, експорт и облачна синхронизация с Firebase." />
+  <title>МО Пулс &amp; Конструктор на отчет и дейности — Училищни инструменти</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --line: #e2e8f0;
+      --navy: #14284b;
+      --navy-2: #1e3a6d;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #e0f2fe 0%, var(--bg) 45%, #eef2ff 100%);
+      color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      padding: 28px 30px 26px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f8fafc;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 3vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.96rem;
+      max-width: 640px;
+    }
+
+    .content {
+      padding: 26px 30px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .features { grid-template-columns: 1fr; }
+      .hero, .content { padding: 22px 20px; }
+    }
+
+    .feature-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .feature-item strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .feature-item span {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .note-box {
+      background: var(--teal-soft);
+      border: 1px solid #99f6e4;
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      font-size: 0.86rem;
+      color: #134e4a;
+      margin-bottom: 22px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--teal);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      background: #115e59;
+      transform: translateY(-1px);
+    }
+
+    .subtle-link {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      border-bottom: 1px dashed #94a3b8;
+      padding-bottom: 1px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .subtle-link:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .footer {
+      border-top: 1px solid var(--line);
+      background: var(--surface-soft);
+      padding: 14px 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <section class="hero">
+      <div class="badge">Училищни инструменти · Методическо обединение</div>
+      <h1>МО Пулс &amp; Конструктор на отчет и дейности</h1>
+      <p>
+        Практично табло за планиране, проследяване и сглобяване на отчети за дейността на методическо обединение (МО) с облачно съхранение в Firebase.
+      </p>
+    </section>
+
+    <section class="content">
+      <h2 class="section-title">Основни възможности</h2>
+      <div class="features">
+        <div class="feature-item">
+          <strong>Отчетни периоди и обхват</strong>
+          <span>Работа за 1 месец, 3 месеца, Срок или Година — натрупано или точно за периода.</span>
+        </div>
+        <div class="feature-item">
+          <strong>Каталог със стандартни дейности</strong>
+          <span>Бързо добавяне на готови дейности към списъка и отчета с един бутон.</span>
+        </div>
+        <div class="feature-item">
+          <strong>Статуси, срокове и бележки</strong>
+          <span>Отбелязване на изпълнение, отговорници, срокове и изводи за учениците.</span>
+        </div>
+        <div class="feature-item">
+          <strong>Готов отчет и експорт</strong>
+          <span>Копиране, изтегляне в .md, .txt и .json, както и официален изглед за Печат / PDF.</span>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>Документация и достъп:</strong> Пълното описание и насоките за работа са налични в <code>README.md</code> в GitHub, а работното приложение е защитено с вход и синхронизира данните за отделните методически обединения в Cloud Firestore.
+      </div>
+
+      <div class="cta-row">
+        <a
+          id="githubReadmeLink"
+          class="btn-primary"
+          href="https://github.com/azeynev/mo-puls/blob/main/README.md"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Вход към системата (README.md)</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a
+          class="subtle-link"
+          href="https://fastidious-taffy-beb987.netlify.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Работна версия (Netlify)
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>© 2026 д-р Адем Зейнев. Всички права запазени.</span>
+      <span>МО Пулс · Firebase · Firestore · GitHub</span>
+    </footer>
+  </main>
+
+  <script>
+    const GITHUB_README_URL = "https://github.com/azeynev/mo-puls/blob/main/README.md";
+    const readmeAnchor = document.getElementById("githubReadmeLink");
+    if (readmeAnchor) {
+      readmeAnchor.href = GITHUB_README_URL;
+    }
+  </script>
+</body>
+</html>
