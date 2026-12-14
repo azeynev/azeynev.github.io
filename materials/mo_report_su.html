@@ -25,7 +25,7 @@
       --shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.14);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -229,16 +229,16 @@
       </div>
 
       <div class="cta-row">
-      <a
-  id="githubReadmeLink"
-  class="btn-primary"
-  href="https://github.com/azeynev/mo_report_su/blob/main/README.md"
-  target="_blank"
-  rel="noopener noreferrer"
->
-  <span>Вход към системата (README.md)</span>
-  <span aria-hidden="true">→</span>
-</a>
+        <a
+          id="githubReadmeLink"
+          class="btn-primary"
+          href="https://github.com/azeynev/mo_report_su/blob/main/README.md"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Вход към системата (README.md)</span>
+          <span aria-hidden="true">→</span>
+        </a>
         <a
           class="subtle-link"
           href="https://fastidious-taffy-beb987.netlify.app/"
@@ -256,12 +256,12 @@
     </footer>
   </main>
 
-<script>
-  const GITHUB_README_URL = "https://github.com/azeynev/mo_report_su/blob/main/README.md";
-  const readmeAnchor = document.getElementById("githubReadmeLink");
-  if (readmeAnchor) {
-    readmeAnchor.href = GITHUB_README_URL;
-  }
-</script>
+  <script>
+    const GITHUB_README_URL = "https://github.com/azeynev/mo_report_su/blob/main/README.md";
+    const readmeAnchor = document.getElementById("githubReadmeLink");
+    if (readmeAnchor) {
+      readmeAnchor.href = GITHUB_README_URL;
+    }
+  </script>
 </body>
 </html>
