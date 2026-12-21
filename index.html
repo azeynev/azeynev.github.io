@@ -2586,5 +2586,82 @@
   onScroll();
 })();
 </script>
+    <!--
+  azeynev.com — превод на новите елементи в английската версия
+  Как се слага: в index.html, точно преди </body>, СЛЕД всички предишни кодове.
+  Превежда тъмната лента, картата „Накратко“ и бутоните „Покажи / Show“,
+  когато сайтът е на английски, и ги връща на български при BG.
+  Заедно с това обновява броя модули в картата от 90 на 92.
+-->
+<script>
+(function(){
+  var pairs=[
+    // тъмна лента
+    ['д-р Адем Зейнев','Dr. Adem Zeynev'],
+    ['📄 Публикации','📄 Publications'],
+    ['📚 Библиотека','📚 Library'],
+    ['🏅 Сертификати','🏅 Certificates'],
+    ['✉️ Контакти','✉️ Contacts'],
+    ['🎓 Учебна библиотека','🎓 e-Library'],
+    // карта „Накратко“
+    ['Накратко','In Brief'],
+    ['Математика, която оживява в класната стая','Mathematics That Comes Alive in the Classroom'],
+    ['📚 Проекти и библиотека','📚 Projects & Library'],
+    ['✉️ Пиши ми','✉️ Email Me'],
+    // акордеони
+    ['Покажи / Show ▾','Show ▾'],
+    ['Скрий / Hide ▴','Hide ▴']
+  ];
+  var bgPara='Старши учител по математика, информатика и ИТ с над 25 години опит и докторска степен по математика от ХТМУ – София. '+
+    'Изследвам диференциални уравнения, киберсигурност и изкуствен интелект в образованието, а тук събирам доказателствата: '+
+    '15 научни публикации и дигитална библиотека с 92 интерактивни учебни модула за ученици от 5. до 12. клас.';
+  var enPara='Senior teacher of mathematics, informatics and IT with over 25 years of experience and a PhD in mathematics from UCTM – Sofia. '+
+    'I research differential equations, cybersecurity and artificial intelligence in education, and here I collect the evidence: '+
+    '15 scientific publications and a digital library with 92 interactive learning modules for students in grades 5 to 12.';
+
+  function isEN(){
+    var t=document.body ? document.body.textContent : '';
+    return /Research Activity, Publications/.test(t) || /General Information & Status/.test(t);
+  }
+  function swap(el,bg,en,toEN){
+    if(!el) return;
+    var cur=el.textContent.trim();
+    if(toEN && cur===bg) el.textContent=en;
+    if(!toEN && cur===en) el.textContent=bg;
+  }
+  function apply(){
+    var en=isEN();
+    // лента и карта — само нашите елементи
+    var scopes=[document.getElementById('az-nav'),document.getElementById('az-summary')];
+    scopes.forEach(function(scope){
+      if(!scope) return;
+      var els=scope.querySelectorAll('a,span,div,h2');
+      els.forEach(function(el){
+        if(el.children.length) return;
+        pairs.forEach(function(p){ swap(el,p[0],p[1],en); });
+      });
+    });
+    var card=document.getElementById('az-summary');
+    if(card){
+      var p=card.querySelector('p');
+      if(p){
+        if(en && /Старши учител/.test(p.textContent)) p.textContent=enPara;
+        if(!en && /Senior teacher/.test(p.textContent)) p.textContent=bgPara;
+        if(!en && /90 интерактивни/.test(p.textContent)) p.textContent=bgPara;
+      }
+    }
+    // бутони на акордеоните из цялата страница
+    document.querySelectorAll('button').forEach(function(b){
+      pairs.slice(-2).forEach(function(pr){ swap(b,pr[0],pr[1],en); });
+    });
+  }
+  var timer=null;
+  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
+  new MutationObserver(schedule).observe(document.documentElement,
+    {subtree:true,childList:true,characterData:true});
+  apply();
+})();
+</script>
+
 </body>
 </html>
