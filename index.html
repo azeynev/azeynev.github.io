@@ -2559,6 +2559,32 @@
   });
 })();
 </script>
-
+<style>
+  #az-nav{position:fixed;left:0;right:0;top:0;
+    transform:translateY(-110%);transition:transform .35s ease}
+  #az-nav.az-show{transform:translateY(0)}
+  #az-nav a.az-lib{background:#6d28d9;color:#fff;font-weight:700;border-color:#6d28d9}
+  #az-nav a.az-lib:hover{background:#7c3aed;border-color:#7c3aed}
+  @media print{#az-nav{display:none}}
+</style>
+<script>
+(function(){
+  var nav=document.getElementById('az-nav');
+  if(!nav) return;
+  if(!nav.querySelector('.az-lib')){
+    var a=document.createElement('a');
+    a.href='https://azeynev.com/materials/index.html';
+    a.textContent='🎓 Учебна библиотека';
+    a.className='az-lib';
+    nav.appendChild(a);
+  }
+  function onScroll(){
+    if(window.scrollY>350) nav.classList.add('az-show');
+    else nav.classList.remove('az-show');
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+})();
+</script>
 </body>
 </html>
