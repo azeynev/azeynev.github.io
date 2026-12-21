@@ -1988,5 +1988,30 @@ new MutationObserver(hide).observe(g,{childList:true});})();
   }
 })();
 </script>
+    <!-- Модалът се разтяга, за да се вижда цялата симулация -->
+<script>
+(function () {
+  var stage = document.getElementById('preview-stage');
+  var modal = document.getElementById('material-modal');
+  if (!stage || !modal) return;
+  function resize() {
+    var frame = stage.querySelector('iframe');
+    if (!frame) return;
+    var panel = modal.querySelector(':scope > div');
+    if (panel) {
+      panel.style.maxWidth = '1200px';
+      panel.style.width = '96vw';
+      panel.style.height = '92vh';
+    }
+    stage.style.flex = '1 1 auto';
+    stage.style.minHeight = '0';
+    var wrap = frame.parentElement;
+    if (wrap) wrap.style.height = '100%';
+    frame.style.height = 'calc(100% - 72px)';
+    frame.style.minHeight = '380px';
+  }
+  new MutationObserver(resize).observe(stage, { childList: true, subtree: true });
+})();
+</script>
     </body>
 </html>
