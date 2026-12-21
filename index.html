@@ -2593,22 +2593,28 @@
   когато сайтът е на английски, и ги връща на български при BG.
   Заедно с това обновява броя модули в картата от 90 на 92.
 -->
+<!--
+  azeynev.com — превод на новите елементи, версия 2 (21.12.2026)
+  ЗАМЕСТВА предишния блок „превод на новите елементи“ преди </body>:
+  изтрий стария блок и постави този на негово място.
+  Езикът се разпознава по бутона в хедъра: показва ли „BG“ — сайтът е на
+  английски; показва ли „EN“ — на български. Проверява се непрекъснато,
+  така преводът работи и в двете посоки.
+-->
 <script>
 (function(){
   var pairs=[
-    // тъмна лента
     ['д-р Адем Зейнев','Dr. Adem Zeynev'],
     ['📄 Публикации','📄 Publications'],
     ['📚 Библиотека','📚 Library'],
     ['🏅 Сертификати','🏅 Certificates'],
     ['✉️ Контакти','✉️ Contacts'],
     ['🎓 Учебна библиотека','🎓 e-Library'],
-    // карта „Накратко“
     ['Накратко','In Brief'],
+    ['НАКРАТКО','IN BRIEF'],
     ['Математика, която оживява в класната стая','Mathematics That Comes Alive in the Classroom'],
     ['📚 Проекти и библиотека','📚 Projects & Library'],
     ['✉️ Пиши ми','✉️ Email Me'],
-    // акордеони
     ['Покажи / Show ▾','Show ▾'],
     ['Скрий / Hide ▴','Hide ▴']
   ];
@@ -2620,23 +2626,26 @@
     '15 scientific publications and a digital library with 92 interactive learning modules for students in grades 5 to 12.';
 
   function isEN(){
-    var t=document.body ? document.body.textContent : '';
-    return /Research Activity, Publications/.test(t) || /General Information & Status/.test(t);
+    // Бутонът за език показва другия език: „BG“ = сега сме на английски
+    var els=document.querySelectorAll('button,a');
+    for(var i=0;i<els.length;i++){
+      var t=els[i].textContent.replace(/\s+/g,' ').trim();
+      if(t==='BG' || t==='🌐 BG' || t==='🇧🇬 BG') return true;
+      if(t==='EN' || t==='🌐 EN' || t==='🇬🇧 EN') return false;
+    }
+    return /^en/i.test(document.documentElement.lang||'');
   }
   function swap(el,bg,en,toEN){
-    if(!el) return;
     var cur=el.textContent.trim();
     if(toEN && cur===bg) el.textContent=en;
     if(!toEN && cur===en) el.textContent=bg;
   }
   function apply(){
     var en=isEN();
-    // лента и карта — само нашите елементи
-    var scopes=[document.getElementById('az-nav'),document.getElementById('az-summary')];
-    scopes.forEach(function(scope){
+    [document.getElementById('az-nav'),document.getElementById('az-summary')]
+    .forEach(function(scope){
       if(!scope) return;
-      var els=scope.querySelectorAll('a,span,div,h2');
-      els.forEach(function(el){
+      scope.querySelectorAll('a,span,div,h2').forEach(function(el){
         if(el.children.length) return;
         pairs.forEach(function(p){ swap(el,p[0],p[1],en); });
       });
@@ -2646,22 +2655,19 @@
       var p=card.querySelector('p');
       if(p){
         if(en && /Старши учител/.test(p.textContent)) p.textContent=enPara;
-        if(!en && /Senior teacher/.test(p.textContent)) p.textContent=bgPara;
-        if(!en && /90 интерактивни/.test(p.textContent)) p.textContent=bgPara;
+        if(!en && (/Senior teacher/.test(p.textContent) || /90 интерактивни/.test(p.textContent)))
+          p.textContent=bgPara;
       }
     }
-    // бутони на акордеоните из цялата страница
     document.querySelectorAll('button').forEach(function(b){
       pairs.slice(-2).forEach(function(pr){ swap(b,pr[0],pr[1],en); });
     });
   }
-  var timer=null;
-  function schedule(){ clearTimeout(timer); timer=setTimeout(apply,150); }
-  new MutationObserver(schedule).observe(document.documentElement,
-    {subtree:true,childList:true,characterData:true});
   apply();
+  setInterval(apply,400);
 })();
 </script>
+
 
 </body>
 </html>
