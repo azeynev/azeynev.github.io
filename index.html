@@ -2417,6 +2417,71 @@
   });
 })();
 </script>
+<!--
+  azeynev.com — акордеони, поправена версия 2 (21.12.2026)
+  Как се слага: в index.html, точно преди </body>, след предишните кодове.
+  Първо маха бутоните от версия 1, после сгъва раздели 4, 6 и 7 правилно.
+  При печат/PDF всичко се показва разгънато.
+-->
+<style>
+  .az-acc-btn{margin-left:12px;vertical-align:middle;cursor:pointer;
+    font:inherit;font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;
+    border:1px solid rgba(212,175,55,.65);background:rgba(212,175,55,.14);color:inherit;
+    transition:background .2s}
+  .az-acc-btn:hover,.az-acc-btn:focus-visible{background:rgba(212,175,55,.3)}
+  .az-acc-body[hidden]{display:none!important}
+  @media print{.az-acc-body[hidden]{display:block!important}.az-acc-btn{display:none!important}}
+</style>
+<script>
+(function(){
+  /* Почистване на версия 1 */
+  [].slice.call(document.querySelectorAll('.az-acc-btn')).forEach(function(b){ b.remove(); });
+  [].slice.call(document.querySelectorAll('.az-acc-body')).forEach(function(body){
+    while(body.firstChild){ body.parentNode.insertBefore(body.firstChild, body); }
+    body.remove();
+  });
+
+  ['sec-research','sec-software','sec-lecturer'].forEach(function(id){
+    var section=document.getElementById(id);
+    if(!section) return;
+    var card=section.firstElementChild;
+    if(!card) return;
+    var h=card.querySelector('h2');
+    if(!h) return;
+
+    /* header-ът е детето на картата, което съдържа заглавието */
+    var header=null;
+    [].slice.call(card.children).forEach(function(n){ if(n.contains(h)) header=n; });
+    if(!header) return;
+
+    var nodes=[], seen=false;
+    [].slice.call(card.children).forEach(function(n){
+      if(seen) nodes.push(n);
+      if(n===header) seen=true;
+    });
+    if(!nodes.length) return;
+
+    var body=document.createElement('div');
+    body.className='az-acc-body';
+    body.hidden=true;
+    card.insertBefore(body, nodes[0]);
+    nodes.forEach(function(n){ body.appendChild(n); });
+
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='az-acc-btn';
+    btn.setAttribute('aria-expanded','false');
+    btn.textContent='Покажи / Show ▾';
+    btn.addEventListener('click',function(){
+      var open=body.hidden;
+      body.hidden=!open;
+      btn.setAttribute('aria-expanded', open?'true':'false');
+      btn.textContent=open?'Скрий / Hide ▴':'Покажи / Show ▾';
+    });
+    h.appendChild(btn);
+  });
+})();
+</script>
 
 </body>
 </html>
