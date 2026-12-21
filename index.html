@@ -2255,5 +2255,53 @@
         }
     })();
 </script>
+    <!--
+  azeynev.com — sticky навигация (стъпка 1 от UX подобренията, 21.12.2026)
+  Как се слага: в index.html, точно преди </body>, постави целия този блок.
+  Нищо друго не се пипа: скриптът сам намира секциите по заглавията им
+  (Публикации / Библиотека / Сертификати / Контакти) и им слага котви.
+  Ако някое заглавие се смени, съответният бутон просто няма да се покаже.
+-->
+<style>
+  #az-nav{position:sticky;top:0;z-index:9999;display:flex;gap:8px;align-items:center;
+    padding:10px 14px;overflow-x:auto;scrollbar-width:none;
+    background:rgba(10,18,38,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(212,175,55,.45);font-family:inherit}
+  #az-nav::-webkit-scrollbar{display:none}
+  #az-nav .az-brand{color:#f5d67b;font-weight:700;white-space:nowrap;margin-right:4px}
+  #az-nav a{color:#eef2ff;text-decoration:none;white-space:nowrap;font-size:15px;
+    padding:7px 14px;border:1px solid rgba(255,255,255,.25);border-radius:999px;
+    transition:background .2s,border-color .2s}
+  #az-nav a:hover,#az-nav a:focus-visible{background:rgba(212,175,55,.22);border-color:#d4af37}
+  #az-nav a.az-cta{background:#d4af37;color:#141b30;font-weight:700;border-color:#d4af37}
+  html{scroll-behavior:smooth}
+  .az-anchor{scroll-margin-top:76px}
+</style>
+<script>
+(function(){
+  var targets=[
+    {id:'az-publikacii', label:'📄 Публикации',  find:/Научни публикации/},
+    {id:'az-biblioteka', label:'📚 Библиотека',  find:/Дигитална учебна библиотека/},
+    {id:'az-sertifikati',label:'🏅 Сертификати', find:/Дипломи, удостоверения/},
+    {id:'az-kontakti',   label:'✉️ Контакти',    find:/Контакти и връзка/}
+  ];
+  var heads=[].slice.call(document.querySelectorAll('h1,h2,h3'));
+  var nav=document.createElement('nav');
+  nav.id='az-nav'; nav.setAttribute('aria-label','Навигация по секциите');
+  nav.innerHTML='<span class="az-brand">д-р Адем Зейнев</span>';
+  targets.forEach(function(t){
+    var h=heads.filter(function(x){return t.find.test(x.textContent);})[0];
+    if(!h) return;
+    if(!h.id) h.id=t.id;
+    h.classList.add('az-anchor');
+    var a=document.createElement('a');
+    a.href='#'+h.id; a.textContent=t.label;
+    if(t.id==='az-biblioteka') a.className='az-cta';
+    nav.appendChild(a);
+  });
+  if(nav.children.length>1) document.body.insertBefore(nav, document.body.firstChild);
+})();
+</script>
+
 </body>
 </html>
