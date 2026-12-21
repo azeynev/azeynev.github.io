@@ -2482,6 +2482,25 @@
   });
 })();
 </script>
+<!--
+  azeynev.com — контактен бутон (стъпка 4 от UX подобренията, 21.12.2026)
+  Как се слага: в index.html, точно преди </body>, след предишните кодове.
+  Добавя бутон „Пиши ми“ в картата „Накратко“ — отваря имейл към автора.
+-->
+<script>
+(function(){
+  var card=document.getElementById('az-summary');
+  if(!card || card.querySelector('.az-mail-btn')) return;
+  var row=card.querySelector('.az-btns');
+  if(!row) return;
+  var a=document.createElement('a');
+  a.className='az-mail-btn';
+  a.href='mailto:a_zejnev@uctm.edu?subject='+
+    encodeURIComponent('Запитване от azeynev.com');
+  a.textContent='✉️ Пиши ми';
+  row.appendChild(a);
+})();
+</script>
 
 </body>
 </html>
