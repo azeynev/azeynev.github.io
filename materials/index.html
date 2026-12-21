@@ -1946,5 +1946,47 @@ const hide=()=>g.querySelectorAll('article div.font-mono > span.truncate')
 hide();
 new MutationObserver(hide).observe(g,{childList:true});})();
 </script>
+    <!-- Модалът зарежда истинската симулация вместо служебния текст -->
+<script>
+(function () {
+  function fixModal() {
+    var stage = document.getElementById('preview-stage');
+    if (!stage || stage.dataset.azFixed === '1') return;
+    var note = null, fileDiv = null;
+    stage.querySelectorAll('p').forEach(function (p) {
+      if (p.textContent.indexOf('Когато качиш файловете в GitHub Pages') !== -1) note = p;
+    });
+    stage.querySelectorAll('div').forEach(function (d) {
+      if (d.textContent.indexOf('Свързан файл:') !== -1 && d.children.length <= 1) fileDiv = d;
+    });
+    if (!note || !fileDiv) return;
+    var raw = fileDiv.textContent.replace(/.*Свързан файл:\s*materials\//, '').trim();
+    if (!raw) return;
+    var src = /^https?:\/\//.test(raw) ? raw : encodeURI(raw);
+    var wrap = note.parentElement;
+    stage.dataset.azFixed = '1';
+    fileDiv.style.display = 'none';
+    note.style.display = 'none';
+    var icon = wrap.querySelector('.fa-flask-vial');
+    if (icon && icon.parentElement) icon.parentElement.style.display = 'none';
+    wrap.style.paddingTop = '0.5rem';
+    wrap.style.paddingBottom = '0.5rem';
+    var frame = document.createElement('iframe');
+    frame.src = src;
+    frame.title = 'Симулация';
+    frame.setAttribute('allow', 'camera; microphone; fullscreen; autoplay');
+    frame.setAttribute('allowfullscreen', '');
+    frame.style.cssText = 'width:100%;height:62vh;min-height:420px;border:0;border-radius:16px;background:#020208;display:block;';
+    wrap.appendChild(frame);
+  }
+  var stage = document.getElementById('preview-stage');
+  if (stage) {
+    new MutationObserver(function () {
+      if (!stage.innerHTML) { stage.dataset.azFixed = ''; return; }
+      fixModal();
+    }).observe(stage, { childList: true });
+  }
+})();
+</script>
     </body>
 </html>
