@@ -2542,6 +2542,23 @@
   },2500);
 })();
 </script>
+<!--
+  azeynev.com — поправка на бутоните „Публикации“ и „Библиотека“ (21.12.2026)
+  Как се слага: в index.html, точно преди </body>, след предишните кодове.
+  Насочва бутоните към самите раздели, за да работят и при свити акордеони.
+-->
+<script>
+(function(){
+  var map={
+    '#az-publikacii':'#sec-research',
+    '#az-biblioteka':'#sec-software'
+  };
+  [].slice.call(document.querySelectorAll('a[href]')).forEach(function(a){
+    var target=map[a.getAttribute('href')];
+    if(target) a.setAttribute('href', target);
+  });
+})();
+</script>
 
 </body>
 </html>
