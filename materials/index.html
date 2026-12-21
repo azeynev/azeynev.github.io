@@ -2037,5 +2037,30 @@ setInterval(function () {
   frame.style.setProperty('min-height', '380px', 'important');
 }, 300);
 </script>
+    <!-- Раздел „Източници и лицензи“ преди футъра -->
+<script>
+(function () {
+  if (document.getElementById('az-sources')) return;
+  var footer = document.querySelector('footer');
+  if (!footer) return;
+  var box = document.createElement('section');
+  box.id = 'az-sources';
+  box.style.cssText = 'max-width:1024px;margin:2rem auto;padding:1.25rem 1.5rem;border:1px solid rgba(148,163,184,.35);border-radius:16px;font-size:.82rem;line-height:1.65;';
+  box.innerHTML =
+    '<h3 style="margin:0 0 .5rem;font-size:.95rem;font-weight:700;">' +
+      '<span class="lang-inline-bg">Източници и лицензи</span>' +
+      '<span class="lang-inline-en">Sources &amp; Licenses</span></h3>' +
+    '<p style="margin:0 0 .5rem;">' +
+      '<span class="lang-inline-bg">Авторското съдържание на тази библиотека (текстове, учебни материали и педагогически дизайн) е на д-р Адем Ибушев Зейнев и се споделя под лиценз <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="text-decoration:underline;">CC BY-NC 4.0</a>, освен ако не е посочено друго.</span>' +
+      '<span class="lang-inline-en">The original content of this library (texts, teaching materials and pedagogical design) by Dr. Adem Ibushev Zeynev is shared under a <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener" style="text-decoration:underline;">CC BY-NC 4.0</a> license unless otherwise noted.</span></p>' +
+    '<p style="margin:0 0 .5rem;">' +
+      '<span class="lang-inline-bg">Използвани софтуерни библиотеки с отворен код, всяка под собствения си лиценз: Tailwind CSS (MIT), Font Awesome Free (CC BY 4.0 / MIT), шрифт Inter (SIL OFL 1.1), Three.js (MIT), MediaPipe Hands (Apache 2.0), Math.js (Apache 2.0), KaTeX (MIT).</span>' +
+      '<span class="lang-inline-en">Open-source libraries used, each under its own license: Tailwind CSS (MIT), Font Awesome Free (CC BY 4.0 / MIT), Inter font (SIL OFL 1.1), Three.js (MIT), MediaPipe Hands (Apache 2.0), Math.js (Apache 2.0), KaTeX (MIT).</span></p>' +
+    '<p style="margin:0;">' +
+      '<span class="lang-inline-bg">Задачите за НВО са съставени по критерии и формати на МОН с учебна цел. Всички търговски марки (напр. TryHackMe, Kali Linux, GeoGebra, Microsoft, Google) принадлежат на съответните им собственици и се споменават само описателно.</span>' +
+      '<span class="lang-inline-en">National assessment (NVO) tasks are composed following MoES criteria and formats for educational purposes. All trademarks (e.g. TryHackMe, Kali Linux, GeoGebra, Microsoft, Google) belong to their respective owners and are mentioned descriptively only.</span></p>';
+  footer.parentNode.insertBefore(box, footer);
+})();
+</script>
     </body>
 </html>
