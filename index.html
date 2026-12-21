@@ -2601,6 +2601,13 @@
   английски; показва ли „EN“ — на български. Проверява се непрекъснато,
   така преводът работи и в двете посоки.
 -->
+<!--
+  azeynev.com — превод на новите елементи, версия 3 (21.12.2026)
+  ЗАМЕСТВА предишния блок „превод на новите елементи“ преди </body>:
+  изтрий стария блок и постави този на негово място.
+  Езикът се разпознава по класа en-mode на body (така го прави самият сайт)
+  и се проверява непрекъснато — преводът работи и в двете посоки.
+-->
 <script>
 (function(){
   var pairs=[
@@ -2626,14 +2633,9 @@
     '15 scientific publications and a digital library with 92 interactive learning modules for students in grades 5 to 12.';
 
   function isEN(){
-    // Бутонът за език показва другия език: „BG“ = сега сме на английски
-    var els=document.querySelectorAll('button,a');
-    for(var i=0;i<els.length;i++){
-      var t=els[i].textContent.replace(/\s+/g,' ').trim();
-      if(t==='BG' || t==='🌐 BG' || t==='🇧🇬 BG') return true;
-      if(t==='EN' || t==='🌐 EN' || t==='🇬🇧 EN') return false;
-    }
-    return /^en/i.test(document.documentElement.lang||'');
+    // Сайтът слага клас en-mode на body в английски режим
+    return document.body.classList.contains('en-mode') ||
+           document.documentElement.lang==='en';
   }
   function swap(el,bg,en,toEN){
     var cur=el.textContent.trim();
@@ -2667,6 +2669,7 @@
   setInterval(apply,400);
 })();
 </script>
+
 
 
 </body>
