@@ -2673,7 +2673,8 @@
 <script>
 (function () {
   if (document.getElementById('az-sources')) return;
-  var footer = document.querySelector('footer');
+  var cc = document.querySelector('a[href*="LICENSE"]');
+var footer = cc ? cc.closest('div.mx-auto') : null;
   if (!footer) return;
   var box = document.createElement('section');
   box.id = 'az-sources';
