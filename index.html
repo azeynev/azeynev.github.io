@@ -2501,6 +2501,47 @@
   row.appendChild(a);
 })();
 </script>
+<!--
+  azeynev.com — леки анимации при скрол (стъпка 5 от UX подобренията, 21.12.2026)
+  Как се слага: в index.html, точно преди </body>, след предишните кодове.
+  Разделите се появяват плавно при скрол. Уважава настройката за намалено движение.
+  При печат/PDF всичко се показва нормално.
+-->
+<style>
+  .az-reveal{opacity:0;transform:translateY(16px);
+    transition:opacity .65s ease,transform .65s ease}
+  .az-reveal.az-visible{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    .az-reveal{opacity:1;transform:none;transition:none}
+  }
+  @media print{.az-reveal{opacity:1!important;transform:none!important}}
+</style>
+<script>
+(function(){
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var items=[].slice.call(document.querySelectorAll('section > div, #az-summary'));
+  if(!items.length || !('IntersectionObserver' in window)) return;
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add('az-visible');
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:0.06, rootMargin:'0px 0px -40px 0px'});
+  items.forEach(function(el){
+    el.classList.add('az-reveal');
+    io.observe(el);
+  });
+  /* Предпазно: след 2.5 секунди покажи всичко, което е на екрана */
+  setTimeout(function(){
+    items.forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.top < window.innerHeight) el.classList.add('az-visible');
+    });
+  },2500);
+})();
+</script>
 
 </body>
 </html>
