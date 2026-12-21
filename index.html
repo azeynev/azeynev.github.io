@@ -2302,6 +2302,57 @@
   if(nav.children.length>1) document.body.insertBefore(nav, document.body.firstChild);
 })();
 </script>
+<!--
+  azeynev.com — резюме на първия екран (стъпка 2 от UX подобренията, 21.12.2026)
+  Как се слага: в index.html, точно преди </body>, след кода за sticky лентата.
+  Скриптът сам слага картата „Накратко“ преди раздела „Моята философия на преподаване“.
+-->
+<style>
+  #az-summary{max-width:1100px;margin:22px auto;padding:26px 28px;border-radius:18px;
+    background:linear-gradient(135deg,rgba(10,18,38,.96),rgba(28,38,78,.94));
+    border:1px solid rgba(212,175,55,.5);color:#eef2ff;font-family:inherit;
+    box-shadow:0 14px 34px rgba(0,0,0,.28)}
+  #az-summary .az-kicker{color:#f5d67b;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;font-size:12px;margin-bottom:8px}
+  #az-summary h2{margin:0 0 10px;font-size:26px;line-height:1.25;color:#fff}
+  #az-summary p{margin:0;font-size:16px;line-height:1.65;color:#cdd7f5}
+  #az-summary .az-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  #az-summary a{text-decoration:none;font-size:15px;font-weight:600;
+    padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);
+    color:#eef2ff;transition:background .2s,border-color .2s}
+  #az-summary a:hover,#az-summary a:focus-visible{background:rgba(212,175,55,.22);border-color:#d4af37}
+  #az-summary a.az-main{background:#d4af37;color:#141b30;border-color:#d4af37}
+  @media (max-width:640px){#az-summary{margin:16px 12px;padding:20px}
+    #az-summary h2{font-size:21px}#az-summary p{font-size:15px}}
+</style>
+<script>
+(function(){
+  if(document.getElementById('az-summary')) return;
+  var heads=[].slice.call(document.querySelectorAll('h1,h2,h3'));
+  var target=heads.filter(function(x){return /Моята философия на преподаване/.test(x.textContent);})[0];
+  var card=document.createElement('section');
+  card.id='az-summary';
+  card.setAttribute('aria-label','Накратко за д-р Адем Зейнев');
+  card.innerHTML=
+    '<div class="az-kicker">Накратко</div>'+
+    '<h2>Математика, която оживява в класната стая</h2>'+
+    '<p>Старши учител по математика, информатика и ИТ с над 25 години опит и докторска степен по математика от ХТМУ – София. '+
+    'Изследвам диференциални уравнения, киберсигурност и изкуствен интелект в образованието, а тук събирам доказателствата: '+
+    '15 научни публикации и дигитална библиотека с 90 интерактивни учебни модула за ученици от 5. до 12. клас.</p>'+
+    '<div class="az-btns">'+
+      '<a href="#az-publikacii">📄 Публикации</a>'+
+      '<a class="az-main" href="https://azeynev.com/materials/index.html">📚 Проекти и библиотека</a>'+
+      '<a href="#az-kontakti">✉️ Контакти</a>'+
+    '</div>';
+  if(target && target.parentNode){
+    target.parentNode.insertBefore(card, target);
+  }else{
+    var nav=document.getElementById('az-nav');
+    if(nav && nav.parentNode){ nav.parentNode.insertBefore(card, nav.nextSibling); }
+    else{ document.body.insertBefore(card, document.body.firstChild); }
+  }
+})();
+</script>
 
 </body>
 </html>
