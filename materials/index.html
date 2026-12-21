@@ -1938,5 +1938,13 @@ descEn: "A rotating Earth of thousands of glowing particles with a gold marker f
             syncGitHubRepositories();
         }
     </script>
+    <script>
+(()=>{const g=document.getElementById('materials-grid');if(!g)return;
+const hide=()=>g.querySelectorAll('article div.font-mono > span.truncate')
+  .forEach(s=>{if(/^materials\/https?:\/\//i.test(s.textContent.trim()))
+    s.parentElement.style.display='none';});
+hide();
+new MutationObserver(hide).observe(g,{childList:true});})();
+</script>
     </body>
 </html>
