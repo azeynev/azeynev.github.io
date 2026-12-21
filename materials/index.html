@@ -2013,5 +2013,29 @@ new MutationObserver(hide).observe(g,{childList:true});})();
   new MutationObserver(resize).observe(stage, { childList: true, subtree: true });
 })();
 </script>
+    <!-- Модалът се разтяга — надеждна версия -->
+<script>
+setInterval(function () {
+  var stage = document.getElementById('preview-stage');
+  var modal = document.getElementById('material-modal');
+  if (!stage || !modal || modal.classList.contains('hidden')) return;
+  var frame = stage.querySelector('iframe');
+  if (!frame) return;
+  var panel = modal.children[0];
+  if (panel) {
+    panel.style.setProperty('max-width', '1200px', 'important');
+    panel.style.setProperty('width', '96vw', 'important');
+    panel.style.setProperty('height', '92vh', 'important');
+    panel.style.setProperty('max-height', '92vh', 'important');
+  }
+  stage.style.setProperty('flex', '1 1 auto', 'important');
+  stage.style.setProperty('min-height', '0', 'important');
+  stage.style.setProperty('overflow', 'hidden', 'important');
+  var wrap = frame.parentElement;
+  if (wrap) wrap.style.setProperty('height', '100%', 'important');
+  frame.style.setProperty('height', 'calc(100% - 72px)', 'important');
+  frame.style.setProperty('min-height', '380px', 'important');
+}, 300);
+</script>
     </body>
 </html>
