@@ -2695,47 +2695,57 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   footer.parentNode.insertBefore(box, footer);
 })();
 </script>
- <script>
+<script>
 (function () {
-  function applyCount(count, words, statId) {
-    if (!count) return;
+  function walk(fn) {
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     var node;
     while ((node = walker.nextNode())) {
-      var t = node.nodeValue;
-      if (/\d/.test(t) && words.test(t)) {
-        var n = t.replace(/\b\d{2,3}\+?\b/g, String(count));
-        if (n !== t) node.nodeValue = n;
-      }
+      var n = fn(node.nodeValue);
+      if (n !== node.nodeValue) node.nodeValue = n;
     }
     document.querySelectorAll("[title]").forEach(function (el) {
       var v = el.getAttribute("title");
-      if (v && words.test(v)) {
-        var n = v.replace(/\b\d{2,3}\+?\b/g, String(count));
-        if (n !== v) el.setAttribute("title", n);
-      }
+      if (v) { var n = fn(v); if (n !== v) el.setAttribute("title", n); }
     });
-    var stat = document.getElementById(statId);
-    if (stat && stat.textContent.trim() !== String(count)) stat.textContent = String(count);
   }
-
+  function revert(t) {
+    return t
+      .replace(/над 93 години/g, "над 25 години")
+      .replace(/\b93 научни публикации/g, "15 научни публикации")
+      .replace(/\b93 научни конференции/g, "9 научни конференции")
+      .replace(/от 5\. до 93\. клас/g, "от 5. до 12. клас")
+      .replace(/Удостоверения МОН \(66\)/g, "Удостоверения МОН (26)")
+      .replace(/Сертификати & Обучения \(66\)/g, "Сертификати & Обучения (26)");
+  }
   function certCount() {
     var label = document.getElementById("cert-toggle-label");
     if (!label) return null;
     var m = label.textContent.match(/(\d+)\s+документа/);
     return m ? parseInt(m[1], 10) : null;
   }
-
   function fixCerts() {
     var c = certCount();
-    applyCount(c, /сертификат|документ|удостоверен|certificate|document|файл|Всички\s*\(/i, "stat-certs");
-    if (c) {
-      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      var node;
-      while ((node = walker.nextNode())) {
-        if (/^\s*(55|64)\+?\s*$/.test(node.nodeValue)) node.nodeValue = String(c);
-      }
-    }
+    if (!c) return;
+    walk(function (t) {
+      return revert(t)
+        .replace(/\b\d+\+?(?=\s+(документа|файла|сертификата|documents|files))/g, String(c))
+        .replace(/(Всички\s*\()\d+\+?(\))/g, "$1" + c + "$2")
+        .replace(/(Папка certs\/\s*\()\d+(\s+документа\))/g, "$1" + c + "$2")
+        .replace(/(Дипломи, удостоверения, сертификати и отличия\s*\()\d+(\))/g, "$1" + c + "$2");
+    });
+    var stat = document.getElementById("stat-certs");
+    if (stat && stat.textContent.trim() !== String(c)) stat.textContent = String(c);
+    document.querySelectorAll("a,span,div").forEach(function (el) {
+      if (el.children.length === 0 && /^\s*55\s*$/.test(el.textContent)) el.textContent = String(c);
+    });
+  }
+  function fixModules(count) {
+    walk(function (t) {
+      return revert(t).replace(/\b\d+(?=\s+(HTML5|интерактивни|авторски|симулации|модула|модули|ресурса|interactive|simulations|modules|resources))/gi, String(count));
+    });
+    var stat = document.getElementById("stat-sims");
+    if (stat && stat.textContent.trim() !== String(count)) stat.textContent = String(count);
   }
   fixCerts();
   [800, 2000, 4000].forEach(function (ms) { setTimeout(fixCerts, ms); });
@@ -2745,7 +2755,6 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   frame.style.display = "none";
   frame.setAttribute("aria-hidden", "true");
   document.body.appendChild(frame);
-
   var tries = 0;
   var timer = setInterval(function () {
     tries++;
@@ -2756,11 +2765,11 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
       if (m) {
         var count = parseInt(m[1], 10);
         if (count > 50) {
-          applyCount(count, /симулац|модул|интерактив|ресурс|каталог|catalog|simulation|module|resource|библиотек|library/i, "stat-sims");
+          fixModules(count);
           if (tries > 6) { clearInterval(timer); frame.remove(); }
         }
       }
-    } catch (e) { /* same-origin, ignore transient */ }
+    } catch (e) {}
     if (tries > 20) { clearInterval(timer); frame.remove(); }
   }, 700);
 })();
