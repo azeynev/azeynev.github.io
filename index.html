@@ -2787,14 +2787,15 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
         var count = parseInt(m[1], 10);
         if (count > 50) {
           fixModules(count);
-          if (tries > 6) { clearInterval(timer); frame.remove(); }
+          if (tries > 16) { clearInterval(timer); frame.remove(); }
         }
       }
     } catch (e) {}
-    if (tries > 20) { clearInterval(timer); frame.remove(); }
+    if (tries > 30) { clearInterval(timer); frame.remove(); }
   }, 700);
 })();
 </script>
+
 
 
 </body>
