@@ -2695,6 +2695,7 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   footer.parentNode.insertBefore(box, footer);
 })();
 </script>
+
 <script>
 (function () {
   function walk(fn) {
@@ -2716,7 +2717,8 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
       .replace(/\b93 научни конференции/g, "9 научни конференции")
       .replace(/от 5\. до 93\. клас/g, "от 5. до 12. клас")
       .replace(/Удостоверения МОН \(66\)/g, "Удостоверения МОН (26)")
-      .replace(/Сертификати & Обучения \(66\)/g, "Сертификати & Обучения (26)");
+      .replace(/Сертификати & Обучения \(66\)/g, "Сертификати & Обучения (26)")
+      .replace(/\(93 модула\)/g, "(14 модула)");
   }
   function certCount() {
     var label = document.getElementById("cert-toggle-label");
@@ -2730,10 +2732,27 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
     walk(function (t) {
       return revert(t)
         .replace(/\b\d+\+?(?=\s+(документа|файла|сертификата|documents|files))/g, String(c))
-        .replace(/(Всички\s*\()\d+\+?(\))/g, "$1" + c + "$2")
         .replace(/(Папка certs\/\s*\()\d+(\s+документа\))/g, "$1" + c + "$2")
         .replace(/(Дипломи, удостоверения, сертификати и отличия\s*\()\d+(\))/g, "$1" + c + "$2");
     });
+    var sec = document.getElementById("sec-certificates");
+    if (sec) {
+      var w2 = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+      var n2;
+      while ((n2 = w2.nextNode())) {
+        var v2 = n2.nodeValue.replace(/(Всички\s*\()\d+\+?(\))/g, "$1" + c + "$2").replace(/(All\s*\()\d+\+?(\))/g, "$1" + c + "$2");
+        if (v2 !== n2.nodeValue) n2.nodeValue = v2;
+      }
+    }
+    var research = document.getElementById("sec-research");
+    if (research) {
+      var w3 = document.createTreeWalker(research, NodeFilter.SHOW_TEXT);
+      var n3;
+      while ((n3 = w3.nextNode())) {
+        var v3 = n3.nodeValue.replace(/(Всички\s*\()66(\))/g, "$115$2");
+        if (v3 !== n3.nodeValue) n3.nodeValue = v3;
+      }
+    }
     var stat = document.getElementById("stat-certs");
     if (stat && stat.textContent.trim() !== String(c)) stat.textContent = String(c);
     document.querySelectorAll("a,span,div").forEach(function (el) {
@@ -2742,7 +2761,7 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   }
   function fixModules(count) {
     walk(function (t) {
-      return revert(t).replace(/\b\d+(?=\s+(HTML5|интерактивни|авторски|симулации|модула|модули|ресурса|interactive|simulations|modules|resources))/gi, String(count));
+      return revert(t).replace(/(?<!\()\b\d+(?=\s+(HTML5|интерактивни|авторски|симулации|модула|модули|ресурса|interactive|simulations|modules|resources))/gi, String(count));
     });
     var stat = document.getElementById("stat-sims");
     if (stat && stat.textContent.trim() !== String(count)) stat.textContent = String(count);
