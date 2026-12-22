@@ -2695,7 +2695,32 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   footer.parentNode.insertBefore(box, footer);
 })();
 </script>
-  
+  <script>
+(function () {
+  function fix() {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var t = node.nodeValue;
+      if (/\b(85|86|92)\b/.test(t) && /симулац|модул|интерактив|ресурс|каталог|catalog|simulation|module|resource|библиотек|library/i.test(t)) {
+        var n = t.replace(/\b(85|86|92)\b/g, "93");
+        if (n !== t) node.nodeValue = n;
+      }
+    }
+    document.querySelectorAll("[title]").forEach(function (el) {
+      var v = el.getAttribute("title");
+      if (v && /\b(85|86|92)\b/.test(v)) {
+        var n = v.replace(/\b(85|86|92)\b/g, "93");
+        if (n !== v) el.setAttribute("title", n);
+      }
+    });
+    var sim = document.getElementById("stat-sims");
+    if (sim && sim.textContent.trim() !== "93") sim.textContent = "93";
+  }
+  fix();
+  [500, 1500, 3000].forEach(function (ms) { setTimeout(fix, ms); });
+})();
+</script>
 
 </body>
 </html>
