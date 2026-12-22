@@ -2695,32 +2695,28 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   footer.parentNode.insertBefore(box, footer);
 })();
 </script>
-    <script>
+   <script>
 (function () {
   function fix() {
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     var node;
     while ((node = walker.nextNode())) {
       var t = node.nodeValue;
-      var n = t
-        .replace(/\b85\b(?=\s*(HTML5|STEM|симулации|интерактивни))/g, "93")
-        .replace(/\b86\b(?=\s*(HTML5|симулации|интерактивни))/g, "93")
-        .replace(/\b92\b(?=\s*(интерактивни|учебни|модула))/g, "93")
-        .replace(/с 86 HTML5/g, "с 93 HTML5")
-        .replace(/\(86 HTML5/g, "(93 HTML5")
-        .replace(/86 интерактивни/g, "93 интерактивни")
-        .replace(/92 интерактивни/g, "93 интерактивни");
-      if (n !== t) node.nodeValue = n;
+      if (!/\b(85|86|92)\b/.test(t)) continue;
+      if (/симулац|модул|интерактив|ресурс|каталог|catalog|simulation|module|resource/i.test(t)) {
+        node.nodeValue = t.replace(/\b(85|86|92)\b/g, "93");
+      }
     }
-    document.querySelectorAll("*").forEach(function (el) {
-      if (el.children.length === 0 && el.textContent.trim() === "85") el.textContent = "93";
-    });
+    var sim = document.getElementById("stat-sims");
+    if (sim) sim.textContent = "93";
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fix);
-  else fix();
-  setTimeout(fix, 800);
+  fix();
+  setTimeout(fix, 500);
+  setTimeout(fix, 1500);
+  setTimeout(fix, 3000);
 })();
 </script>
+
 
 </body>
 </html>
