@@ -2697,47 +2697,64 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
 </script>
   <script>
 (function () {
-  function fix() {
+  function applyCount(count, words, statId) {
+    if (!count) return;
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     var node;
     while ((node = walker.nextNode())) {
       var t = node.nodeValue;
-      if (/\b(85|86|92)\b/.test(t) && /симулац|модул|интерактив|ресурс|каталог|catalog|simulation|module|resource|библиотек|library/i.test(t)) {
-        var n = t.replace(/\b(85|86|92)\b/g, "93");
+      if (/\d/.test(t) && words.test(t)) {
+        var n = t.replace(/\b\d{2,3}\+?\b/g, String(count));
         if (n !== t) node.nodeValue = n;
       }
     }
     document.querySelectorAll("[title]").forEach(function (el) {
       var v = el.getAttribute("title");
-      if (v && /\b(85|86|92)\b/.test(v)) {
-        var n = v.replace(/\b(85|86|92)\b/g, "93");
+      if (v && words.test(v)) {
+        var n = v.replace(/\b\d{2,3}\+?\b/g, String(count));
         if (n !== v) el.setAttribute("title", n);
       }
     });
-    var sim = document.getElementById("stat-sims");
-    if (sim && sim.textContent.trim() !== "93") sim.textContent = "93";
+    var stat = document.getElementById(statId);
+    if (stat && stat.textContent.trim() !== String(count)) stat.textContent = String(count);
   }
-  fix();
-  [500, 1500, 3000].forEach(function (ms) { setTimeout(fix, ms); });
-})();
-</script>
-<script>
-(function () {
-  function fix() {
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    var node;
-    while ((node = walker.nextNode())) {
-      var t = node.nodeValue;
-      if (/\b(55|64)\+?\b/.test(t) && /сертификат|документ|удостоверен|certificate|document/i.test(t)) {
-        var n = t.replace(/\b(55|64)\+?\b/g, "66");
-        if (n !== t) node.nodeValue = n;
+
+  function certCount() {
+    var label = document.getElementById("cert-toggle-label");
+    if (!label) return null;
+    var m = label.textContent.match(/(\d+)\s+документа/);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  function fixCerts() {
+    applyCount(certCount(), /сертификат|документ|удостоверен|certificate|document/i, "stat-certs");
+  }
+  fixCerts();
+  [800, 2000, 4000].forEach(function (ms) { setTimeout(fixCerts, ms); });
+
+  var frame = document.createElement("iframe");
+  frame.src = "materials/index.html";
+  frame.style.display = "none";
+  frame.setAttribute("aria-hidden", "true");
+  document.body.appendChild(frame);
+
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    try {
+      var doc = frame.contentDocument;
+      var text = doc && doc.body ? doc.body.innerText : "";
+      var m = text.match(/Всички\s*\((\d+)\)/) || text.match(/Показани разработки:\s*(\d+)/);
+      if (m) {
+        var count = parseInt(m[1], 10);
+        if (count > 50) {
+          applyCount(count, /симулац|модул|интерактив|ресурс|каталог|catalog|simulation|module|resource|библиотек|library/i, "stat-sims");
+          if (tries > 6) { clearInterval(timer); frame.remove(); }
+        }
       }
-    }
-    var cert = document.getElementById("stat-certs");
-    if (cert && cert.textContent.trim() !== "66") cert.textContent = "66";
-  }
-  fix();
-  [500, 1500, 3000].forEach(function (ms) { setTimeout(fix, ms); });
+    } catch (e) { /* same-origin, ignore transient */ }
+    if (tries > 20) { clearInterval(timer); frame.remove(); }
+  }, 700);
 })();
 </script>
 
