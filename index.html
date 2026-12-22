@@ -2761,7 +2761,9 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   }
   function fixModules(count) {
     walk(function (t) {
-      return revert(t).replace(/(?<!\()\b\d+(?=\s+(HTML5|интерактивни|авторски|симулации|модула|модули|ресурса|interactive|simulations|modules|resources))/gi, String(count));
+      return revert(t)
+        .replace(/\b\d+(?=\s+HTML5)/g, String(count))
+        .replace(/(?<!\()\b\d+(?=\s+(интерактивни|авторски|симулации|модула|модули|ресурса|interactive|simulations|modules|resources))/gi, String(count));
     });
     var stat = document.getElementById("stat-sims");
     if (stat && stat.textContent.trim() !== String(count)) stat.textContent = String(count);
