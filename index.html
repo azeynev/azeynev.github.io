@@ -2721,6 +2721,25 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   [500, 1500, 3000].forEach(function (ms) { setTimeout(fix, ms); });
 })();
 </script>
+<script>
+(function () {
+  function fix() {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var t = node.nodeValue;
+      if (/\b(55|64)\+?\b/.test(t) && /сертификат|документ|удостоверен|certificate|document/i.test(t)) {
+        var n = t.replace(/\b(55|64)\+?\b/g, "66");
+        if (n !== t) node.nodeValue = n;
+      }
+    }
+    var cert = document.getElementById("stat-certs");
+    if (cert && cert.textContent.trim() !== "66") cert.textContent = "66";
+  }
+  fix();
+  [500, 1500, 3000].forEach(function (ms) { setTimeout(fix, ms); });
+})();
+</script>
 
 </body>
 </html>
