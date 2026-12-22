@@ -2695,7 +2695,7 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   footer.parentNode.insertBefore(box, footer);
 })();
 </script>
-  <script>
+ <script>
 (function () {
   function applyCount(count, words, statId) {
     if (!count) return;
@@ -2727,7 +2727,15 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   }
 
   function fixCerts() {
-    applyCount(certCount(), /сертификат|документ|удостоверен|certificate|document/i, "stat-certs");
+    var c = certCount();
+    applyCount(c, /сертификат|документ|удостоверен|certificate|document|файл|Всички\s*\(/i, "stat-certs");
+    if (c) {
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (/^\s*(55|64)\+?\s*$/.test(node.nodeValue)) node.nodeValue = String(c);
+      }
+    }
   }
   fixCerts();
   [800, 2000, 4000].forEach(function (ms) { setTimeout(fixCerts, ms); });
@@ -2757,6 +2765,7 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   }, 700);
 })();
 </script>
+
 
 </body>
 </html>
