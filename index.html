@@ -3029,6 +3029,46 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
 })();
 </script>
 
+<!-- azeynev.com 10/10 — стъпка 2 (вечерта на 23.12.2026)
+     Поставя се в началния index.html преди </body>, СЛЕД стъпка 1.
+     1) Падащото меню „Наука и квалификация“ се затваря след избор,
+        вместо да остава отворено върху заглавието на секцията.
+     2) Номерираните заглавия на секциите получават златна лява лента
+        и лек фон — по-ясно визуално разделяне, без местене на съдържание.
+     Не пипа числа, линкове и филтри. -->
+<style>
+  .az-section-title{border-left:5px solid #c9a227;padding-left:.55em;
+    background:linear-gradient(90deg,rgba(201,162,39,.10),transparent 55%);
+    border-radius:4px}
+</style>
+<script>
+(function () {
+  // 2) визуално разделяне: само заглавия, започващи с номер (напр. „8. Сертификати“)
+  document.querySelectorAll("h1,h2,h3").forEach(function (h) {
+    if (/^\s*\d+\s*[.)]/.test(h.textContent || "")) h.classList.add("az-section-title");
+  });
+
+  // 1) затваряне на падащо меню след избор на връзка към секция
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    setTimeout(function () {
+      document.querySelectorAll("details[open]").forEach(function (d) {
+        if (d.contains(a)) d.removeAttribute("open");
+      });
+      var el = a.parentElement;
+      while (el && el !== document.body) {
+        ["open", "show", "expanded"].forEach(function (c) { el.classList.remove(c); });
+        el = el.parentElement;
+      }
+      document.querySelectorAll('[aria-expanded="true"]').forEach(function (t) {
+        t.setAttribute("aria-expanded", "false");
+      });
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    }, 60);
+  }, true);
+})();
+</script>
 
 </body>
 </html>
