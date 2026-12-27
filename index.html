@@ -2942,6 +2942,92 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
 })();
 </script>
 
+<!-- azeynev.com 10/10 — стъпка 1: единен домейн + английски числа + защита от падане на броя
+     Поставя се в index.html непосредствено преди </body>, СЛЕД auto-counts скрипта.
+     Не пипа: 25+ години, 15 публикации, 9 конференции, 5.–12. клас,
+     14 Web 2.0 модула, филтрите 26/26/5/4/3/2 в секция 8. -->
+<script>
+(function () {
+  var FLOOR = 100; // библиотеката е на 100 модула (23.12.2026); броят само расте
+  try {
+    var saved = parseInt(localStorage.getItem("az_modules_max") || "0", 10);
+    if (saved > FLOOR) FLOOR = saved;
+  } catch (e) {}
+
+  function protect(t) {
+    return t
+      .replace(/над \d+ години/g, "над 25 години")
+      .replace(/\b\d+ научни публикации/g, "15 научни публикации")
+      .replace(/\b\d+ научни конференции/g, "9 научни конференции")
+      .replace(/от 5\. до \d+\. клас/g, "от 5. до 12. клас")
+      .replace(/\(14 модула\)/g, "(14 модула)");
+  }
+
+  function fixText(t, count) {
+    t = protect(t);
+    // модули/симулации — BG и EN, включително "86 original interactive simulations"
+    t = t.replace(/\b\d+(?=\s+HTML5)/g, String(count));
+    t = t.replace(/(?<!\()\b\d+(?=\s+(?:original\s+)?(?:interactive|author'?s)\s+(?:simulations|modules|resources))/gi, String(count));
+    t = t.replace(/(?<!\()\b\d+(?=\s+(?:интерактивни|авторски|симулации|модула|модули|ресурса|simulations|modules|resources))/gi, String(count));
+    t = t.replace(/(HTML5 e-Learning Hub\s*·\s*)\d+/g, "$1" + count);
+    // сертификати/документи — EN думи, които старият скрипт пропускаше
+    t = t.replace(/\b55\+?(?=\s+(?:certificates|diplomas|documents|files))/gi, "66");
+    t = t.replace(/\b55\+?(?=\s+(?:сертификата|сертификати|документа|файла))/gi, "66");
+    // единен домейн в видим текст
+    t = t.replace(/azeynev\.github\.io/g, "azeynev.com");
+    return protect(t);
+  }
+
+  function walk(count) {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var v = fixText(node.nodeValue, count);
+      if (v !== node.nodeValue) node.nodeValue = v;
+    }
+    var stat = document.getElementById("stat-sims");
+    if (stat && parseInt(stat.textContent, 10) < count) stat.textContent = String(count);
+    // линкове: стар домейн -> azeynev.com (същият път), включително share бутоните
+    document.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!h) return;
+      // старият /biblioteka/ адрес връща 404 — водим към истинската библиотека
+      var n = h.replace(/https?:\/\/azeynev\.github\.io\/biblioteka\/?/g, "https://azeynev.com/materials/index.html")
+               .replace(/azeynev\.github\.io/g, "azeynev.com");
+      if (n !== h) a.setAttribute("href", n);
+    });
+  }
+
+  // веднага: никога под пода (поправя и сутрешното „65“ от бавното зареждане)
+  walk(FLOOR);
+  [1000, 3000, 6000].forEach(function (ms) { setTimeout(function () { walk(FLOOR); }, ms); });
+
+  // после: следи библиотеката по-дълго и прилага само най-големия видян брой
+  var frame = document.createElement("iframe");
+  frame.src = "materials/index.html";
+  frame.style.display = "none";
+  frame.setAttribute("aria-hidden", "true");
+  document.body.appendChild(frame);
+  var best = FLOOR, tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    try {
+      var doc = frame.contentDocument;
+      var text = doc && doc.body ? doc.body.innerText : "";
+      var m = text.match(/Всички\s*\((\d+)\)/) || text.match(/Показани разработки:\s*(\d+)/);
+      if (m) {
+        var c = parseInt(m[1], 10);
+        if (c > best) {
+          best = c;
+          try { localStorage.setItem("az_modules_max", String(best)); } catch (e) {}
+          walk(best);
+        }
+      }
+    } catch (e) {}
+    if (tries > 80) { clearInterval(timer); frame.remove(); } // ~56 секунди
+  }, 700);
+})();
+</script>
 
 
 </body>
