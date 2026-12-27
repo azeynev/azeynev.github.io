@@ -2165,5 +2165,27 @@ setInterval(function () {
   footer.parentNode.insertBefore(box, footer);
 })();
 </script>
+    <!-- azeynev.com 10/10 — стъпка 3 (вечерта на 23.12.2026)
+     Поставя се в materials/index.html (страницата на библиотеката) преди </body>.
+     Заменя стария адрес azeynev.github.io в видим текст и линкове с azeynev.com.
+     Не пипа броячи, карти и филтри. -->
+<script>
+(function () {
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  var node;
+  while ((node = walker.nextNode())) {
+    if (node.nodeValue.indexOf("azeynev.github.io") !== -1) {
+      node.nodeValue = node.nodeValue.replace(/azeynev\.github\.io/g, "azeynev.com");
+    }
+  }
+  document.querySelectorAll("a[href]").forEach(function (a) {
+    var h = a.getAttribute("href");
+    if (h && h.indexOf("azeynev.github.io") !== -1) {
+      a.setAttribute("href", h.replace(/azeynev\.github\.io/g, "azeynev.com"));
+    }
+  });
+})();
+</script>
+
     </body>
 </html>
