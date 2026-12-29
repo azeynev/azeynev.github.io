@@ -3077,11 +3077,16 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
      вдясно от въвеждащия текст на секцията „Дигитална
      екосистема на училището“ (преди осемте карти), в тънка
      златна рамка и с подпис „д-р Адем Зейнев“ / „Dr. Adem
-     Zeynev“. На телефон портретът се подрежда под текста,
-     центриран. Снимката е вградена в самия код (base64,
-     480×600 px) — НЕ трябва да се качва отделен файл.
+     Zeynev“, и разширява въвеждащия текст с още няколко реда
+     (BG и EN), за да е текстът почти колкото снимката и да
+     няма въздух. Първите изречения не се пипат. На телефон
+     портретът се подрежда под текста, центриран. Снимката е
+     вградена в самия код (base64, 480×600 px) — НЕ трябва да
+     се качва отделен файл.
 
-     КАК СЕ ПОСТАВЯ: целият този блок се поставя в началния
+     КАК СЕ ПОСТАВЯ: ВАЖНО — ако старият блок „ПОРТРЕТ В
+     СЕКЦИЯТА“ вече е поставен, той се ЗАМЕНЯ с този, не се
+     добавя втори. Целият блок се поставя в началния
      index.html на azeynev.com, точно преди </body>
      (след вече поставените блокове там). Нищо друго не се пипа.
 
@@ -3109,11 +3114,22 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
 </style>
 <script>
 (function () {
-  if (document.getElementById("az-eko-portret")) return; // само веднъж
   var sec = document.getElementById("sec-ekosistema");
   if (!sec) return;
   var intro = sec.querySelector("p"); // въвеждащият абзац, преди картите
   if (!intro || !intro.parentNode) return;
+
+  // Разширен въвеждащ текст — добавя се само веднъж, първите
+  // изречения остават дословно както са в страницата.
+  if (!intro.getAttribute("data-az-eko-extended")) {
+    var bg = intro.querySelector(".lang-inline-bg");
+    var en = intro.querySelector(".lang-inline-en");
+    if (bg) bg.textContent += " Системите обхващат графика за контролни и класни работи, обработката на отсъствията, онлайн молбите, HelpDesk за технически сигнали, училищния инвентар, работата на методическите обединения и доклада за училищния успех. Библиотеката събира 101 разработки за часовете по математика, информатика и информационни технологии. Екосистемата се ползва ежедневно от колегите в училище, а авторът осигурява поддръжката и развитието ѝ.";
+    if (en) en.textContent += " The systems cover the test and exam schedule, absence processing, online leave requests, the HelpDesk for technical reports, the school inventory, the work of the methodological associations and the school achievement report. The library brings together 101 developments for mathematics, informatics and IT lessons. The ecosystem is used daily by colleagues at the school, and its author provides its maintenance and further development.";
+    intro.setAttribute("data-az-eko-extended", "1");
+  }
+
+  if (document.getElementById("az-eko-portret")) return; // портретът само веднъж
 
   var wrap = document.createElement("div");
   wrap.className = "az-eko-intro";
@@ -3131,6 +3147,8 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   wrap.appendChild(fig);
 })();
 </script>
+<!-- /ПОРТРЕТ В СЕКЦИЯТА „ДИГИТАЛНА ЕКОСИСТЕМА“ -->
+
 <!-- ============================================================
      azeynev.com — секция „Книги“ (29.12.2026, корици в един ред, изправени,
      ПЪЛНА ШИРИНА, КОРИЦИ 1/4 ПЛОЩ — вариант 4)
