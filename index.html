@@ -3079,7 +3079,9 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
      златна рамка и с подпис „д-р Адем Зейнев“ / „Dr. Adem
      Zeynev“, и разширява въвеждащия текст с още няколко реда
      (BG и EN), за да е текстът почти колкото снимката и да
-     няма въздух. Първите изречения не се пипат. На телефон
+     няма въздух, и увеличава междуредието на въвеждащия
+     текст (line-height: 1.9), за да запълни височината на
+     портрета. Първите изречения не се пипат. На телефон
      портретът се подрежда под текста, центриран. Снимката е
      вградена в самия код (base64, 480×600 px) — НЕ трябва да
      се качва отделен файл.
@@ -3098,7 +3100,7 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
      ============================================================ -->
 <style>
   .az-eko-intro{display:flex;align-items:center;gap:1.75rem;margin-bottom:1.5rem}
-  .az-eko-intro>p{flex:1 1 auto;margin-bottom:0!important}
+  .az-eko-intro>p{flex:1 1 auto;margin-bottom:0!important;line-height:1.9!important}
   .az-eko-portret{flex:0 0 auto;width:176px;margin:0;text-align:center}
   .az-eko-portret img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;
     border:2px solid #c9a227;border-radius:18px;padding:4px;background:#fffdf5;
