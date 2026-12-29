@@ -3197,6 +3197,60 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   research.parentNode.insertBefore(sec, research.nextSibling);
 })();
 </script>
+<!--
+  azeynev.com — акордеонът отворен по подразбиране (29.12.2026)
+  Как се слага: в началния index.html, точно преди </body>,
+  СЛЕД всички предишни кодове (особено след блоковете „акордеони“).
+  Какво прави: раздели 4 (публикации), 6 (софтуер) и 7 (обучения)
+  се показват разгънати веднага при зареждане на страницата —
+  нищо не е скрито от посетителя и комисията.
+  Бутоните остават и работят както досега: „Скрий / Hide ▴“ свива
+  раздела, „Покажи / Show ▾“ го разгъва отново.
+  За премахване: изтрий целия този блок — акордеонът пак ще е свит.
+-->
+<script>
+(function(){
+  if (window.__azAccOpenByDefault) return;
+  window.__azAccOpenByDefault = true;
+
+  function openAll(){
+    var opened = 0;
+    [].slice.call(document.querySelectorAll('.az-acc-body')).forEach(function(body){
+      if (!body.hidden) return;
+      /* Бутонът на същия раздел — натискаме го, за да се обновят
+         и надписът („Скрий / Hide ▴“), и aria-expanded, както при ръчен клик. */
+      var section = body.closest ? body.closest('section,article') : null;
+      var btn = section ? section.querySelector('.az-acc-btn') : null;
+      if (btn) {
+        btn.click();
+      } else {
+        body.hidden = false;
+      }
+      if (!body.hidden) opened++;
+    });
+    /* Ако някой бутон е останал със стар надпис/ състояние — поправяме го. */
+    [].slice.call(document.querySelectorAll('.az-acc-btn')).forEach(function(btn){
+      var section = btn.closest ? btn.closest('section,article') : null;
+      var body = section ? section.querySelector('.az-acc-body') : null;
+      if (body && !body.hidden) {
+        btn.setAttribute('aria-expanded','true');
+        if (/Покажи|Show/.test(btn.textContent)) btn.textContent = 'Скрий / Hide ▴';
+      }
+    });
+    return opened;
+  }
+
+  /* Кодът е след блоковете „акордеони“, така че те вече са се изпълнили. */
+  var done = openAll();
+
+  /* Ако случайно е поставен по-рано в страницата и акордеонът още
+     не е създаден — изчакваме зареждането на документа и опитваме пак. */
+  if (!done && !document.querySelector('.az-acc-body') &&
+      document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', openAll);
+  }
+})();
+</script>
 
 
 </body>
