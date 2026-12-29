@@ -3131,9 +3131,12 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
   wrap.appendChild(fig);
 })();
 </script>
-<!-- /ПОРТРЕТ В СЕКЦИЯТА „ДИГИТАЛНА ЕКОСИСТЕМА“ -->
 <!-- ============================================================
-     azeynev.com — секция „Книги“ (29.12.2026, корици в един ред, изправени)
+     azeynev.com — секция „Книги“ (29.12.2026, корици в един ред, изправени,
+     НАМАЛЕНИ — вариант 2)
+     ВАЖНО: ако старият блок „Книги“ вече е поставен в началния
+     index.html, ЗАМЕНЕТЕ го с този — не добавяйте втори блок.
+     (Ако случайно останат и двата, се показва само една секция.)
      Как се слага: целият този блок се поставя в началния index.html,
      точно преди </body>, след вече поставените блокове.
      Скриптът сам вмъква секцията след „4. Научно-изследователска
@@ -3144,16 +3147,15 @@ var footer = cc ? cc.closest('div.mx-auto') : null;
      ============================================================ -->
 <style>
   #sec-knigi .az-knigi-title{border-left:5px solid #c9a227;padding-left:.55em;background:linear-gradient(90deg,rgba(201,162,39,.10),transparent 55%);border-radius:4px}
-  #sec-knigi .az-knigi-grid{display:grid;grid-template-columns:1fr;gap:1.1rem}
-  @media(min-width:640px){#sec-knigi .az-knigi-grid{grid-template-columns:repeat(2,1fr)}}
+  #sec-knigi .az-knigi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;max-width:880px;margin:0 auto}
   @media(min-width:1024px){#sec-knigi .az-knigi-grid{grid-template-columns:repeat(4,1fr)}}
-  #sec-knigi .az-kniga{display:flex;flex-direction:column;border-radius:1rem;overflow:hidden;background:#f8fafc;border:1px solid rgba(201,162,39,.45)}
+  #sec-knigi .az-kniga{display:flex;flex-direction:column;border-radius:.75rem;overflow:hidden;background:#f8fafc;border:1px solid rgba(201,162,39,.45)}
   html.dark #sec-knigi .az-kniga{background:rgba(15,23,42,.6)}
   #sec-knigi .az-kniga img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#fffdf5}
-  #sec-knigi .az-kniga-body{padding:1rem 1.1rem 1.15rem;display:flex;flex-direction:column;gap:.45rem}
-  #sec-knigi .az-kniga-year{font-weight:800;color:#b8912a;font-size:.85rem;letter-spacing:.08em}
-  #sec-knigi .az-kniga h3{font-weight:700;font-size:1rem;line-height:1.35;margin:0}
-  #sec-knigi .az-kniga p{font-size:.85rem;line-height:1.6;margin:0;opacity:.88}
+  #sec-knigi .az-kniga-body{padding:.6rem .7rem .7rem;display:flex;flex-direction:column;gap:.3rem}
+  #sec-knigi .az-kniga-year{font-weight:800;color:#b8912a;font-size:.75rem;letter-spacing:.08em}
+  #sec-knigi .az-kniga h3{font-weight:700;font-size:.85rem;line-height:1.3;margin:0}
+  #sec-knigi .az-kniga p{font-size:.75rem;line-height:1.5;margin:0;opacity:.88}
 </style>
 <script>
 (function () {
