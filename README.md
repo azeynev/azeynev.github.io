@@ -1,7 +1,7 @@
-# д-р Адем Ибушев Зейнев / Adem ZEINEV, PhD
+# д-р Адем Ибушев Зейнев / Adem ZEYNEV, PhD
 ### 🎓 Официално Атестационно и Академично Портфолио
 
-> **Adem ZEINEV | PhD | PhD in Mathematics | Department of Mathematics | University of Chemical Technology and Metallurgy, Sofia (UCTM)**
+> **Adem ZEYNEV | PhD | PhD in Mathematics | Department of Mathematics | University of Chemical Technology and Metallurgy, Sofia (UCTM)**
 >
 > **Старши учител по Математика, Информатика и ИТ | СУ „Св. Паисий Хилендарски“ – с. Абланица (общ. Хаджидимово)**
 >
@@ -17,7 +17,7 @@
 
 ## 🏛️ 1. Обща Информация и Педагогически Статус / General Information
 
-* **Имена / Full Name:** д-р Адем Ибушев Зейнев (Dr. Adem ZEINEV)
+* **Имена / Full Name:** д-р Адем Ибушев Зейнев (Dr. Adem ZEYNEV)
 
 * **Академична принадлежност / Research Affiliation:** Department of Mathematics, University of Chemical Technology and Metallurgy, Sofia (UCTM).
 
@@ -35,7 +35,7 @@
 
   * 🌐 **Личен уебсайт / Personal Site:** [www.daskalo.com/adem1970](https://www.daskalo.com/adem1970)
 
-  * 🎓 **Google Scholar Profile:** [Google Scholar – adem zeinev](https://scholar.google.com/scholar?hl=bg&as_sdt=0%2C5&q=adem+zeinev&btnG=)
+  * 🎓 **Google Scholar Profile:** [Google Scholar – adem ZEYNEV](https://scholar.google.com/scholar?hl=bg&as_sdt=0%2C5&q=adem+ZEYNEV&btnG=)
 
   * 🏫 **Електронно портфолио / E-Portfolio:** [portfolio.e-learning-suablanica.com](https://portfolio.e-learning-suablanica.com)
 
@@ -83,27 +83,27 @@
 
 ### 📚 Научни Публикации / Scientific Publications:
 
- 1. **A. Ahmad, K. Haidar, N. Javad, A. Zeinev**, *A criterion to uniform stability for functional perturbed differential equations*, International Journal of Pure and Applied Mathematics, Volume 108, №1, (2016), 107-122.
+ 1. **A. Ahmad, K. Haidar, N. Javad, A. ZEYNEV**, *A criterion to uniform stability for functional perturbed differential equations*, International Journal of Pure and Applied Mathematics, Volume 108, №1, (2016), 107-122.
 
- 2. **A. Zeinev, N. Kitanov**, *Estimates for Functional Partial Differential Equations*, The Journal of Macro Trends in Technology and Innovation, Volume 2, Issue 1, (2014), 17-29.
+ 2. **A. ZEYNEV, N. Kitanov**, *Estimates for Functional Partial Differential Equations*, The Journal of Macro Trends in Technology and Innovation, Volume 2, Issue 1, (2014), 17-29.
 
- 3. **A. Ahmad, N. Javaid, M. Rafaqat, A. Zeinev**, *On the stability of the solutions for a delay differential equations with discontinuity*, International Journal of Pure and Applied Mathematics, (2017).
+ 3. **A. Ahmad, N. Javaid, M. Rafaqat, A. ZEYNEV**, *On the stability of the solutions for a delay differential equations with discontinuity*, International Journal of Pure and Applied Mathematics, (2017).
 
- 4. **A. Zeinev, V. Radeva, D. Kolev, V. Todorov, N. Kitanov**, *A class of functional differential equations with "maxima"*.
+ 4. **A. ZEYNEV, V. Radeva, D. Kolev, V. Todorov, N. Kitanov**, *A class of functional differential equations with "maxima"*.
 
- 5. **T. Donchev, D. Kolev, A. Lazi, A. Nosheen, M. Rafaqat, A. Zeinev**, *Numerical methods for delayed differential equations with discontinuities*.
+ 5. **T. Donchev, D. Kolev, A. Lazi, A. Nosheen, M. Rafaqat, A. ZEYNEV**, *Numerical methods for delayed differential equations with discontinuities*.
 
- 6. **V. Radeva, V. Todorov, D. Kolev, A. Zeinev, N. Kitanov**, *Integrability of Fluid Dynamics Models*, Metallurgy (UCTM), (2013).
+ 6. **V. Radeva, V. Todorov, D. Kolev, A. ZEYNEV, N. Kitanov**, *Integrability of Fluid Dynamics Models*, Metallurgy (UCTM), (2013).
 
- 7. **D. Kolev, V. Todorov, A. Zeinev**, *Charged Particles Through Electromagnetic Fields*.
+ 7. **D. Kolev, V. Todorov, A. ZEYNEV**, *Charged Particles Through Electromagnetic Fields*.
 
- 8. **T. Donchev, D. Kolev, A. Lazi, A. Nosheen, M. Rafaqat, A. Zeinev**, *Caratheodory Differential Equations On Cones*.
+ 8. **T. Donchev, D. Kolev, A. Lazi, A. Nosheen, M. Rafaqat, A. ZEYNEV**, *Caratheodory Differential Equations On Cones*.
 
- 9. **R. Ivanov, A. Zeinev**, *Elementary Proof of the John’s Theorem for Nonsmooth Functions*.
+ 9. **R. Ivanov, A. ZEYNEV**, *Elementary Proof of the John’s Theorem for Nonsmooth Functions*.
 
-10. **L. Peychev, K. Panovska, A. Tatsis, A. Zeinev**, *Understanding educational quality in informatics in secondary school*.
+10. **L. Peychev, K. Panovska, A. Tatsis, A. ZEYNEV**, *Understanding educational quality in informatics in secondary school*.
 
-11. **S. Bilal, T. Donchev, A. Raza, A. Zeinev, N. Kitanov**, *Reachable Set for Functional Differential Inclusions*.
+11. **S. Bilal, T. Donchev, A. Raza, A. ZEYNEV, N. Kitanov**, *Reachable Set for Functional Differential Inclusions*.
 
 ### 🎤 Доклади и Участия в Конференции / Conference Presentations:
 
@@ -113,7 +113,7 @@
 
 3. **Presentation:** *International Conference "New Trends in the Applications of Differential Equations in Sciences"*, Bulgarian Academy of Sciences (BAS), Sofia.
 
-4. **Poster Session:** *Poster Session (May 2012)* – Topic: *"Charged particles through electromagnetic fields"*, authors: Dimitar Kolev, Valeri Todorov, Adem Zeinev.
+4. **Poster Session:** *Poster Session (May 2012)* – Topic: *"Charged particles through electromagnetic fields"*, authors: Dimitar Kolev, Valeri Todorov, Adem ZEYNEV.
 
 5. **Poster Session:** *UCTM Poster Session (May 2013)* – Topics: *"Parabolic partial differential equations with maxima"* and *"Geometry of simple states to a model of gas-dynamics"*.
 
@@ -196,7 +196,7 @@
 
 * 🌐 **Personal Website:** [www.daskalo.com/adem1970](https://www.daskalo.com/adem1970)
 
-* 🎓 **Google Scholar:** [adem zeinev Search Results](https://scholar.google.com/scholar?hl=bg&as_sdt=0%2C5&q=adem+zeinev&btnG=)
+* 🎓 **Google Scholar:** [adem ZEYNEV Search Results](https://scholar.google.com/scholar?hl=bg&as_sdt=0%2C5&q=adem+ZEYNEV&btnG=)
 
 * 🏫 **E-Portfolio:** [portfolio.e-learning-suablanica.com](https://portfolio.e-learning-suablanica.com)
 
