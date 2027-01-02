@@ -33,11 +33,11 @@
 
   * 🆔 **ORCID iD:** [0000-0002-0607-2262](https://orcid.org/0000-0002-0607-2262)
 
-  * 🌐 **Личен уебсайт / Personal Site:** [www.daskalo.com/adem1970](https://www.daskalo.com/adem1970)
+  * 🌐 **Личен уебсайт / Personal Site:** [azeynev.com](https://azeynev.com)
 
   * 🎓 **Google Scholar Profile:** [Google Scholar – adem ZEYNEV](https://scholar.google.com/scholar?hl=bg&as_sdt=0%2C5&q=adem+ZEYNEV&btnG=)
 
-  * 🏫 **Електронно портфолио / E-Portfolio:** [portfolio.e-learning-suablanica.com](https://portfolio.e-learning-suablanica.com)
+  * 🏫 **Електронно портфолио / E-Portfolio:** [azeynev.com/materials/index.html](https://azeynev.com/materials/index.html)
 
   * 💻 **GitHub Profile:** [github.com/azeynev](https://github.com/azeynev)
 
@@ -149,10 +149,10 @@
 
 | Платформа / Tool | Предназначение / Description | Статус / Links | 
 | ----- | ----- | ----- | 
-| 🧠 **Smart Classroom & Edmodo** | Interactive learning environment & quizzes | [🔗 View](https://www.daskalo.com/adem1970) | 
+| 🧠 **Smart Classroom & Edmodo** | Interactive learning environment & quizzes | [🔗 View](https://azeynev.com) | 
 | 🧩 **Code Studio** | Computer programming and coding lessons | [🔗 View](https://studio.code.org) | 
 | 📐 **GeoGebra & Desmos** | Interactive mathematical visualization | [🔗 View](https://www.geogebra.org) | 
-| 📝 **Digital Workbooks** | Interactive quizzes & online crosswords | [🔗 View](https://www.daskalo.com/adem1970) | 
+| 📝 **Digital Workbooks** | Interactive quizzes & online crosswords | [🔗 View](https://azeynev.com) | 
 
 ## 🏆 7. Авторски Софтуер / Custom Educational Software
 
@@ -194,11 +194,11 @@
 
 * 🏛️ **Research Affiliation:** Department of Mathematics, University of Chemical Technology and Metallurgy, Sofia (UCTM)
 
-* 🌐 **Personal Website:** [www.daskalo.com/adem1970](https://www.daskalo.com/adem1970)
+* 🌐 **Personal Website:** [azeynev.com](https://azeynev.com)
 
 * 🎓 **Google Scholar:** [adem ZEYNEV Search Results](https://scholar.google.com/scholar?hl=bg&as_sdt=0%2C5&q=adem+ZEYNEV&btnG=)
 
-* 🏫 **E-Portfolio:** [portfolio.e-learning-suablanica.com](https://portfolio.e-learning-suablanica.com)
+* 🏫 **E-Portfolio:** [azeynev.com/materials/index.html](https://azeynev.com/materials/index.html)
 
 * 📍 **Address:** St. Paisii Hilendarski Secondary School, 1 Hristo Botev Str., Ablanitsa (2932), Hadzhidimovo Municipality, Bulgaria
 
